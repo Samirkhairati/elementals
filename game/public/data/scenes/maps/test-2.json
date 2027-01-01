@@ -1,0 +1,2394 @@
+{
+  "version": 1,
+  "id": "maps/test-2",
+  "name": "test-2",
+  "entities": [
+    {
+      "id": "scene/ed0a091f-23f1-4124-91b5-afef8d189751",
+      "name": "Pine",
+      "x": 442,
+      "y": 512,
+      "components": {
+        "Transform": {
+          "x": 442,
+          "y": 512,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/d3106f3e-0228-5bb3-a1c2-9eada523d364",
+      "name": "Bush",
+      "x": 684,
+      "y": 438,
+      "components": {
+        "Transform": {
+          "x": 684,
+          "y": 438,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 38,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/5d9b4527-67d9-55e2-af1d-ce9990e0ae8d",
+      "name": "Berry bush",
+      "x": 729,
+      "y": 456,
+      "components": {
+        "Transform": {
+          "x": 729,
+          "y": 456,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 34,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/7138f869-dbfa-5283-8678-e586087ef7cf",
+      "name": "Small bush",
+      "x": 384,
+      "y": 268,
+      "components": {
+        "Transform": {
+          "x": 384,
+          "y": 268,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 30,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/b6000c1c-65f0-5ea5-96f6-8cefef643743",
+      "name": "Berry bush 2",
+      "x": 194,
+      "y": 388,
+      "components": {
+        "Transform": {
+          "x": 194,
+          "y": 388,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 34,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/08267bb0-26ea-5c40-89f4-886cb0991d20",
+      "name": "Fern",
+      "x": 284,
+      "y": 528,
+      "components": {
+        "Transform": {
+          "x": 284,
+          "y": 528,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/4e93d4ef-543b-5f25-a698-f0ead28d81c6",
+      "name": "Fern 2",
+      "x": 544,
+      "y": 488,
+      "components": {
+        "Transform": {
+          "x": 544,
+          "y": 488,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/78bb6b4d-f126-574f-8a78-b8457c3546bf",
+      "name": "Fern 3",
+      "x": 504,
+      "y": 708,
+      "components": {
+        "Transform": {
+          "x": 504,
+          "y": 708,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/64a9837a-f8bc-5d8b-86d8-765ee70bf461",
+      "name": "Dry grass",
+      "x": 644,
+      "y": 528,
+      "components": {
+        "Transform": {
+          "x": 644,
+          "y": 528,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/3bdbe8ae-ad91-5ffa-b0bc-6e5035fbe85d",
+      "name": "Dry grass 2",
+      "x": 354,
+      "y": 618,
+      "components": {
+        "Transform": {
+          "x": 354,
+          "y": 618,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/e61e391d-0776-5be9-a0a9-081aeb97ab53",
+      "name": "Tall grass",
+      "x": 164,
+      "y": 448,
+      "components": {
+        "Transform": {
+          "x": 164,
+          "y": 448,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/0d2a2e68-7b34-5211-bbec-f2c5b231e28c",
+      "name": "Tall grass 2",
+      "x": 764,
+      "y": 588,
+      "components": {
+        "Transform": {
+          "x": 764,
+          "y": 588,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/a68ca26f-1fae-5bad-ae32-442e5c5a1a06",
+      "name": "Big rock",
+      "x": 814,
+      "y": 558,
+      "components": {
+        "Transform": {
+          "x": 814,
+          "y": 558,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 56,
+          "height": 20,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/d267ed59-bf19-54ee-9831-c6375cb94987",
+      "name": "Small rock",
+      "x": 404,
+      "y": 738,
+      "components": {
+        "Transform": {
+          "x": 404,
+          "y": 738,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 30,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/b21f13de-d717-5e3b-8789-eaf782497da2",
+      "name": "Stump",
+      "x": 674,
+      "y": 358,
+      "components": {
+        "Transform": {
+          "x": 674,
+          "y": 358,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 28,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/049316fc-4a0b-523e-90bf-2ad101d8706f",
+      "name": "Log",
+      "x": 224,
+      "y": 828,
+      "components": {
+        "Transform": {
+          "x": 224,
+          "y": 828,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 78,
+          "height": 18,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/1ee75e51-03f5-5e97-b658-e4c5867c44d7",
+      "name": "Tall grass 3",
+      "x": 104,
+      "y": 268,
+      "components": {
+        "Transform": {
+          "x": 104,
+          "y": 268,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/c9d18a30-9d1c-5ceb-84ff-af3df801563c",
+      "name": "Tall grass 4",
+      "x": 199,
+      "y": 203,
+      "components": {
+        "Transform": {
+          "x": 199,
+          "y": 203,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/ac276ea8-0013-5459-85c0-2c10538ec61b",
+      "name": "Tall grass 5",
+      "x": 284,
+      "y": 268,
+      "components": {
+        "Transform": {
+          "x": 284,
+          "y": 268,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/47a139cd-b994-5445-b45d-1e45fbaad208",
+      "name": "Tall grass 6",
+      "x": 424,
+      "y": 158,
+      "components": {
+        "Transform": {
+          "x": 424,
+          "y": 158,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/ec7dbba1-345e-58b1-bc83-1108f11a134e",
+      "name": "Tall grass 7",
+      "x": 504,
+      "y": 218,
+      "components": {
+        "Transform": {
+          "x": 504,
+          "y": 218,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/659b49aa-1959-5670-b76f-e91f4e334587",
+      "name": "Tall grass 8",
+      "x": 624,
+      "y": 308,
+      "components": {
+        "Transform": {
+          "x": 624,
+          "y": 308,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/ce111fcb-d0c0-5707-ab69-d426717a7dcc",
+      "name": "Tall grass 9",
+      "x": 684,
+      "y": 198,
+      "components": {
+        "Transform": {
+          "x": 684,
+          "y": 198,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/a8301087-000b-52a2-80e0-de5f99fd8950",
+      "name": "Tall grass 10",
+      "x": 804,
+      "y": 268,
+      "components": {
+        "Transform": {
+          "x": 804,
+          "y": 268,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/459464cf-7604-54cd-b646-57e3e210d824",
+      "name": "Tall grass 11",
+      "x": 44,
+      "y": 398,
+      "components": {
+        "Transform": {
+          "x": 44,
+          "y": 398,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/14cce2de-3c52-5eb9-84fe-62eefe420600",
+      "name": "Tall grass 12",
+      "x": 134,
+      "y": 598,
+      "components": {
+        "Transform": {
+          "x": 134,
+          "y": 598,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/29904179-1569-58b3-a208-4a5869098395",
+      "name": "Tall grass 13",
+      "x": 314,
+      "y": 528,
+      "components": {
+        "Transform": {
+          "x": 314,
+          "y": 528,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/33db5586-9c62-50ad-9cd1-b007705ef28b",
+      "name": "Tall grass 14",
+      "x": 604,
+      "y": 438,
+      "components": {
+        "Transform": {
+          "x": 604,
+          "y": 438,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/232357ff-151f-54a8-9eb1-c0c309e4ff66",
+      "name": "Tall grass 15",
+      "x": 694,
+      "y": 608,
+      "components": {
+        "Transform": {
+          "x": 694,
+          "y": 608,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/fe08a370-02c9-5c51-a204-8fbd346153aa",
+      "name": "Tall grass 16",
+      "x": 544,
+      "y": 608,
+      "components": {
+        "Transform": {
+          "x": 544,
+          "y": 608,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/88f015fe-706d-5f6e-b3b1-2150b019fed0",
+      "name": "Tall grass 17",
+      "x": 424,
+      "y": 588,
+      "components": {
+        "Transform": {
+          "x": 424,
+          "y": 588,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/b38159a0-3364-5066-9aa6-a8da14912a04",
+      "name": "Tall grass 18",
+      "x": 114,
+      "y": 768,
+      "components": {
+        "Transform": {
+          "x": 114,
+          "y": 768,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/92ef4908-4e97-5d5a-ade1-619bb9407f2b",
+      "name": "Tall grass 19",
+      "x": 314,
+      "y": 788,
+      "components": {
+        "Transform": {
+          "x": 314,
+          "y": 788,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/60eb040d-e878-5ed7-95f2-4cfaa86eb95b",
+      "name": "Tall grass 20",
+      "x": 644,
+      "y": 848,
+      "components": {
+        "Transform": {
+          "x": 644,
+          "y": 848,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/6b973715-011d-5140-97ec-7f99caddea6f",
+      "name": "Tall grass 21",
+      "x": 784,
+      "y": 848,
+      "components": {
+        "Transform": {
+          "x": 784,
+          "y": 848,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/a120f2ad-300f-5a6c-8a40-996ee5979a38",
+      "name": "Tall grass 22",
+      "x": 514,
+      "y": 928,
+      "components": {
+        "Transform": {
+          "x": 514,
+          "y": 928,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/47fc3f62-45c7-5580-816f-77c546b27be9",
+      "name": "Fern 4",
+      "x": 164,
+      "y": 308,
+      "components": {
+        "Transform": {
+          "x": 164,
+          "y": 308,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/7414b43d-7945-5bae-82bf-614ca374d797",
+      "name": "Fern 5",
+      "x": 374,
+      "y": 148,
+      "components": {
+        "Transform": {
+          "x": 374,
+          "y": 148,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/c8a5422a-3efb-59f7-94eb-3b46cb33f4d5",
+      "name": "Fern 6",
+      "x": 464,
+      "y": 268,
+      "components": {
+        "Transform": {
+          "x": 464,
+          "y": 268,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/d2c63b08-8317-5d0f-bb02-6c43e10f04b7",
+      "name": "Fern 7",
+      "x": 644,
+      "y": 248,
+      "components": {
+        "Transform": {
+          "x": 644,
+          "y": 248,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/6355ce62-eeda-5383-b209-8693a03883d4",
+      "name": "Fern 8",
+      "x": 834,
+      "y": 328,
+      "components": {
+        "Transform": {
+          "x": 834,
+          "y": 328,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/9b3a9f8a-de88-5a28-becd-d6af66caf5c8",
+      "name": "Fern 9",
+      "x": 84,
+      "y": 618,
+      "components": {
+        "Transform": {
+          "x": 84,
+          "y": 618,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/512b7e9e-d8bc-5c38-9008-3cbc6c9277c8",
+      "name": "Fern 10",
+      "x": 234,
+      "y": 868,
+      "components": {
+        "Transform": {
+          "x": 234,
+          "y": 868,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/d12089d3-96a9-5df5-b5d9-1af42c3a7709",
+      "name": "Fern 11",
+      "x": 384,
+      "y": 828,
+      "components": {
+        "Transform": {
+          "x": 384,
+          "y": 828,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/75288d25-d74b-554e-bc4c-eab259fceca9",
+      "name": "Fern 12",
+      "x": 584,
+      "y": 758,
+      "components": {
+        "Transform": {
+          "x": 584,
+          "y": 758,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/d8a798e3-63f2-5895-a9cc-b80497e276da",
+      "name": "Fern 13",
+      "x": 764,
+      "y": 708,
+      "components": {
+        "Transform": {
+          "x": 764,
+          "y": 708,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/15795c19-f37c-54e3-ba9c-737f2e0cd628",
+      "name": "Fern 14",
+      "x": 864,
+      "y": 608,
+      "components": {
+        "Transform": {
+          "x": 864,
+          "y": 608,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/68dd16fa-4a8c-5e7c-ab7c-4d0a1f7f06ef",
+      "name": "Fern 15",
+      "x": 724,
+      "y": 528,
+      "components": {
+        "Transform": {
+          "x": 724,
+          "y": 528,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/5e5c8f9d-5265-5f44-8924-bddf2fd4ec18",
+      "name": "Dry grass 3",
+      "x": 254,
+      "y": 448,
+      "components": {
+        "Transform": {
+          "x": 254,
+          "y": 448,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/b6a8f618-46e8-5d6d-80ee-1fb00fe4e126",
+      "name": "Dry grass 4",
+      "x": 454,
+      "y": 408,
+      "components": {
+        "Transform": {
+          "x": 454,
+          "y": 408,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/19181093-a93d-5860-856c-eab3ec1e9d46",
+      "name": "Dry grass 5",
+      "x": 574,
+      "y": 388,
+      "components": {
+        "Transform": {
+          "x": 574,
+          "y": 388,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/35bdce6d-2c68-540e-b181-3d2037eadfc2",
+      "name": "Dry grass 6",
+      "x": 184,
+      "y": 828,
+      "components": {
+        "Transform": {
+          "x": 184,
+          "y": 828,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/e1c7b0b1-e558-572b-9b4d-b2cfa6d1f420",
+      "name": "Dry grass 7",
+      "x": 684,
+      "y": 898,
+      "components": {
+        "Transform": {
+          "x": 684,
+          "y": 898,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/36dd9ce7-0846-58ee-be33-3d228edf2dfb",
+      "name": "Dry grass 8",
+      "x": 404,
+      "y": 908,
+      "components": {
+        "Transform": {
+          "x": 404,
+          "y": 908,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/797b7678-db88-5f53-843f-87ea1f9a6d7e",
+      "name": "Dry grass 9",
+      "x": 834,
+      "y": 788,
+      "components": {
+        "Transform": {
+          "x": 834,
+          "y": 788,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/2521901e-849a-518d-847a-fa2754692722",
+      "name": "Tall pine",
+      "x": 134,
+      "y": 218,
+      "components": {
+        "Transform": {
+          "x": 134,
+          "y": 218,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/2fbb4b9f-1890-54d1-8d7c-d3de397698e2",
+      "name": "Pine",
+      "x": 58,
+      "y": 298,
+      "components": {
+        "Transform": {
+          "x": 58,
+          "y": 298,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/983ca51a-779f-5fda-8982-be2149f12d20",
+      "name": "Wide pine",
+      "x": 234,
+      "y": 118,
+      "components": {
+        "Transform": {
+          "x": 234,
+          "y": 118,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/9e964b01-4568-5e0e-97e2-d2f723178599",
+      "name": "Pine 2",
+      "x": 314,
+      "y": 208,
+      "components": {
+        "Transform": {
+          "x": 314,
+          "y": 208,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/bea4383a-bd1e-592c-83d9-07e5701cc7a3",
+      "name": "Tall pine 2",
+      "x": 604,
+      "y": 178,
+      "components": {
+        "Transform": {
+          "x": 604,
+          "y": 178,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/48189696-0aa4-5e3c-ace0-d815ec35bc93",
+      "name": "Pine 3",
+      "x": 719,
+      "y": 268,
+      "components": {
+        "Transform": {
+          "x": 719,
+          "y": 268,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/d6c4a7df-efa5-5ab6-a52b-cbe6f6fe2c2b",
+      "name": "Young pine",
+      "x": 544,
+      "y": 268,
+      "components": {
+        "Transform": {
+          "x": 544,
+          "y": 268,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 14,
+          "height": 10,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/6f4749b8-e7f0-50a8-b7f4-87dd65f50220",
+      "name": "Wide pine 2",
+      "x": 844,
+      "y": 158,
+      "components": {
+        "Transform": {
+          "x": 844,
+          "y": 158,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/b5bb5073-c3a0-5405-88ce-f3e9d1c0730d",
+      "name": "Tall pine 3",
+      "x": 884,
+      "y": 448,
+      "components": {
+        "Transform": {
+          "x": 884,
+          "y": 448,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/cd31386e-8204-5ff2-93f5-98e0384878dc",
+      "name": "Young pine 2",
+      "x": 784,
+      "y": 398,
+      "components": {
+        "Transform": {
+          "x": 784,
+          "y": 398,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 14,
+          "height": 10,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/8858c17a-50e8-5e07-9785-acdd48e80b44",
+      "name": "Pine 4",
+      "x": 94,
+      "y": 528,
+      "components": {
+        "Transform": {
+          "x": 94,
+          "y": 528,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/f08914f7-bac7-5bf3-8419-b49650f9ba2b",
+      "name": "Tall pine 4",
+      "x": 58,
+      "y": 680,
+      "components": {
+        "Transform": {
+          "x": 58,
+          "y": 680,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/f172afac-d8dd-5141-a0e0-0b04b531d63e",
+      "name": "Young pine 3",
+      "x": 314,
+      "y": 398,
+      "components": {
+        "Transform": {
+          "x": 314,
+          "y": 398,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 14,
+          "height": 10,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/464dfb8f-6f6a-5723-bd80-67659fe44df9",
+      "name": "Wide pine 3",
+      "x": 604,
+      "y": 668,
+      "components": {
+        "Transform": {
+          "x": 604,
+          "y": 668,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/5507beb0-0142-568c-a730-5597445b6c0c",
+      "name": "Pine 5",
+      "x": 719,
+      "y": 768,
+      "components": {
+        "Transform": {
+          "x": 719,
+          "y": 768,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/299380f2-4ccc-5b4b-bdb9-93d6b15baf02",
+      "name": "Tall pine 5",
+      "x": 834,
+      "y": 698,
+      "components": {
+        "Transform": {
+          "x": 834,
+          "y": 698,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/08380e6b-686d-529a-bcc4-df2581ab2637",
+      "name": "Pine 6",
+      "x": 454,
+      "y": 868,
+      "components": {
+        "Transform": {
+          "x": 454,
+          "y": 868,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/13a0f63f-dd19-5369-80f9-6235abe52e2d",
+      "name": "Wide pine 4",
+      "x": 74,
+      "y": 898,
+      "components": {
+        "Transform": {
+          "x": 74,
+          "y": 898,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/9c0e9ecd-3b49-573b-b422-bc42bfdb9336",
+      "name": "Young pine 4",
+      "x": 544,
+      "y": 828,
+      "components": {
+        "Transform": {
+          "x": 544,
+          "y": 828,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 14,
+          "height": 10,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/d187d5e9-ee4d-5f08-89ff-1c5cd8a6f498",
+      "name": "Tall pine 6",
+      "x": 882,
+      "y": 908,
+      "components": {
+        "Transform": {
+          "x": 882,
+          "y": 908,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "scene/c6c79fdf-aecf-4ba7-aa34-4c068d166f8e",
+      "name": "truck",
+      "x": 245,
+      "y": 685,
+      "components": {
+        "Transform": {
+          "x": 245,
+          "y": 685,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 100,
+          "height": 40,
+          "depth": 31,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": -1
+        }
+      }
+    },
+    {
+      "id": "scene/sun",
+      "name": "Sun",
+      "x": 480,
+      "y": 64,
+      "components": {
+        "Transform": {
+          "x": 480,
+          "y": 64,
+          "depth": 20,
+          "free": true
+        },
+        "Light": {
+          "type": "scene/sun",
+          "color": "#ffc877",
+          "strength": 1,
+          "radius": 160,
+          "height": 48,
+          "direction": 90,
+          "spread": 60,
+          "halo": 0.35,
+          "when": "always",
+          "flicker": 0,
+          "flickerSpeed": 1,
+          "offsetX": 0,
+          "offsetY": 0,
+          "shines": true,
+          "clock": false,
+          "hour": 14.75,
+          "maxLength": 1,
+          "tilt": 0.95,
+          "characters": true,
+          "level": 0.7,
+          "dayColor": "#e09868",
+          "nightLevel": 0.5,
+          "nightColor": "#8fa6e8",
+          "shadows": true,
+          "darkness": 0.55,
+          "softness": 1.6,
+          "rays": true,
+          "rayCount": 7,
+          "raySoftness": 0.75,
+          "rayFollow": true,
+          "raySlant": 0.6,
+          "rayBreaks": 0.35,
+          "rayPools": 0.6,
+          "rayHeight": 170,
+          "rim": 1,
+          "rimWidth": 2,
+          "backlight": 0.85,
+          "clouds": 0,
+          "cloudSun": 0.12,
+          "cloudSoftness": 1,
+          "cloudSpeed": 2.9,
+          "cloudDark": 0.58,
+          "mist": 0.6,
+          "dust": 0.7,
+          "sunColor": "#ff8a30",
+          "rimBloom": 0.8,
+          "rayThickness": 0.45,
+          "rayIntensity": 1.05,
+          "rayGlow": 0.38,
+          "rayAnimate": true,
+          "raySpeed": 0.6,
+          "mistHeight": 64,
+          "mistSpeed": 0.8,
+          "dustSize": 1,
+          "dustSpeed": 0.8,
+          "lit": true,
+          "lowGlow": 0.4,
+          "lowHeight": 48,
+          "byHeight": false,
+          "shadowOver": 0.4,
+          "rayOffsetX": 0,
+          "rayOffsetY": 0,
+          "cloudSize": 420,
+          "cloudDirection": 20,
+          "profiles": {}
+        }
+      }
+    },
+    {
+      "id": "scene/d79b7945-d942-4e12-a34b-085eac32c4e7",
+      "name": "Lamp",
+      "x": 384,
+      "y": 416,
+      "components": {
+        "Transform": {
+          "x": 384,
+          "y": 416,
+          "depth": 20,
+          "free": true
+        },
+        "Light": {
+          "type": "point",
+          "color": "#ff9a04",
+          "strength": 0.46,
+          "radius": 220,
+          "height": 72,
+          "direction": 90,
+          "spread": 60,
+          "halo": 0.39,
+          "when": "always",
+          "flicker": 1,
+          "flickerSpeed": 5,
+          "offsetX": 0,
+          "offsetY": 0,
+          "shines": true,
+          "clock": true,
+          "hour": 9,
+          "maxLength": 1.4,
+          "tilt": 0.4,
+          "characters": true,
+          "level": 1,
+          "dayColor": "#ffffff",
+          "nightLevel": 0.5,
+          "nightColor": "#8fa6e8",
+          "shadows": true,
+          "darkness": 0.99,
+          "softness": 1.45,
+          "rays": false,
+          "rayCount": 14,
+          "raySoftness": 0.7,
+          "rayFollow": true,
+          "raySlant": 0.6,
+          "rayBreaks": 0.4,
+          "rayPools": 0.5,
+          "rim": 0.48,
+          "rimWidth": 5,
+          "backlight": 0.25,
+          "byHeight": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,7001 @@
+{
+  "properties": [
+    {
+      "name": "name",
+      "type": "string",
+      "value": "maps/test-2"
+    },
+    {
+      "name": "look",
+      "type": "string",
+      "value": "{\"default\":{\"adjust\":{\"exposure\":0.05,\"contrast\":8,\"shadows\":8,\"blacks\":0,\"temperature\":20,\"saturation\":0,\"fade\":2,\"grading\":{\"shadows\":{\"hue\":12,\"sat\":24},\"midtones\":{\"hue\":24,\"sat\":12},\"highlights\":{\"hue\":36,\"sat\":18}}},\"vignette\":{\"amount\":-34,\"midpoint\":46,\"feather\":74,\"color\":\"#1a0a05\"},\"shaders\":[{\"id\":\"s_bloom\",\"shader\":\"samples/bloom\",\"params\":{\"threshold\":0.72,\"radius\":5,\"intensity\":0.45}},{\"id\":\"s_ns8fka4h\",\"shader\":\"samples/fireflies\",\"params\":{\"colour\":[1,0.72,0.3],\"density\":0.35,\"size\":1.3}}]}}"
+    }
+  ],
+  "compressionlevel": -1,
+  "height": 30,
+  "infinite": false,
+  "layers": [
+    {
+      "id": 1,
+      "name": "Node",
+      "objects": [
+        {
+          "id": 1,
+          "name": "wrecked-truck",
+          "type": "image",
+          "x": 256,
+          "y": 720,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "images/wrecked-truck.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "c6c79fdf-aecf-4ba7-aa34-4c068d166f8e"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Tall pine 6",
+      "objects": [
+        {
+          "id": 2,
+          "name": "Sprite",
+          "type": "image",
+          "x": 898,
+          "y": 945,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "d187d5e9-ee4d-5f08-89ff-1c5cd8a6f498"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Young pine 4",
+      "objects": [
+        {
+          "id": 3,
+          "name": "Sprite",
+          "type": "image",
+          "x": 560,
+          "y": 865,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-young.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "9c0e9ecd-3b49-573b-b422-bc42bfdb9336"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Wide pine 4",
+      "objects": [
+        {
+          "id": 4,
+          "name": "Sprite",
+          "type": "image",
+          "x": 90,
+          "y": 935,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-wide.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "13a0f63f-dd19-5369-80f9-6235abe52e2d"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Pine 6",
+      "objects": [
+        {
+          "id": 5,
+          "name": "Sprite",
+          "type": "image",
+          "x": 470,
+          "y": 905,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "08380e6b-686d-529a-bcc4-df2581ab2637"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Tall pine 5",
+      "objects": [
+        {
+          "id": 6,
+          "name": "Sprite",
+          "type": "image",
+          "x": 850,
+          "y": 735,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "299380f2-4ccc-5b4b-bdb9-93d6b15baf02"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Pine 5",
+      "objects": [
+        {
+          "id": 7,
+          "name": "Sprite",
+          "type": "image",
+          "x": 735,
+          "y": 805,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "5507beb0-0142-568c-a730-5597445b6c0c"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Wide pine 3",
+      "objects": [
+        {
+          "id": 8,
+          "name": "Sprite",
+          "type": "image",
+          "x": 620,
+          "y": 705,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-wide.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "464dfb8f-6f6a-5723-bd80-67659fe44df9"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Young pine 3",
+      "objects": [
+        {
+          "id": 9,
+          "name": "Sprite",
+          "type": "image",
+          "x": 330,
+          "y": 435,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-young.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "f172afac-d8dd-5141-a0e0-0b04b531d63e"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Tall pine 4",
+      "objects": [
+        {
+          "id": 10,
+          "name": "Sprite",
+          "type": "image",
+          "x": 74,
+          "y": 717,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "f08914f7-bac7-5bf3-8419-b49650f9ba2b"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Pine 4",
+      "objects": [
+        {
+          "id": 11,
+          "name": "Sprite",
+          "type": "image",
+          "x": 110,
+          "y": 565,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "8858c17a-50e8-5e07-9785-acdd48e80b44"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Young pine 2",
+      "objects": [
+        {
+          "id": 12,
+          "name": "Sprite",
+          "type": "image",
+          "x": 800,
+          "y": 435,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-young.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "cd31386e-8204-5ff2-93f5-98e0384878dc"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Tall pine 3",
+      "objects": [
+        {
+          "id": 13,
+          "name": "Sprite",
+          "type": "image",
+          "x": 900,
+          "y": 485,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "b5bb5073-c3a0-5405-88ce-f3e9d1c0730d"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Wide pine 2",
+      "objects": [
+        {
+          "id": 14,
+          "name": "Sprite",
+          "type": "image",
+          "x": 860,
+          "y": 195,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-wide.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "6f4749b8-e7f0-50a8-b7f4-87dd65f50220"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Young pine",
+      "objects": [
+        {
+          "id": 15,
+          "name": "Sprite",
+          "type": "image",
+          "x": 560,
+          "y": 305,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-young.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "d6c4a7df-efa5-5ab6-a52b-cbe6f6fe2c2b"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Pine 3",
+      "objects": [
+        {
+          "id": 16,
+          "name": "Sprite",
+          "type": "image",
+          "x": 735,
+          "y": 305,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "48189696-0aa4-5e3c-ace0-d815ec35bc93"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Tall pine 2",
+      "objects": [
+        {
+          "id": 17,
+          "name": "Sprite",
+          "type": "image",
+          "x": 620,
+          "y": 215,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "bea4383a-bd1e-592c-83d9-07e5701cc7a3"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Pine 2",
+      "objects": [
+        {
+          "id": 18,
+          "name": "Sprite",
+          "type": "image",
+          "x": 330,
+          "y": 245,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "9e964b01-4568-5e0e-97e2-d2f723178599"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Wide pine",
+      "objects": [
+        {
+          "id": 19,
+          "name": "Sprite",
+          "type": "image",
+          "x": 250,
+          "y": 155,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-wide.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "983ca51a-779f-5fda-8982-be2149f12d20"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Pine",
+      "objects": [
+        {
+          "id": 20,
+          "name": "Sprite",
+          "type": "image",
+          "x": 74,
+          "y": 335,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "2fbb4b9f-1890-54d1-8d7c-d3de397698e2"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Tall pine",
+      "objects": [
+        {
+          "id": 21,
+          "name": "Sprite",
+          "type": "image",
+          "x": 150,
+          "y": 255,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "2521901e-849a-518d-847a-fa2754692722"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 22,
+          "name": "Sprite",
+          "type": "image",
+          "x": 850,
+          "y": 824,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-dry.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "797b7678-db88-5f53-843f-87ea1f9a6d7e"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 23,
+          "name": "Sprite",
+          "type": "image",
+          "x": 420,
+          "y": 944,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-dry.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "36dd9ce7-0846-58ee-be33-3d228edf2dfb"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 24,
+          "name": "Sprite",
+          "type": "image",
+          "x": 700,
+          "y": 934,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-dry.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "e1c7b0b1-e558-572b-9b4d-b2cfa6d1f420"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 25,
+          "name": "Sprite",
+          "type": "image",
+          "x": 200,
+          "y": 864,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-dry.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "35bdce6d-2c68-540e-b181-3d2037eadfc2"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 26,
+          "name": "Sprite",
+          "type": "image",
+          "x": 590,
+          "y": 424,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-dry.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "19181093-a93d-5860-856c-eab3ec1e9d46"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 27,
+          "name": "Sprite",
+          "type": "image",
+          "x": 470,
+          "y": 444,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-dry.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "b6a8f618-46e8-5d6d-80ee-1fb00fe4e126"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 28,
+          "name": "Sprite",
+          "type": "image",
+          "x": 270,
+          "y": 484,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-dry.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "5e5c8f9d-5265-5f44-8924-bddf2fd4ec18"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 29,
+          "name": "Sprite",
+          "type": "image",
+          "x": 740,
+          "y": 564,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "68dd16fa-4a8c-5e7c-ab7c-4d0a1f7f06ef"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 30,
+          "name": "Sprite",
+          "type": "image",
+          "x": 880,
+          "y": 644,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "15795c19-f37c-54e3-ba9c-737f2e0cd628"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 31,
+          "name": "Sprite",
+          "type": "image",
+          "x": 780,
+          "y": 744,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "d8a798e3-63f2-5895-a9cc-b80497e276da"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 32,
+          "name": "Sprite",
+          "type": "image",
+          "x": 600,
+          "y": 794,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "75288d25-d74b-554e-bc4c-eab259fceca9"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 33,
+          "name": "Sprite",
+          "type": "image",
+          "x": 400,
+          "y": 864,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "d12089d3-96a9-5df5-b5d9-1af42c3a7709"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 34,
+          "name": "Sprite",
+          "type": "image",
+          "x": 250,
+          "y": 904,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "512b7e9e-d8bc-5c38-9008-3cbc6c9277c8"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 35,
+          "name": "Sprite",
+          "type": "image",
+          "x": 100,
+          "y": 654,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "9b3a9f8a-de88-5a28-becd-d6af66caf5c8"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 36,
+          "name": "Sprite",
+          "type": "image",
+          "x": 850,
+          "y": 364,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "6355ce62-eeda-5383-b209-8693a03883d4"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 37,
+          "name": "Sprite",
+          "type": "image",
+          "x": 660,
+          "y": 284,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "d2c63b08-8317-5d0f-bb02-6c43e10f04b7"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 38,
+          "name": "Sprite",
+          "type": "image",
+          "x": 480,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "c8a5422a-3efb-59f7-94eb-3b46cb33f4d5"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 39,
+          "name": "Sprite",
+          "type": "image",
+          "x": 390,
+          "y": 184,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "7414b43d-7945-5bae-82bf-614ca374d797"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 40,
+          "name": "Sprite",
+          "type": "image",
+          "x": 180,
+          "y": 344,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "47fc3f62-45c7-5580-816f-77c546b27be9"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 41,
+          "name": "Sprite",
+          "type": "image",
+          "x": 530,
+          "y": 964,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "a120f2ad-300f-5a6c-8a40-996ee5979a38"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 42,
+          "name": "Sprite",
+          "type": "image",
+          "x": 800,
+          "y": 884,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "6b973715-011d-5140-97ec-7f99caddea6f"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 43,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 43,
+          "name": "Sprite",
+          "type": "image",
+          "x": 660,
+          "y": 884,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "60eb040d-e878-5ed7-95f2-4cfaa86eb95b"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 44,
+          "name": "Sprite",
+          "type": "image",
+          "x": 330,
+          "y": 824,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "92ef4908-4e97-5d5a-ade1-619bb9407f2b"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 45,
+          "name": "Sprite",
+          "type": "image",
+          "x": 130,
+          "y": 804,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "b38159a0-3364-5066-9aa6-a8da14912a04"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 46,
+          "name": "Sprite",
+          "type": "image",
+          "x": 440,
+          "y": 624,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "88f015fe-706d-5f6e-b3b1-2150b019fed0"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 47,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 47,
+          "name": "Sprite",
+          "type": "image",
+          "x": 560,
+          "y": 644,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "fe08a370-02c9-5c51-a204-8fbd346153aa"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 48,
+          "name": "Sprite",
+          "type": "image",
+          "x": 710,
+          "y": 644,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "232357ff-151f-54a8-9eb1-c0c309e4ff66"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 49,
+          "name": "Sprite",
+          "type": "image",
+          "x": 620,
+          "y": 474,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "33db5586-9c62-50ad-9cd1-b007705ef28b"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 50,
+          "name": "Sprite",
+          "type": "image",
+          "x": 330,
+          "y": 564,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "29904179-1569-58b3-a208-4a5869098395"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 51,
+          "name": "Sprite",
+          "type": "image",
+          "x": 150,
+          "y": 634,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "14cce2de-3c52-5eb9-84fe-62eefe420600"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 52,
+          "name": "Sprite",
+          "type": "image",
+          "x": 60,
+          "y": 434,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "459464cf-7604-54cd-b646-57e3e210d824"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 53,
+          "name": "Sprite",
+          "type": "image",
+          "x": 820,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "a8301087-000b-52a2-80e0-de5f99fd8950"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 54,
+          "name": "Sprite",
+          "type": "image",
+          "x": 700,
+          "y": 234,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "ce111fcb-d0c0-5707-ab69-d426717a7dcc"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 55,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 55,
+          "name": "Sprite",
+          "type": "image",
+          "x": 640,
+          "y": 344,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "659b49aa-1959-5670-b76f-e91f4e334587"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 56,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 56,
+          "name": "Sprite",
+          "type": "image",
+          "x": 520,
+          "y": 254,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "ec7dbba1-345e-58b1-bc83-1108f11a134e"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 57,
+          "name": "Sprite",
+          "type": "image",
+          "x": 440,
+          "y": 194,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "47a139cd-b994-5445-b45d-1e45fbaad208"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 58,
+          "name": "Sprite",
+          "type": "image",
+          "x": 300,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "ac276ea8-0013-5459-85c0-2c10538ec61b"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 59,
+          "name": "Sprite",
+          "type": "image",
+          "x": 215,
+          "y": 239,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "c9d18a30-9d1c-5ceb-84ff-af3df801563c"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 60,
+          "name": "Sprite",
+          "type": "image",
+          "x": 120,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "1ee75e51-03f5-5e97-b658-e4c5867c44d7"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 61,
+          "name": "Sprite",
+          "type": "image",
+          "x": 240,
+          "y": 866,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/log.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "049316fc-4a0b-523e-90bf-2ad101d8706f"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 62,
+          "name": "Sprite",
+          "type": "image",
+          "x": 690,
+          "y": 395,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/stump.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "b21f13de-d717-5e3b-8789-eaf782497da2"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 63,
+          "name": "Sprite",
+          "type": "image",
+          "x": 420,
+          "y": 775,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/rock-small.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "d267ed59-bf19-54ee-9831-c6375cb94987"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 64,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 64,
+          "name": "Sprite",
+          "type": "image",
+          "x": 830,
+          "y": 595,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/rock-big.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "a68ca26f-1fae-5bad-ae32-442e5c5a1a06"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 65,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 65,
+          "name": "Sprite",
+          "type": "image",
+          "x": 780,
+          "y": 624,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "0d2a2e68-7b34-5211-bbec-f2c5b231e28c"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 66,
+          "name": "Sprite",
+          "type": "image",
+          "x": 180,
+          "y": 484,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-tall.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "e61e391d-0776-5be9-a0a9-081aeb97ab53"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 67,
+          "name": "Sprite",
+          "type": "image",
+          "x": 370,
+          "y": 654,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-dry.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "3bdbe8ae-ad91-5ffa-b0bc-6e5035fbe85d"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 68,
+          "name": "Sprite",
+          "type": "image",
+          "x": 660,
+          "y": 564,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/grass-dry.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "64a9837a-f8bc-5d8b-86d8-765ee70bf461"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 69,
+          "name": "Sprite",
+          "type": "image",
+          "x": 520,
+          "y": 744,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "78bb6b4d-f126-574f-8a78-b8457c3546bf"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 70,
+          "name": "Sprite",
+          "type": "image",
+          "x": 560,
+          "y": 524,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "4e93d4ef-543b-5f25-a698-f0ead28d81c6"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 71,
+          "name": "Sprite",
+          "type": "image",
+          "x": 300,
+          "y": 564,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/fern.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "08267bb0-26ea-5c40-89f4-886cb0991d20"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 72,
+          "name": "Sprite",
+          "type": "image",
+          "x": 210,
+          "y": 424,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/bush-berries.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "b6000c1c-65f0-5ea5-96f6-8cefef643743"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 73,
+          "name": "Sprite",
+          "type": "image",
+          "x": 400,
+          "y": 304,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/bush-small.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "7138f869-dbfa-5283-8678-e586087ef7cf"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 74,
+          "name": "Sprite",
+          "type": "image",
+          "x": 745,
+          "y": 492,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/bush-berries.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "5d9b4527-67d9-55e2-af1d-ce9990e0ae8d"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "name": "Undergrowth",
+      "objects": [
+        {
+          "id": 75,
+          "name": "Sprite",
+          "type": "image",
+          "x": 700,
+          "y": 474,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/bush.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "d3106f3e-0228-5bb3-a1c2-9eada523d364"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "name": "Pine",
+      "objects": [
+        {
+          "id": 76,
+          "name": "Sprite",
+          "type": "image",
+          "x": 458,
+          "y": 549,
+          "width": 0,
+          "height": 0,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "graphic",
+              "type": "string",
+              "value": "forest/pine.png"
+            },
+            {
+              "name": "ySort",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "name": "parent",
+              "type": "string",
+              "value": "ed0a091f-23f1-4124-91b5-afef8d189751"
+            }
+          ]
+        }
+      ],
+      "opacity": 1,
+      "type": "objectgroup",
+      "visible": true,
+      "width": 30,
+      "height": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "kind",
+          "type": "string",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "data": [
+        9,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        12,
+        21,
+        49,
+        49,
+        34,
+        34,
+        34,
+        55,
+        49,
+        34,
+        34,
+        49,
+        49,
+        34,
+        51,
+        49,
+        34,
+        54,
+        49,
+        34,
+        34,
+        34,
+        50,
+        49,
+        50,
+        34,
+        34,
+        34,
+        53,
+        55,
+        36,
+        21,
+        34,
+        34,
+        49,
+        51,
+        49,
+        34,
+        34,
+        49,
+        34,
+        50,
+        49,
+        34,
+        49,
+        34,
+        34,
+        34,
+        34,
+        34,
+        52,
+        50,
+        51,
+        34,
+        49,
+        34,
+        34,
+        34,
+        34,
+        50,
+        36,
+        21,
+        49,
+        51,
+        34,
+        53,
+        52,
+        34,
+        34,
+        49,
+        34,
+        34,
+        34,
+        55,
+        34,
+        34,
+        34,
+        49,
+        34,
+        49,
+        49,
+        34,
+        50,
+        52,
+        49,
+        49,
+        34,
+        34,
+        49,
+        34,
+        36,
+        21,
+        51,
+        49,
+        51,
+        34,
+        50,
+        49,
+        49,
+        34,
+        51,
+        54,
+        50,
+        34,
+        51,
+        49,
+        55,
+        34,
+        34,
+        49,
+        49,
+        52,
+        34,
+        49,
+        49,
+        50,
+        51,
+        54,
+        51,
+        34,
+        36,
+        21,
+        34,
+        34,
+        34,
+        54,
+        34,
+        49,
+        50,
+        34,
+        49,
+        49,
+        52,
+        49,
+        34,
+        53,
+        49,
+        49,
+        49,
+        50,
+        34,
+        49,
+        34,
+        49,
+        49,
+        49,
+        51,
+        34,
+        34,
+        53,
+        36,
+        21,
+        50,
+        34,
+        34,
+        34,
+        34,
+        54,
+        55,
+        34,
+        53,
+        34,
+        34,
+        49,
+        52,
+        49,
+        54,
+        34,
+        49,
+        34,
+        52,
+        34,
+        51,
+        34,
+        50,
+        34,
+        34,
+        49,
+        49,
+        53,
+        36,
+        21,
+        55,
+        34,
+        50,
+        34,
+        34,
+        34,
+        34,
+        49,
+        53,
+        34,
+        34,
+        34,
+        34,
+        53,
+        34,
+        51,
+        49,
+        34,
+        34,
+        49,
+        50,
+        51,
+        34,
+        34,
+        49,
+        34,
+        50,
+        34,
+        36,
+        21,
+        54,
+        55,
+        34,
+        34,
+        34,
+        50,
+        49,
+        55,
+        50,
+        34,
+        49,
+        49,
+        34,
+        34,
+        49,
+        34,
+        55,
+        49,
+        34,
+        34,
+        34,
+        34,
+        49,
+        49,
+        49,
+        49,
+        49,
+        34,
+        36,
+        21,
+        50,
+        34,
+        34,
+        34,
+        49,
+        34,
+        34,
+        49,
+        50,
+        49,
+        34,
+        34,
+        34,
+        34,
+        34,
+        34,
+        49,
+        50,
+        34,
+        34,
+        52,
+        52,
+        49,
+        34,
+        51,
+        52,
+        49,
+        34,
+        36,
+        21,
+        49,
+        54,
+        34,
+        34,
+        50,
+        54,
+        34,
+        34,
+        34,
+        34,
+        34,
+        49,
+        34,
+        34,
+        50,
+        34,
+        34,
+        50,
+        34,
+        34,
+        52,
+        52,
+        55,
+        34,
+        34,
+        50,
+        49,
+        34,
+        36,
+        21,
+        49,
+        49,
+        49,
+        49,
+        49,
+        34,
+        34,
+        34,
+        34,
+        34,
+        34,
+        49,
+        34,
+        34,
+        34,
+        49,
+        49,
+        52,
+        34,
+        34,
+        34,
+        55,
+        34,
+        51,
+        49,
+        49,
+        49,
+        34,
+        36,
+        21,
+        34,
+        49,
+        49,
+        34,
+        34,
+        34,
+        50,
+        34,
+        49,
+        34,
+        49,
+        34,
+        55,
+        34,
+        51,
+        53,
+        34,
+        49,
+        34,
+        49,
+        34,
+        51,
+        34,
+        34,
+        49,
+        54,
+        50,
+        49,
+        36,
+        21,
+        34,
+        52,
+        49,
+        34,
+        50,
+        34,
+        34,
+        34,
+        34,
+        34,
+        53,
+        49,
+        52,
+        49,
+        49,
+        49,
+        49,
+        52,
+        52,
+        34,
+        54,
+        51,
+        34,
+        51,
+        34,
+        49,
+        34,
+        50,
+        36,
+        21,
+        34,
+        34,
+        49,
+        51,
+        49,
+        53,
+        51,
+        34,
+        34,
+        34,
+        34,
+        50,
+        34,
+        51,
+        34,
+        50,
+        55,
+        53,
+        34,
+        50,
+        49,
+        34,
+        51,
+        49,
+        51,
+        49,
+        50,
+        34,
+        36,
+        21,
+        34,
+        49,
+        49,
+        50,
+        49,
+        34,
+        34,
+        34,
+        34,
+        34,
+        34,
+        34,
+        49,
+        50,
+        34,
+        34,
+        51,
+        34,
+        49,
+        49,
+        34,
+        49,
+        49,
+        34,
+        51,
+        34,
+        49,
+        34,
+        36,
+        21,
+        49,
+        49,
+        49,
+        34,
+        34,
+        34,
+        34,
+        34,
+        49,
+        49,
+        50,
+        49,
+        52,
+        51,
+        34,
+        34,
+        51,
+        34,
+        34,
+        34,
+        34,
+        49,
+        34,
+        55,
+        52,
+        34,
+        34,
+        49,
+        36,
+        21,
+        49,
+        49,
+        51,
+        50,
+        49,
+        50,
+        34,
+        34,
+        34,
+        34,
+        49,
+        51,
+        51,
+        34,
+        49,
+        34,
+        50,
+        49,
+        55,
+        51,
+        34,
+        52,
+        50,
+        49,
+        50,
+        34,
+        34,
+        49,
+        36,
+        21,
+        34,
+        34,
+        50,
+        34,
+        34,
+        34,
+        49,
+        34,
+        49,
+        34,
+        49,
+        55,
+        34,
+        50,
+        34,
+        34,
+        34,
+        49,
+        50,
+        34,
+        49,
+        49,
+        49,
+        34,
+        34,
+        34,
+        49,
+        34,
+        36,
+        21,
+        49,
+        54,
+        34,
+        34,
+        34,
+        51,
+        34,
+        34,
+        52,
+        34,
+        34,
+        34,
+        34,
+        34,
+        34,
+        52,
+        55,
+        49,
+        34,
+        34,
+        34,
+        34,
+        55,
+        34,
+        34,
+        51,
+        49,
+        51,
+        36,
+        21,
+        51,
+        49,
+        34,
+        34,
+        34,
+        49,
+        34,
+        34,
+        50,
+        51,
+        34,
+        34,
+        34,
+        34,
+        51,
+        49,
+        49,
+        34,
+        49,
+        34,
+        34,
+        34,
+        52,
+        34,
+        34,
+        54,
+        34,
+        34,
+        36,
+        21,
+        49,
+        34,
+        51,
+        34,
+        55,
+        34,
+        49,
+        34,
+        34,
+        34,
+        49,
+        50,
+        49,
+        34,
+        51,
+        34,
+        34,
+        34,
+        34,
+        49,
+        34,
+        34,
+        51,
+        34,
+        34,
+        34,
+        34,
+        34,
+        36,
+        21,
+        52,
+        34,
+        52,
+        50,
+        34,
+        34,
+        34,
+        50,
+        34,
+        49,
+        49,
+        49,
+        50,
+        49,
+        53,
+        34,
+        55,
+        49,
+        34,
+        49,
+        50,
+        49,
+        34,
+        55,
+        52,
+        34,
+        34,
+        34,
+        36,
+        21,
+        34,
+        34,
+        34,
+        49,
+        49,
+        53,
+        49,
+        34,
+        34,
+        49,
+        34,
+        34,
+        34,
+        49,
+        49,
+        55,
+        34,
+        49,
+        34,
+        34,
+        49,
+        34,
+        34,
+        50,
+        34,
+        49,
+        34,
+        34,
+        36,
+        21,
+        51,
+        49,
+        34,
+        49,
+        49,
+        34,
+        50,
+        51,
+        34,
+        50,
+        49,
+        34,
+        34,
+        34,
+        49,
+        34,
+        49,
+        49,
+        34,
+        34,
+        34,
+        49,
+        34,
+        50,
+        49,
+        34,
+        34,
+        34,
+        36,
+        21,
+        54,
+        55,
+        49,
+        34,
+        55,
+        49,
+        34,
+        49,
+        34,
+        49,
+        49,
+        50,
+        34,
+        34,
+        34,
+        34,
+        34,
+        49,
+        49,
+        34,
+        34,
+        54,
+        51,
+        49,
+        54,
+        34,
+        55,
+        34,
+        36,
+        21,
+        34,
+        49,
+        34,
+        34,
+        34,
+        49,
+        34,
+        55,
+        34,
+        34,
+        34,
+        34,
+        34,
+        50,
+        49,
+        34,
+        34,
+        49,
+        51,
+        49,
+        34,
+        34,
+        34,
+        34,
+        34,
+        34,
+        50,
+        34,
+        36,
+        21,
+        49,
+        34,
+        50,
+        34,
+        34,
+        34,
+        51,
+        34,
+        34,
+        50,
+        49,
+        49,
+        34,
+        50,
+        34,
+        49,
+        34,
+        34,
+        49,
+        34,
+        49,
+        51,
+        34,
+        34,
+        52,
+        34,
+        34,
+        34,
+        36,
+        21,
+        34,
+        34,
+        55,
+        34,
+        51,
+        49,
+        51,
+        34,
+        34,
+        34,
+        49,
+        52,
+        34,
+        34,
+        49,
+        34,
+        49,
+        34,
+        55,
+        52,
+        34,
+        34,
+        34,
+        50,
+        51,
+        34,
+        34,
+        34,
+        36,
+        45,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        46,
+        48
+      ],
+      "height": 30,
+      "id": 77,
+      "name": "ground",
+      "opacity": 1,
+      "type": "tilelayer",
+      "visible": true,
+      "width": 30,
+      "x": 0,
+      "y": 0,
+      "properties": [
+        {
+          "name": "z",
+          "type": "int",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "nextlayerid": 78,
+  "nextobjectid": 77,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.10.2",
+  "tileheight": 32,
+  "tilesets": [
+    {
+      "columns": 12,
+      "firstgid": 1,
+      "image": "sagegrass.png",
+      "imageheight": 160,
+      "imagewidth": 384,
+      "margin": 0,
+      "name": "sagegrass",
+      "spacing": 0,
+      "tilecount": 60,
+      "tileheight": 32,
+      "tilewidth": 32
+    }
+  ],
+  "tilewidth": 32,
+  "type": "map",
+  "version": "1.10",
+  "width": 30,
+  "schemaVersion": 13,
+  "entities": [
+    {
+      "id": "ed0a091f-23f1-4124-91b5-afef8d189751",
+      "name": "Pine",
+      "x": 458,
+      "y": 544,
+      "components": {
+        "Transform": {
+          "x": 458,
+          "y": 544,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "d3106f3e-0228-5bb3-a1c2-9eada523d364",
+      "name": "Bush",
+      "x": 700,
+      "y": 470,
+      "components": {
+        "Transform": {
+          "x": 700,
+          "y": 470,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 38,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "5d9b4527-67d9-55e2-af1d-ce9990e0ae8d",
+      "name": "Berry bush",
+      "x": 745,
+      "y": 488,
+      "components": {
+        "Transform": {
+          "x": 745,
+          "y": 488,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 34,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "7138f869-dbfa-5283-8678-e586087ef7cf",
+      "name": "Small bush",
+      "x": 400,
+      "y": 300,
+      "components": {
+        "Transform": {
+          "x": 400,
+          "y": 300,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 30,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "b6000c1c-65f0-5ea5-96f6-8cefef643743",
+      "name": "Berry bush 2",
+      "x": 210,
+      "y": 420,
+      "components": {
+        "Transform": {
+          "x": 210,
+          "y": 420,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 34,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "08267bb0-26ea-5c40-89f4-886cb0991d20",
+      "name": "Fern",
+      "x": 300,
+      "y": 560,
+      "components": {
+        "Transform": {
+          "x": 300,
+          "y": 560,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "4e93d4ef-543b-5f25-a698-f0ead28d81c6",
+      "name": "Fern 2",
+      "x": 560,
+      "y": 520,
+      "components": {
+        "Transform": {
+          "x": 560,
+          "y": 520,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "78bb6b4d-f126-574f-8a78-b8457c3546bf",
+      "name": "Fern 3",
+      "x": 520,
+      "y": 740,
+      "components": {
+        "Transform": {
+          "x": 520,
+          "y": 740,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "64a9837a-f8bc-5d8b-86d8-765ee70bf461",
+      "name": "Dry grass",
+      "x": 660,
+      "y": 560,
+      "components": {
+        "Transform": {
+          "x": 660,
+          "y": 560,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "3bdbe8ae-ad91-5ffa-b0bc-6e5035fbe85d",
+      "name": "Dry grass 2",
+      "x": 370,
+      "y": 650,
+      "components": {
+        "Transform": {
+          "x": 370,
+          "y": 650,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "e61e391d-0776-5be9-a0a9-081aeb97ab53",
+      "name": "Tall grass",
+      "x": 180,
+      "y": 480,
+      "components": {
+        "Transform": {
+          "x": 180,
+          "y": 480,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "0d2a2e68-7b34-5211-bbec-f2c5b231e28c",
+      "name": "Tall grass 2",
+      "x": 780,
+      "y": 620,
+      "components": {
+        "Transform": {
+          "x": 780,
+          "y": 620,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "a68ca26f-1fae-5bad-ae32-442e5c5a1a06",
+      "name": "Big rock",
+      "x": 830,
+      "y": 590,
+      "components": {
+        "Transform": {
+          "x": 830,
+          "y": 590,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 56,
+          "height": 20,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "d267ed59-bf19-54ee-9831-c6375cb94987",
+      "name": "Small rock",
+      "x": 420,
+      "y": 770,
+      "components": {
+        "Transform": {
+          "x": 420,
+          "y": 770,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 30,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "b21f13de-d717-5e3b-8789-eaf782497da2",
+      "name": "Stump",
+      "x": 690,
+      "y": 390,
+      "components": {
+        "Transform": {
+          "x": 690,
+          "y": 390,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 28,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "049316fc-4a0b-523e-90bf-2ad101d8706f",
+      "name": "Log",
+      "x": 240,
+      "y": 860,
+      "components": {
+        "Transform": {
+          "x": 240,
+          "y": 860,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 78,
+          "height": 18,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "1ee75e51-03f5-5e97-b658-e4c5867c44d7",
+      "name": "Tall grass 3",
+      "x": 120,
+      "y": 300,
+      "components": {
+        "Transform": {
+          "x": 120,
+          "y": 300,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "c9d18a30-9d1c-5ceb-84ff-af3df801563c",
+      "name": "Tall grass 4",
+      "x": 215,
+      "y": 235,
+      "components": {
+        "Transform": {
+          "x": 215,
+          "y": 235,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "ac276ea8-0013-5459-85c0-2c10538ec61b",
+      "name": "Tall grass 5",
+      "x": 300,
+      "y": 300,
+      "components": {
+        "Transform": {
+          "x": 300,
+          "y": 300,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "47a139cd-b994-5445-b45d-1e45fbaad208",
+      "name": "Tall grass 6",
+      "x": 440,
+      "y": 190,
+      "components": {
+        "Transform": {
+          "x": 440,
+          "y": 190,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "ec7dbba1-345e-58b1-bc83-1108f11a134e",
+      "name": "Tall grass 7",
+      "x": 520,
+      "y": 250,
+      "components": {
+        "Transform": {
+          "x": 520,
+          "y": 250,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "659b49aa-1959-5670-b76f-e91f4e334587",
+      "name": "Tall grass 8",
+      "x": 640,
+      "y": 340,
+      "components": {
+        "Transform": {
+          "x": 640,
+          "y": 340,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "ce111fcb-d0c0-5707-ab69-d426717a7dcc",
+      "name": "Tall grass 9",
+      "x": 700,
+      "y": 230,
+      "components": {
+        "Transform": {
+          "x": 700,
+          "y": 230,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "a8301087-000b-52a2-80e0-de5f99fd8950",
+      "name": "Tall grass 10",
+      "x": 820,
+      "y": 300,
+      "components": {
+        "Transform": {
+          "x": 820,
+          "y": 300,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "459464cf-7604-54cd-b646-57e3e210d824",
+      "name": "Tall grass 11",
+      "x": 60,
+      "y": 430,
+      "components": {
+        "Transform": {
+          "x": 60,
+          "y": 430,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "14cce2de-3c52-5eb9-84fe-62eefe420600",
+      "name": "Tall grass 12",
+      "x": 150,
+      "y": 630,
+      "components": {
+        "Transform": {
+          "x": 150,
+          "y": 630,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "29904179-1569-58b3-a208-4a5869098395",
+      "name": "Tall grass 13",
+      "x": 330,
+      "y": 560,
+      "components": {
+        "Transform": {
+          "x": 330,
+          "y": 560,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "33db5586-9c62-50ad-9cd1-b007705ef28b",
+      "name": "Tall grass 14",
+      "x": 620,
+      "y": 470,
+      "components": {
+        "Transform": {
+          "x": 620,
+          "y": 470,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "232357ff-151f-54a8-9eb1-c0c309e4ff66",
+      "name": "Tall grass 15",
+      "x": 710,
+      "y": 640,
+      "components": {
+        "Transform": {
+          "x": 710,
+          "y": 640,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "fe08a370-02c9-5c51-a204-8fbd346153aa",
+      "name": "Tall grass 16",
+      "x": 560,
+      "y": 640,
+      "components": {
+        "Transform": {
+          "x": 560,
+          "y": 640,
+          "depth": 20,
+          "free": false
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "88f015fe-706d-5f6e-b3b1-2150b019fed0",
+      "name": "Tall grass 17",
+      "x": 440,
+      "y": 620,
+      "components": {
+        "Transform": {
+          "x": 440,
+          "y": 620,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "b38159a0-3364-5066-9aa6-a8da14912a04",
+      "name": "Tall grass 18",
+      "x": 130,
+      "y": 800,
+      "components": {
+        "Transform": {
+          "x": 130,
+          "y": 800,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "92ef4908-4e97-5d5a-ade1-619bb9407f2b",
+      "name": "Tall grass 19",
+      "x": 330,
+      "y": 820,
+      "components": {
+        "Transform": {
+          "x": 330,
+          "y": 820,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "60eb040d-e878-5ed7-95f2-4cfaa86eb95b",
+      "name": "Tall grass 20",
+      "x": 660,
+      "y": 880,
+      "components": {
+        "Transform": {
+          "x": 660,
+          "y": 880,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "6b973715-011d-5140-97ec-7f99caddea6f",
+      "name": "Tall grass 21",
+      "x": 800,
+      "y": 880,
+      "components": {
+        "Transform": {
+          "x": 800,
+          "y": 880,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "a120f2ad-300f-5a6c-8a40-996ee5979a38",
+      "name": "Tall grass 22",
+      "x": 530,
+      "y": 960,
+      "components": {
+        "Transform": {
+          "x": 530,
+          "y": 960,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "47fc3f62-45c7-5580-816f-77c546b27be9",
+      "name": "Fern 4",
+      "x": 180,
+      "y": 340,
+      "components": {
+        "Transform": {
+          "x": 180,
+          "y": 340,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "7414b43d-7945-5bae-82bf-614ca374d797",
+      "name": "Fern 5",
+      "x": 390,
+      "y": 180,
+      "components": {
+        "Transform": {
+          "x": 390,
+          "y": 180,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "c8a5422a-3efb-59f7-94eb-3b46cb33f4d5",
+      "name": "Fern 6",
+      "x": 480,
+      "y": 300,
+      "components": {
+        "Transform": {
+          "x": 480,
+          "y": 300,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "d2c63b08-8317-5d0f-bb02-6c43e10f04b7",
+      "name": "Fern 7",
+      "x": 660,
+      "y": 280,
+      "components": {
+        "Transform": {
+          "x": 660,
+          "y": 280,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "6355ce62-eeda-5383-b209-8693a03883d4",
+      "name": "Fern 8",
+      "x": 850,
+      "y": 360,
+      "components": {
+        "Transform": {
+          "x": 850,
+          "y": 360,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "9b3a9f8a-de88-5a28-becd-d6af66caf5c8",
+      "name": "Fern 9",
+      "x": 100,
+      "y": 650,
+      "components": {
+        "Transform": {
+          "x": 100,
+          "y": 650,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "512b7e9e-d8bc-5c38-9008-3cbc6c9277c8",
+      "name": "Fern 10",
+      "x": 250,
+      "y": 900,
+      "components": {
+        "Transform": {
+          "x": 250,
+          "y": 900,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "d12089d3-96a9-5df5-b5d9-1af42c3a7709",
+      "name": "Fern 11",
+      "x": 400,
+      "y": 860,
+      "components": {
+        "Transform": {
+          "x": 400,
+          "y": 860,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "75288d25-d74b-554e-bc4c-eab259fceca9",
+      "name": "Fern 12",
+      "x": 600,
+      "y": 790,
+      "components": {
+        "Transform": {
+          "x": 600,
+          "y": 790,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "d8a798e3-63f2-5895-a9cc-b80497e276da",
+      "name": "Fern 13",
+      "x": 780,
+      "y": 740,
+      "components": {
+        "Transform": {
+          "x": 780,
+          "y": 740,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "15795c19-f37c-54e3-ba9c-737f2e0cd628",
+      "name": "Fern 14",
+      "x": 880,
+      "y": 640,
+      "components": {
+        "Transform": {
+          "x": 880,
+          "y": 640,
+          "depth": 20,
+          "free": false
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "68dd16fa-4a8c-5e7c-ab7c-4d0a1f7f06ef",
+      "name": "Fern 15",
+      "x": 740,
+      "y": 560,
+      "components": {
+        "Transform": {
+          "x": 740,
+          "y": 560,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "5e5c8f9d-5265-5f44-8924-bddf2fd4ec18",
+      "name": "Dry grass 3",
+      "x": 270,
+      "y": 480,
+      "components": {
+        "Transform": {
+          "x": 270,
+          "y": 480,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "b6a8f618-46e8-5d6d-80ee-1fb00fe4e126",
+      "name": "Dry grass 4",
+      "x": 470,
+      "y": 440,
+      "components": {
+        "Transform": {
+          "x": 470,
+          "y": 440,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "19181093-a93d-5860-856c-eab3ec1e9d46",
+      "name": "Dry grass 5",
+      "x": 590,
+      "y": 420,
+      "components": {
+        "Transform": {
+          "x": 590,
+          "y": 420,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "35bdce6d-2c68-540e-b181-3d2037eadfc2",
+      "name": "Dry grass 6",
+      "x": 200,
+      "y": 860,
+      "components": {
+        "Transform": {
+          "x": 200,
+          "y": 860,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "e1c7b0b1-e558-572b-9b4d-b2cfa6d1f420",
+      "name": "Dry grass 7",
+      "x": 700,
+      "y": 930,
+      "components": {
+        "Transform": {
+          "x": 700,
+          "y": 930,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "36dd9ce7-0846-58ee-be33-3d228edf2dfb",
+      "name": "Dry grass 8",
+      "x": 420,
+      "y": 940,
+      "components": {
+        "Transform": {
+          "x": 420,
+          "y": 940,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "797b7678-db88-5f53-843f-87ea1f9a6d7e",
+      "name": "Dry grass 9",
+      "x": 850,
+      "y": 820,
+      "components": {
+        "Transform": {
+          "x": 850,
+          "y": 820,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "2521901e-849a-518d-847a-fa2754692722",
+      "name": "Tall pine",
+      "x": 150,
+      "y": 250,
+      "components": {
+        "Transform": {
+          "x": 150,
+          "y": 250,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "2fbb4b9f-1890-54d1-8d7c-d3de397698e2",
+      "name": "Pine",
+      "x": 74,
+      "y": 330,
+      "components": {
+        "Transform": {
+          "x": 74,
+          "y": 330,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "983ca51a-779f-5fda-8982-be2149f12d20",
+      "name": "Wide pine",
+      "x": 250,
+      "y": 150,
+      "components": {
+        "Transform": {
+          "x": 250,
+          "y": 150,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "9e964b01-4568-5e0e-97e2-d2f723178599",
+      "name": "Pine 2",
+      "x": 330,
+      "y": 240,
+      "components": {
+        "Transform": {
+          "x": 330,
+          "y": 240,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "bea4383a-bd1e-592c-83d9-07e5701cc7a3",
+      "name": "Tall pine 2",
+      "x": 620,
+      "y": 210,
+      "components": {
+        "Transform": {
+          "x": 620,
+          "y": 210,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "48189696-0aa4-5e3c-ace0-d815ec35bc93",
+      "name": "Pine 3",
+      "x": 735,
+      "y": 300,
+      "components": {
+        "Transform": {
+          "x": 735,
+          "y": 300,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "d6c4a7df-efa5-5ab6-a52b-cbe6f6fe2c2b",
+      "name": "Young pine",
+      "x": 560,
+      "y": 300,
+      "components": {
+        "Transform": {
+          "x": 560,
+          "y": 300,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 14,
+          "height": 10,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "6f4749b8-e7f0-50a8-b7f4-87dd65f50220",
+      "name": "Wide pine 2",
+      "x": 860,
+      "y": 190,
+      "components": {
+        "Transform": {
+          "x": 860,
+          "y": 190,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "b5bb5073-c3a0-5405-88ce-f3e9d1c0730d",
+      "name": "Tall pine 3",
+      "x": 900,
+      "y": 480,
+      "components": {
+        "Transform": {
+          "x": 900,
+          "y": 480,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "cd31386e-8204-5ff2-93f5-98e0384878dc",
+      "name": "Young pine 2",
+      "x": 800,
+      "y": 430,
+      "components": {
+        "Transform": {
+          "x": 800,
+          "y": 430,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 14,
+          "height": 10,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "8858c17a-50e8-5e07-9785-acdd48e80b44",
+      "name": "Pine 4",
+      "x": 110,
+      "y": 560,
+      "components": {
+        "Transform": {
+          "x": 110,
+          "y": 560,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "f08914f7-bac7-5bf3-8419-b49650f9ba2b",
+      "name": "Tall pine 4",
+      "x": 74,
+      "y": 712,
+      "components": {
+        "Transform": {
+          "x": 74,
+          "y": 712,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "f172afac-d8dd-5141-a0e0-0b04b531d63e",
+      "name": "Young pine 3",
+      "x": 330,
+      "y": 430,
+      "components": {
+        "Transform": {
+          "x": 330,
+          "y": 430,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 14,
+          "height": 10,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "464dfb8f-6f6a-5723-bd80-67659fe44df9",
+      "name": "Wide pine 3",
+      "x": 620,
+      "y": 700,
+      "components": {
+        "Transform": {
+          "x": 620,
+          "y": 700,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "5507beb0-0142-568c-a730-5597445b6c0c",
+      "name": "Pine 5",
+      "x": 735,
+      "y": 800,
+      "components": {
+        "Transform": {
+          "x": 735,
+          "y": 800,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "299380f2-4ccc-5b4b-bdb9-93d6b15baf02",
+      "name": "Tall pine 5",
+      "x": 850,
+      "y": 730,
+      "components": {
+        "Transform": {
+          "x": 850,
+          "y": 730,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "08380e6b-686d-529a-bcc4-df2581ab2637",
+      "name": "Pine 6",
+      "x": 470,
+      "y": 900,
+      "components": {
+        "Transform": {
+          "x": 470,
+          "y": 900,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 20,
+          "height": 12,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "13a0f63f-dd19-5369-80f9-6235abe52e2d",
+      "name": "Wide pine 4",
+      "x": 90,
+      "y": 930,
+      "components": {
+        "Transform": {
+          "x": 90,
+          "y": 930,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "9c0e9ecd-3b49-573b-b422-bc42bfdb9336",
+      "name": "Young pine 4",
+      "x": 560,
+      "y": 860,
+      "components": {
+        "Transform": {
+          "x": 560,
+          "y": 860,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 14,
+          "height": 10,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "d187d5e9-ee4d-5f08-89ff-1c5cd8a6f498",
+      "name": "Tall pine 6",
+      "x": 898,
+      "y": 940,
+      "components": {
+        "Transform": {
+          "x": 898,
+          "y": 940,
+          "depth": 20,
+          "free": true
+        },
+        "Collider": {
+          "width": 26,
+          "height": 14,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 64,
+          "height": 64,
+          "depth": 32,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": 0,
+          "darkness": 0.45,
+          "softness": 0.5
+        }
+      }
+    },
+    {
+      "id": "c6c79fdf-aecf-4ba7-aa34-4c068d166f8e",
+      "name": "truck",
+      "x": 261,
+      "y": 717,
+      "components": {
+        "Transform": {
+          "x": 261,
+          "y": 717,
+          "depth": 20,
+          "free": true
+        },
+        "ShadowBody": {
+          "casts": true,
+          "shape": "outline",
+          "width": 100,
+          "height": 40,
+          "depth": 31,
+          "roof": "flat",
+          "rise": 16,
+          "offsetX": 0,
+          "offsetY": -1
+        }
+      }
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "x": 496,
+      "y": 96,
+      "components": {
+        "Transform": {
+          "x": 496,
+          "y": 96,
+          "depth": 20,
+          "free": false
+        },
+        "Light": {
+          "type": "sun",
+          "color": "#ffc877",
+          "strength": 1,
+          "radius": 160,
+          "height": 48,
+          "direction": 90,
+          "spread": 60,
+          "halo": 0.35,
+          "when": "always",
+          "flicker": 0,
+          "flickerSpeed": 1,
+          "offsetX": 0,
+          "offsetY": 0,
+          "shines": true,
+          "clock": false,
+          "hour": 14.75,
+          "maxLength": 1,
+          "tilt": 0.95,
+          "characters": true,
+          "level": 0.7,
+          "dayColor": "#e09868",
+          "nightLevel": 0.5,
+          "nightColor": "#8fa6e8",
+          "shadows": true,
+          "darkness": 0.55,
+          "softness": 1.6,
+          "rays": true,
+          "rayCount": 7,
+          "raySoftness": 0.75,
+          "rayFollow": true,
+          "raySlant": 0.6,
+          "rayBreaks": 0.35,
+          "rayPools": 0.6,
+          "rayHeight": 170,
+          "rim": 1,
+          "rimWidth": 2,
+          "backlight": 0.85,
+          "clouds": 0,
+          "cloudSun": 0.12,
+          "cloudSoftness": 1,
+          "cloudSpeed": 2.9,
+          "cloudDark": 0.58,
+          "mist": 0.6,
+          "dust": 0.7,
+          "sunColor": "#ff8a30",
+          "rimBloom": 0.8,
+          "rayThickness": 0.45,
+          "rayIntensity": 1.05,
+          "rayGlow": 0.38,
+          "rayAnimate": true,
+          "raySpeed": 0.6,
+          "mistHeight": 64,
+          "mistSpeed": 0.8,
+          "dustSize": 1,
+          "dustSpeed": 0.8,
+          "lit": true,
+          "lowGlow": 0.4,
+          "lowHeight": 48,
+          "byHeight": false,
+          "shadowOver": 0.4,
+          "rayOffsetX": 0,
+          "rayOffsetY": 0,
+          "cloudSize": 420,
+          "cloudDirection": 20,
+          "profiles": {}
+        }
+      }
+    },
+    {
+      "id": "d79b7945-d942-4e12-a34b-085eac32c4e7",
+      "name": "Lamp",
+      "x": 400,
+      "y": 448,
+      "components": {
+        "Transform": {
+          "x": 400,
+          "y": 448,
+          "depth": 20
+        },
+        "Light": {
+          "type": "point",
+          "color": "#ff9a04",
+          "strength": 0.46,
+          "radius": 220,
+          "height": 72,
+          "direction": 90,
+          "spread": 60,
+          "halo": 0.39,
+          "when": "always",
+          "flicker": 1,
+          "flickerSpeed": 5,
+          "offsetX": 0,
+          "offsetY": 0,
+          "shines": true,
+          "clock": true,
+          "hour": 9,
+          "maxLength": 1.4,
+          "tilt": 0.4,
+          "characters": true,
+          "level": 1,
+          "dayColor": "#ffffff",
+          "nightLevel": 0.5,
+          "nightColor": "#8fa6e8",
+          "shadows": true,
+          "darkness": 0.99,
+          "softness": 1.45,
+          "rays": false,
+          "rayCount": 14,
+          "raySoftness": 0.7,
+          "rayFollow": true,
+          "raySlant": 0.6,
+          "rayBreaks": 0.4,
+          "rayPools": 0.5,
+          "rim": 0.48,
+          "rimWidth": 5,
+          "backlight": 0.25,
+          "byHeight": true
+        }
+      }
+    }
+  ]
+}
