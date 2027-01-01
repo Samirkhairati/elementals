@@ -36,6 +36,8 @@ export interface LookViewState {
   /** How the edited mask is shown: not, as a red overlay, or black and white. */
   overlay: 'off' | 'overlay' | 'bw'
   brush: BrushSettings
+  /** A brush part is being edited: the canvas paints into it, and the toolbar has its brush and eraser. */
+  brushing: boolean
   /** The Look panel edits this subject instead of following the selection. */
   pinned: LookSubjectRef | null
 }
@@ -54,6 +56,7 @@ const DEFAULTS: LookViewState = {
   tuning: false,
   overlay: 'overlay',
   brush: { size: 24, feather: 0.6, flow: 0.8, erase: false },
+  brushing: false,
   pinned: null,
 }
 
@@ -105,6 +108,9 @@ export function subscribeLookView(l: () => void): () => void {
 export function useLookView(): LookViewState {
   return useSyncExternalStore(subscribeLookView, getLookView)
 }
+
+/** The brush of a brush mask, or its eraser. */
+export const setMaskEraser = (erase: boolean): void => setLookView((s) => ({ brush: { ...s.brush, erase } }))
 
 /** Tests: back to the defaults. */
 export function resetLookView(patch: Partial<LookViewState> = {}): void {

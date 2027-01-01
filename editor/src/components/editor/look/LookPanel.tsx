@@ -10,6 +10,7 @@ import { lookId, resolveLook } from '../../../../../shared/look/schema'
 import type { Look, LookMask } from '../../../../../shared/look/types'
 import { editLookSet, findPicture, lookInView, selectedSubject } from '@/lib/look/lookEdit'
 import { updateLooksFile, useLookLibrary } from '@/lib/look/lookLibrary'
+import { currentLook, useLookDraft } from '@/lib/look/lookDraft'
 import { getLookSet, ownLook, subjectExists, withProfileLook } from '@/lib/look/lookSubjects'
 import { getCanvasViewRect, setLookView, subjectKey, useLookView, type LookSubjectRef } from '@/lib/look/lookView'
 import { readsPicture, thumbScene } from '@/lib/look/maskThumbs'
@@ -79,6 +80,7 @@ export function LookPanel({ subject: given }: { subject?: LookSubjectRef } = {})
   const ctx = useEditorSelector(selectLook)
   const view = useLookView()
   const lib = useLookLibrary()
+  useLookDraft()
   const [savingPreset, setSavingPreset] = useState(false)
   const images = useTilesetImages(ctx.tilesets ?? NO_TILESETS)
   const map = ctx.activeMap
@@ -98,7 +100,7 @@ export function LookPanel({ subject: given }: { subject?: LookSubjectRef } = {})
   const subject = subjectKey(ref)
   const layer = ref.kind !== 'map' ? sceneIndex(nodes).byId.get(ref.layerId)?.node : undefined
   const picture = findPicture(nodes, ref)
-  const set = getLookSet(nodes, ref)
+  const set = currentLook(getLookSet(nodes, ref))
   const profile = view.profile !== null && lib.file.profiles.some((p) => p.id === view.profile) ? view.profile : null
   const { look, inherited } = lookInView(set, profile)
   const shown: Look = look ?? {}

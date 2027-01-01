@@ -206,7 +206,7 @@ export function CurveEditor({ curves, onChange }: CurveEditorProps) {
         role="img"
         aria-label="Tone curve"
         viewBox="0 0 100 100"
-        className="aspect-square w-full touch-none rounded border border-border bg-black/30"
+        className="mx-auto aspect-square w-full max-w-[184px] touch-none rounded border border-border bg-black/30"
         onPointerDown={(e) => {
           const p = at(e)
           e.currentTarget.setPointerCapture?.(e.pointerId)
@@ -226,6 +226,11 @@ export function CurveEditor({ curves, onChange }: CurveEditorProps) {
           if (drag.current === null) return
           drag.current = null
           e.currentTarget.releasePointerCapture?.(e.pointerId)
+          publish(pts, true)
+        }}
+        onPointerCancel={() => {
+          if (drag.current === null) return
+          drag.current = null
           publish(pts, true)
         }}
         onDoubleClick={(e) => {

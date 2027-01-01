@@ -3,13 +3,15 @@
 // the picked part shows its settings here and its handles on the canvas (konva/KonvaMaskEditor). What a mask does (colours, shaders) is
 // edited below by the same editors Global uses (LookPanel).
 
-import { ArrowDown, ArrowUp, Brush, Circle, Cloudy, Contrast, Copy, Crosshair, Droplet, Globe, Lamp, Layers, Minus, MoreHorizontal, Mountain, Pencil, Pipette, Plus, Square, SquareDashed, SunDim, Sunrise, Trash2, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Brush, Circle, Cloudy, Contrast, Copy, Crosshair, Droplet, Eraser, Globe, Lamp, Layers, Minus, MoreHorizontal, Mountain, Pencil, Pipette, Plus, Square, SquareDashed, SunDim, Sunrise, Trash2, X } from 'lucide-react'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { LIGHT_HEIGHT_MAX, MAX_COMPONENTS, MAX_MASKS } from '../../../../../shared/look/schema'
 import type { LookMask, MaskComponent, MaskComponentType, MaskMode } from '../../../../../shared/look/types'
 import { canAddComponent, canAddMask, COMPONENT_GROUPS, COMPONENT_LABELS, type MaskChoice, MODE_LABELS, moveBy, newComponent, newMask, updateComponent } from '@/lib/look/lookEdit'
 import { drawThumbs, type ThumbScene } from '@/lib/look/maskThumbs'
-import { getLookView, setLookView, useLookView, type LookViewState } from '@/lib/look/lookView'
+import { getLookView, setLookView, setMaskEraser, useLookView, type LookViewState } from '@/lib/look/lookView'
+import { describeBindings } from '@/lib/shortcuts'
+import { useBindings } from '@/store/shortcutStore'
 import { cn } from '@/lib/utils'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Card, EdButton, EyeButton, Field, IconButton, NumberField, Segmented } from '../ui/controls'
@@ -90,6 +92,11 @@ const num = (label: string, value: number, onCommit: (v: number) => void, opts: 
 
 /** The settings of one component (geometry as numbers; the canvas handles do the same by dragging). */
 function ComponentSettings({ c, onChange, view }: { c: MaskComponent; onChange: Change<MaskComponent>; view: LookViewState }) {
+  const bindings = useBindings()
+  const keys = (action: string) => {
+    const shown = describeBindings(action, bindings)
+    return shown ? ` (${shown})` : ''
+  }
   const set = (patch: Partial<MaskComponent>, done = true) => onChange({ ...c, ...patch } as MaskComponent, done)
   const strength = <LookSlider label="Strength" value={Math.round((c.strength ?? 1) * 100)} defaultValue={100} min={0} max={100} step={1} onChange={(v, done) => set({ strength: v >= 100 ? undefined : v / 100 }, done)} />
   switch (c.type) {
@@ -140,14 +147,14 @@ function ComponentSettings({ c, onChange, view }: { c: MaskComponent; onChange: 
       const setBrush = (patch: Partial<LookViewState['brush']>) => setLookView((s) => ({ brush: { ...s.brush, ...patch } }))
       return (
         <>
-          <Segmented<'paint' | 'erase'>
+          <Segmented<'brush' | 'eraser'>
             aria-label="Brush or eraser"
-            value={b.erase ? 'erase' : 'paint'}
+            value={b.erase ? 'eraser' : 'brush'}
             options={[
-              { value: 'paint', label: 'Paint', icon: <Brush /> },
-              { value: 'erase', label: 'Erase', icon: <X /> },
+              { value: 'brush', label: 'Brush', icon: <Brush />, title: `Paint what the mask selects${keys('tool.brush')}` },
+              { value: 'eraser', label: 'Eraser', icon: <Eraser />, title: `Rub out what was painted${keys('tool.eraser')}; or hold Alt with the brush` },
             ]}
-            onChange={(v) => setBrush({ erase: v === 'erase' })}
+            onChange={(v) => setMaskEraser(v === 'eraser')}
           />
           <LookSlider label="Size" value={b.size} defaultValue={24} min={1} max={400} step={1} unit="px" onChange={(size) => setBrush({ size })} />
           <LookSlider label="Feather" value={Math.round(b.feather * 100)} defaultValue={60} min={0} max={100} step={1} onChange={(v) => setBrush({ feather: v / 100 })} />

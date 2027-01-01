@@ -7,7 +7,8 @@ import { resolveLook } from '../../../../shared/look/schema'
 import type { Look, LookSet } from '../../../../shared/look/types'
 import { childrenOf, isContainer, lookNodeOf, mapLookNode, updateNode, withMapLook, type LookNode, type SceneNode } from '../../../../shared/sceneTree'
 import { sceneIndex } from '../sceneIndex'
-import { getLookView, type LookSubjectRef } from './lookView'
+import { currentLook } from './lookDraft'
+import { getLookView, parseSubjectKey, subjectKey, type LookSubjectRef, type LookViewState } from './lookView'
 
 /** Nodes whose Look child grades as a layer: TileMaps, and Nodes (their Look grades the TileMaps and sprites above it in them). */
 export const layerHasLook = (l: Pick<SceneNode, 'type'>): boolean => l.type === 'tile' || l.type === 'group' || l.type === 'entity'
@@ -89,6 +90,16 @@ export function renameProfileIn(set: LookSet | undefined, from: string, to: stri
   return withProfileLook({ ...set, profiles: rest }, to, to ? moved : undefined) ?? (set.default ? { default: set.default } : undefined)
 }
 
+/**
+ * The subject whose mask is being edited, and its look set: what that look reaches (the TileMaps and sprites of a Node) shows the mask
+ * too, not only the subject itself. Null = no mask is edited.
+ */
+export function maskedLook(nodes: readonly SceneNode[], mask: LookViewState['mask']): { subject: string; set: LookSet } | null {
+  const ref = mask && parseSubjectKey(mask.subject)
+  const set = ref ? getLookSet(nodes, ref) : undefined
+  return ref && set ? { subject: subjectKey(ref), set } : null
+}
+
 // ── what the canvas draws ──────────────────────────────────────────────────────────────────────────
 
 let nextId = 1
@@ -116,7 +127,7 @@ export function compileCached(stack: readonly LookLayer[], options: { subjectSiz
 const plain = new WeakMap<Look, Look>()
 /** The look a profile shows, without its shaders while the View menu has them off. */
 function drawnLook(set: LookSet | undefined, profile: string | null): Look | null {
-  const look = resolveLook(set, profile)
+  const look = resolveLook(currentLook(set), profile)
   if (!look || getLookView().shaders || !(look.shaders?.length || look.masks?.some((m) => m.shaders?.length))) return look
   let without = plain.get(look)
   if (!without) plain.set(look, (without = { ...look, shaders: undefined, ...(look.masks ? { masks: look.masks.map((m) => ({ ...m, shaders: undefined })) } : {}) }))

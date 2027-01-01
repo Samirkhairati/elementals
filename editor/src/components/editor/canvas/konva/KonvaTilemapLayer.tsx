@@ -16,7 +16,8 @@ import { imagePickKey } from '@/lib/graphicAssets'
 import { mapPixelSize } from '../../../../../../shared/mapSize'
 import { useLookView, subjectKey, setCanvasViewRect, type LookViewState } from '@/lib/look/lookView'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
-import { pictureStack, worldStack } from '@/lib/look/lookSubjects'
+import { maskedLook, pictureStack, worldStack } from '@/lib/look/lookSubjects'
+import { currentLook } from '@/lib/look/lookDraft'
 import { drawGradedArea, drawGradedPicture } from '@/lib/look/lookDraw'
 import { pictureBox } from '@/lib/look/pictureBox'
 import { drawLayerShadow, drawPictureShadow } from '@/lib/look/shadowDraw'
@@ -42,6 +43,8 @@ export interface PictureLookContext {
   layer: { id: string; look?: LookSet }
   mapSize: { w: number; h: number }
   view: LookViewState
+  /** The look whose mask is being edited: its overlay shows on everything the look reaches. */
+  masked?: ReturnType<typeof maskedLook>
 }
 
 /** One placed picture on the canvas: the dragged picture at the mouse, and the rest of a dragged group moved along with it. */
@@ -61,15 +64,15 @@ export function drawImageItem(ctx: CanvasRenderingContext2D, item: ImageItem, sp
   }
   if (looks && looks.view.enabled) {
     const own = ownLook(item)
-    const shadow = shadowFor([own, looks.layer.look], looks.view.profile)
+    const shadow = shadowFor([currentLook(own), currentLook(looks.layer.look)], looks.view.profile)
     const { src } = resolved
     const { box, mirrorX, mirrorY } = pictureBox(item, resolved, at)
     if (shadow) drawPictureShadow(ctx, shadow, { img: resolved.img, src, box, mirrorX, mirrorY, opacity: item.opacity })
     const stack = pictureStack({ look: own }, looks.layer, looks.view.profile)
     if (stack.length > 0) {
       const key = `${imagePickKey(item)}@${src.x},${src.y},${src.w},${src.h}`
-      const subject = subjectKey({ kind: 'picture', layerId: looks.layer.id, imageId: item.id })
-      if (drawGradedPicture(ctx, { img: resolved.img, src, box, mirrorX, mirrorY, opacity: item.opacity, key }, stack, subject, looks.mapSize)) return
+      const masked = !!looks.masked && (looks.masked.set === own || looks.masked.set === looks.layer.look)
+      if (drawGradedPicture(ctx, { img: resolved.img, src, box, mirrorX, mirrorY, opacity: item.opacity, key }, stack, masked, looks.mapSize)) return
     }
   }
   drawResolvedSprite(ctx, resolved, {
@@ -152,7 +155,7 @@ const loadedImages = (images: Record<string, HTMLImageElement>): number => Objec
 /** Frames per second the canvas redraws animated tiles at, and plants in the wind: those that move by whole pixels need no more. */
 const ANIMATION_FPS = 12
 const WIND_FPS = 15
-const SMOOTH_WIND_FPS = 24
+const SMOOTH_WIND_FPS = 30
 
 /** The part of the map the stage shows, in map pixels. */
 export function stageViewRect(stage: Konva.Stage | null): { x: number; y: number; w: number; h: number } | null {
@@ -186,6 +189,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
   useLookLibrary()
   const px = mapPixelSize(activeMap)
   const mapSize = { w: px.width, h: px.height }
+  const masked = maskedLook(activeMap.nodes, view.mask)
   // Animated tiles (Godot's atlas animation): while a drawn layer uses them, the canvas redraws at a steady rate.
   const looksVersion = useTilesetLooksVersion()
   const groupRef = React.useRef<Konva.Group>(null)
@@ -223,7 +227,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
           shadowForStrokeEnabled={false}
           sceneFunc={(context) => {
             const ctx = context._context as CanvasRenderingContext2D
-            const looks = { layer: { id: entry.host.id, look: entry.look }, mapSize, view }
+            const looks = { layer: { id: entry.host.id, look: entry.look }, mapSize, view, masked }
             for (const item of entry.pictures) {
               drawImageItem(ctx, item, spriteAssets, dragRef?.current ?? null, looks)
             }
@@ -291,7 +295,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             if (maxTileX < minTileX || maxTileY < minTileY) return
 
             // Its drop shadow first, under the tiles (worked out on the grid, drawn where the grid is).
-            const shadow = view.enabled && layer.type === 'tile' ? shadowFor([look], view.profile) : null
+            const shadow = view.enabled && layer.type === 'tile' ? shadowFor([currentLook(look)], view.profile) : null
             if (shadow) {
               const gx = grid.col0 * cell
               const gy = grid.row0 * cell
@@ -319,7 +323,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
               }
               const paintBox = (c: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }) =>
                 drawTiles(c, grid, images, Math.floor(b.x / cell), Math.floor(b.y / cell), Math.ceil((b.x + b.w) / cell) - 1, Math.ceil((b.y + b.h) / cell) - 1)
-              if (drawGradedArea(ctx, area, stack, subject, mapSize, frame, paintBox, cacheAs)) return
+              if (drawGradedArea(ctx, area, stack, { id: subject, masked: masked?.set === look }, mapSize, frame, paintBox, cacheAs)) return
             }
 
             if (animated) {

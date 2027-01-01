@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'react'
 import { useViewActive } from '@/lib/viewActive'
 import { flushSceneLibrary, loadSceneLibrary, renameSceneEntry, resolveScene, saveSceneFile, subscribeSceneLibrary, getSceneLibrary } from '@/lib/sceneLibrary'
 import { SCENE_DOC_FOLDER, addLevelProblem, levelSizeOf, removeLevelProblem, sceneAsMap, withLevel, withoutLevel } from '@/lib/sceneDocument'
@@ -47,14 +47,15 @@ import { MapSettingsDialog } from '@/components/editor/dialogs/MapSettingsDialog
 import type { VarDecl } from '../../../shared/engine/variables'
 import type { MapSettings } from '@/types/editor'
 import type { LookSet } from '../../../shared/look/types'
-import { getLookView, setLookView, type LookSubjectRef } from '@/lib/look/lookView'
+import { getLookView, setLookView, setMaskEraser, type LookSubjectRef } from '@/lib/look/lookView'
 import { polygonEditStore } from '@/lib/polygonEditStore'
 import { useEscDeselect } from '@/hooks/useEscDeselect'
 import { selectedSubject } from '@/lib/look/lookEdit'
 import { lookNodeOf, mapLookNode } from '../../../shared/sceneTree'
 import { cellSizeOf } from '../../../shared/cellKeys'
 import { instanceOf } from '../../../shared/scenes'
-import { setNodeLook } from '@/lib/look/lookSubjects'
+import { getLookSet, setNodeLook } from '@/lib/look/lookSubjects'
+import { setLookDraft } from '@/lib/look/lookDraft'
 import { countWithin, topLevelIds, type NewNodeOptions, type NewNodeType } from '@/lib/sceneOps'
 import { sceneIndex, pictureLocked } from '@/lib/sceneIndex'
 import { NO_SELECTION, type SelectMode } from '@/lib/sceneSelection'
@@ -73,6 +74,9 @@ import { patternToSelection } from '@/lib/tilePatterns'
 
 /** The open map as an undo step keeps it. */
 const snapshotOf = (map: MapData): HistorySnapshot => ({ nodes: map.nodes, size: mapSize(map), doc: mapDoc(map) })
+
+/** How long a hand that drags a look's slider or handle rests before the map gets what it made so far. */
+const LOOK_DRAFT_REST_MS = 400
 
 export function EditorPage() {
   // ── History Hook ─────────────────────────────────────────────────────────
@@ -199,12 +203,29 @@ export function EditorPage() {
 
   /**
    * Replaces the look of the map, a layer or a picture. While a slider is dragged `commit` is false (the canvas
-   * follows, no undo step); the release commits one step.
+   * follows through the draft, no undo step; it is written once the hand rests); the release commits one step.
    */
+  const draftRest = useRef(0)
+  const writeLook = useStableCallback((ref: LookSubjectRef, set: LookSet | undefined) => tree.commitView(prev => setNodeLook(prev, ref, set)))
   const setLook = useStableCallback((ref: LookSubjectRef, set: LookSet | undefined, commit: boolean = true) => {
-    tree.commitView(prev => setNodeLook(prev, ref, set))
-    if (commit) commitSnapshot()
+    window.clearTimeout(draftRest.current)
+    const nodes = mapManager.getActiveMap()?.nodes ?? []
+    const of = getLookSet(nodes, ref)
+    // (a look that is not there yet has to be in the map before anything can be drawn with it)
+    if (commit || !of || setNodeLook(nodes, ref, set) === nodes) {
+      writeLook(ref, set)
+      if (commit) commitSnapshot()
+      return
+    }
+    setLookDraft({ of, set: set ?? {} })
+    draftRest.current = window.setTimeout(() => {
+      // (not onto a look that was undone, or the one of another map)
+      if (getLookSet(mapManager.getActiveMap()?.nodes ?? [], ref) === of) writeLook(ref, set)
+    }, LOOK_DRAFT_REST_MS)
   })
+  // The draft stands for a look that is in the map now (or gone from it): it goes only once the map is drawn without it.
+  const shownNodes = mapManager.activeMap?.nodes
+  useLayoutEffect(() => setLookDraft(null), [shownNodes])
 
   // ── Grid & Snapping Settings ──────────────────────────────────────────────
   const gridSettings = useGridSettings()
@@ -379,7 +400,11 @@ export function EditorPage() {
   useKeyboardShortcuts({
     handleUndo: timeline.undo,
     handleRedo: timeline.redo,
-    setActiveTool: layerManager.setActiveTool,
+    setActiveTool: (tool) => {
+      // (while a look's mask is painted, the brush and the eraser are the mask's)
+      if (getLookView().brushing && (tool === 'brush' || tool === 'eraser')) setMaskEraser(tool === 'eraser')
+      else layerManager.setActiveTool(tool)
+    },
     handleDelete: handleDeleteSelected,
     handleCopy: handleCopySelected,
     handlePaste: handlePasteSelected,

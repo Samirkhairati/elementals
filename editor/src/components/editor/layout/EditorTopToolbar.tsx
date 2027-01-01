@@ -31,7 +31,7 @@ import {
   Blend,
   Route,
 } from 'lucide-react'
-import { ANIMATED, setLookView, useLookView } from '@/lib/look/lookView'
+import { ANIMATED, setLookView, setMaskEraser, useLookView } from '@/lib/look/lookView'
 import { cn } from '@/lib/utils'
 import type { ActiveTool } from '@/types/editor'
 import { CONTEXT_LABELS, CONTEXT_TOOLS, TOOL_INFO, usesPaintMode } from '@/lib/canvasTools'
@@ -163,7 +163,34 @@ function PreviewAnimationButton({ disabled }: { disabled: boolean }) {
   )
 }
 
+/** The brush and the eraser of the look mask being painted, in place of the map's own tools. */
+function MaskBrushTools() {
+  const { brush } = useLookView()
+  const bindings = useBindings()
+  const button = (erase: boolean, label: string, action: string, hint: string) => {
+    const keys = describeBindings(action, bindings)
+    return (
+      <ToolButton title={`${label}${keys ? ` (${keys})` : ''}: ${hint}`} label={label} active={brush.erase === erase} onClick={() => setMaskEraser(erase)}>
+        {erase ? <Eraser /> : <Brush />}
+      </ToolButton>
+    )
+  }
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-ed-label uppercase tracking-wide text-muted-foreground" data-testid="tool-context">
+        Mask
+      </span>
+      <ToolGroup label="Mask brush tools">
+        {button(false, 'Mask brush', 'tool.brush', 'paint what the mask selects')}
+        {button(true, 'Mask eraser', 'tool.eraser', 'rub out what was painted (or hold Alt with the brush)')}
+      </ToolGroup>
+      <NumberField aria-label="Mask brush size" size="xs" min={1} max={400} unit="px" value={Math.round(brush.size)} onCommit={(size) => setLookView((s) => ({ brush: { ...s.brush, size } }))} />
+    </div>
+  )
+}
+
 function MapToolbar() {
+  const { brushing } = useLookView()
   const ctx = useEditorSelector(selectToolbar)
   const view = useCanvasView()
   const bindings = useBindings()
@@ -229,7 +256,7 @@ function MapToolbar() {
 
         <Divider />
 
-        <div className="flex items-center gap-1.5">
+        {brushing ? <MaskBrushTools /> : <div className="flex items-center gap-1.5">
           <span className="text-ed-label uppercase tracking-wide text-muted-foreground" data-testid="tool-context">
             {CONTEXT_LABELS[ctx.toolContext].replace(/ tools$/, '')}
           </span>
@@ -241,7 +268,7 @@ function MapToolbar() {
               </React.Fragment>
             ))}
           </ToolGroup>
-        </div>
+        </div>}
 
         {showTerrain && <Divider />}
 
