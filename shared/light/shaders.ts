@@ -5,6 +5,9 @@
 //   casts   for one light, on the ground: how high the highest thing on the light ray that lands there is (red, 1 = `uTallest`). A
 //           point is in shadow when something higher than itself is on its ray, wherever that is.
 
+import { CUT_MAX } from '../engine/shadowBody.ts';
+
+/** The highest a face map holds. */
 export const HEIGHT_MAX = 2047;
 
 const HEADER = 'precision highp float;\n';
@@ -56,6 +59,25 @@ vec4 land (vec2 ground, float h) {
 }
 `;
 
+/** What the bridges leave of a thing (`ShadowCut`), by the map place of the texel: `uCut` 0 = all of it, `uTexel` = map pixels per texel. */
+const CUT = `
+uniform vec4 uRegion;
+uniform float uTexel;
+uniform float uCut;
+uniform vec4 uOut[${CUT_MAX}];
+uniform vec4 uIn;
+bool cutAway () {
+  if (uCut < 0.5) return false;
+  vec2 at = uRegion.xy + gl_FragCoord.xy * uTexel;
+  if (at.x < uIn.x || at.y < uIn.y || at.x > uIn.z || at.y > uIn.w) return true;
+  for (int i = 0; i < ${CUT_MAX}; i++) {
+    vec4 b = uOut[i];
+    if (at.x > b.x && at.y > b.y && at.x < b.z && at.y < b.w) return true;
+  }
+  return false;
+}
+`;
+
 /** Bodies: their faces as drawn (aBody = x, y, height, kind). */
 export const BODY_VERT = `${HEADER}
 attribute vec4 aBody;
@@ -96,7 +118,9 @@ void main () {
 export const SOLID_FRAG = `${HEADER}
 uniform float uTallest;
 varying float vHeight;
+${CUT}
 void main () {
+  if (cutAway()) discard;
   gl_FragColor = vec4(vHeight / uTallest, 0.0, 0.0, 1.0);
 }
 `;
@@ -124,7 +148,9 @@ uniform float uTallest;
 varying vec2 vUv;
 varying float vHeight;
 ${ENCODE}
+${CUT}
 void main () {
+  if (cutAway()) discard;
   // the soft spot painted under a thing's foot is not part of it
   if (texture2D(uPicture, vUv).a < 0.75 || (uCast > 0.5 && vHeight < 0.0)) discard;
   float h = max(vHeight, 0.0);

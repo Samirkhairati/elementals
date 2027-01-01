@@ -50,6 +50,11 @@ it("what walks under a bridge throws no shadow on its deck; what stands on it do
   expect(shadowBoxesOf(rig.world)).toHaveLength(0);
   rig.add({ id: "above", col: 4, row: 5, parent: "bridge", components: { ShadowBody: {} } });
   expect(shadowBoxesOf(rig.world)).toHaveLength(1);
+  // an outline stays, with the deck cut out of it: what still shows beside the bridge has its shadow
+  const half = rig.add({ id: "half", col: 3, row: 5, components: { ShadowBody: { shape: "outline" } } });
+  const image: DrawnPicture = { x: 112, y: 192, originX: 0.5, originY: 1, displayWidth: 32, displayHeight: 48, flipX: false, flipY: false, depth: 1, visible: true, frame: {} as DrawnPicture["frame"] };
+  const [under] = outlinesOf(rig.world, { pictures: [], spriteOf: (e) => (e === half ? image : undefined), characters: false });
+  expect(under.cut).toMatchObject({ out: [[expect.any(Number), 160, expect.any(Number), 192]], in: null });
 });
 
 describe("what the light passes draw", () => {

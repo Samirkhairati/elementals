@@ -1,18 +1,18 @@
 // The pictures that throw a shadow of their own outline (docs/lighting.md "Outlines"): the sprites of nodes whose Shadow Body has
 // the shape `outline`, and the characters when the light says so. The numbers only; the light renderer draws them.
 import type Phaser from "phaser";
+import { decksOf, shadowCutOf } from "@/ecs/bridges";
 import { ParentComponent } from "@/ecs/components/ParentComponent";
 import { ShadowBodyComponent } from "@/ecs/components/ShadowBodyComponent";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
-import { entitiesById } from "@/ecs/systems/ParentFollowSystem";
+import { entitiesById, entityShown } from "@/ecs/systems/ParentFollowSystem";
 import type { Entity } from "@/ecs/Entity";
 import type { World } from "@/ecs/World";
-import type { ShadowPicture } from "@shared/engine/shadowBody.ts";
+import type { ShadowCut, ShadowPicture } from "@shared/engine/shadowBody.ts";
 import type { ShadowBodyProps } from "@shared/engine/types.ts";
 import type { NodePlace } from "@shared/light/frame.ts";
 import { placeOf } from "./lights";
-import { inTheLight } from "./shadowBoxes";
 
 /** What a drawn picture must tell (a Phaser image or sprite). */
 export type DrawnPicture = Pick<Phaser.GameObjects.Image, "x" | "y" | "originX" | "originY" | "displayWidth" | "displayHeight" | "flipX" | "flipY" | "depth" | "visible" | "frame">;
@@ -22,10 +22,10 @@ export interface Outline<T = DrawnPicture> extends ShadowPicture {
   node: NodePlace;
 }
 
-const outlineOf = <T extends DrawnPicture>(image: T, foot: number, casts: boolean, node: NodePlace): Outline<T> => {
+const outlineOf = <T extends DrawnPicture>(image: T, foot: number, casts: boolean, node: NodePlace, cut: ShadowCut | undefined): Outline<T> => {
   const left = image.x - image.originX * image.displayWidth;
   const top = image.y - image.originY * image.displayHeight;
-  return { image, left, right: left + image.displayWidth, top, bottom: top + image.displayHeight, foot, casts, node };
+  return { image, left, right: left + image.displayWidth, top, bottom: top + image.displayHeight, foot, casts, node, ...(cut ? { cut } : {}) };
 };
 
 /** The entities that have a Shadow Body, with every entity above and below them (nodes inside nodes). */
@@ -55,7 +55,14 @@ export function outlinesOf<T extends DrawnPicture>(
 ): Outline<T>[] {
   const out: Outline<T>[] = [];
   const byId = entitiesById(world);
-  const lit = inTheLight(world);
+  const decks = decksOf(world);
+  // The pictures of one thing share its cut, so they are drawn at once.
+  const cuts = new Map<Entity, ShadowCut | undefined>();
+  const cutOf = (entity: Entity) => {
+    const transform = world.getComponent(entity, TransformComponent);
+    if (!cuts.has(entity)) cuts.set(entity, transform && shadowCutOf(world, decks, entity, transform));
+    return cuts.get(entity);
+  };
   const bodyOf = (entity: Entity) => world.getComponent(entity, ShadowBodyComponent)?.props;
   const footOf = (entity: Entity) => {
     const transform = world.getComponent(entity, TransformComponent);
@@ -70,15 +77,15 @@ export function outlinesOf<T extends DrawnPicture>(
     const body = entity === undefined ? undefined : bodyOf(entity);
     if (entity === undefined || !image.visible || !body || !upright(body)) continue;
     const foot = footOf(entity);
-    if (foot !== undefined) out.push(outlineOf(image, foot, casts(body), placeOf(world, entity, options.map)));
+    if (foot !== undefined) out.push(outlineOf(image, foot, casts(body), placeOf(world, entity, options.map), cutOf(entity)));
   }
   const own = options.characters ? familiesWithBody(world, byId) : new Set<Entity>();
-  for (const [entity, transform] of world.view(TransformComponent, SpriteComponent)) {
+  for (const [entity] of world.view(TransformComponent, SpriteComponent)) {
     const body = bodyOf(entity);
     if (body ? !upright(body) : !options.characters || own.has(entity)) continue;
     const image = options.spriteOf(entity);
     const foot = footOf(entity);
-    if (image && image.visible && foot !== undefined && lit(entity, transform)) out.push(outlineOf(image, foot, body ? casts(body) : true, placeOf(world, entity, options.map)));
+    if (image && image.visible && foot !== undefined && entityShown(world, entity)) out.push(outlineOf(image, foot, body ? casts(body) : true, placeOf(world, entity, options.map), cutOf(entity)));
   }
   return out.sort((a, b) => a.image.depth - b.image.depth);
 }

@@ -14,6 +14,10 @@ describe('the pictures the light draws', () => {
       { texture: b, from: 12, count: 6 },
       { texture: a, from: 18, count: 6 },
     ])
+    // what a bridge cuts is drawn by itself
+    const cut = { out: [], in: null }
+    const cutRuns = pictureVertices([picture(a, 0), { ...picture(a, 100), cut }, { ...picture(a, 200), cut }], null).runs
+    expect(cutRuns).toEqual([{ texture: a, from: 0, count: 6 }, { texture: a, from: 6, count: 12, cut }])
     expect(vertices.length).toBe(4 * 6 * 8)
     // the first corner: place, uv, foot, middle, the way its width runs (across, when no lamp turns it)
     expect([...vertices.slice(0, 8)]).toEqual([0, 20, 0, 0.25, 38, 5, 1, 0])

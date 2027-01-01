@@ -31,6 +31,18 @@ export interface ShadowPoint {
   y: number;
 }
 
+/** The ground a shadow can fall on when there are bridges: a box as left, top, right, bottom in map pixels. */
+export type CutBox = readonly [number, number, number, number];
+
+/** What the levels of bridges leave of a shadow. Objects are compared by identity: things that share one are drawn together. */
+export interface ShadowCut {
+  /** The decks above it: its shadow falls under them, and they hide what of it reaches there. At most `CUT_MAX`. */
+  out: readonly CutBox[];
+  /** The deck it stands on: past its rails there is nothing to fall on. null = the ground. */
+  in: CutBox | null;
+}
+export const CUT_MAX = 4;
+
 /** A body on the map, in map pixels: the ground it stands on (`left..right` x `back..front`) and its heights. */
 export interface ShadowBox {
   left: number;
@@ -44,6 +56,7 @@ export interface ShadowBox {
   /** How far the roof's ridge (across the middle, left to right) rises above the wall; 0 = flat. */
   rise: number;
   casts: boolean;
+  cut?: ShadowCut;
 }
 
 /** The body of a node whose anchor is at (x, y): its foot is bottom-centre, moved by the offset. */
@@ -95,6 +108,7 @@ export interface ShadowPicture {
   /** The map row it stands on. */
   foot: number;
   casts: boolean;
+  cut?: ShadowCut;
 }
 
 /** Where on the ground the shadow of the picture's point at (x, y) falls. */

@@ -12,7 +12,7 @@ import { settingsStore } from '@/core/SettingsStore';
 import { gameState } from '@/core/GameState';
 import { Direction } from '@/utils/Direction';
 import { World } from './World';
-import { bridgeOf, canMeet, decksOf, depthUnderBridges } from './bridges';
+import { bridgeOf, canMeet, decksOf, depthUnderBridges, shadowCutOf } from './bridges';
 import { layBridges } from '@/world/bridgeDecks';
 import { BridgeComponent, ClimbWallComponent, LevelComponent } from './components/BridgeComponent';
 import { AnimatorComponent } from './components/AnimatorComponent';
@@ -231,6 +231,37 @@ describe('the deck', () => {
     expect(depth(above)).toBeGreaterThan(a.depth);
     expect(depth(above)).toBeLessThan(b.depth);
     expect(bridgeOf(map.world, high)).toBe(high);
+  });
+
+  it('cuts shadows to the level of who throws them', () => {
+    const map = makeMap();
+    const low = map.bridge(4, 5, 8, 2); // y 160 to 224, x 128 to 384, Ends left and right
+    const high = map.bridge(7, 3, 2, 6, { level: 2, left: 'rail', right: 'rail', top: 'end', bottom: 'end' }, 'high'); // x 224 to 288
+    for (const e of [low, high]) map.world.getComponent(e, BridgeComponent)!.deckDepth = 0;
+    const w = map.walker(1, 1);
+    map.world.update(0);
+    const decks = decksOf(map.world);
+    const [hi, lo] = [map.world.getComponent(high, BridgeComponent)!, map.world.getComponent(low, BridgeComponent)!].map((_, i) => {
+      const d = decks[i];
+      return [d.left, d.top, d.right, d.bottom];
+    });
+    const level = map.world.getComponent(w.e, LevelComponent)!;
+    const cut = (x: number, y: number, e = w.e) => shadowCutOf(map.world, decks, e, { x, y });
+    const middle = (hi[0] + hi[2]) / 2;
+    // on the ground beside or under both: on neither deck, and free everywhere else
+    expect(cut(hi[0] - 20, lo[3] + 20)).toEqual({ out: expect.arrayContaining([hi, lo]), in: null });
+    expect(cut(middle, lo[3] + 10)!.out).toHaveLength(2);
+    // about to step on through an End the deck is ground like any other
+    expect(cut(lo[0] - 4, lo[3] - 10)?.out ?? []).not.toContainEqual(lo);
+    // far from every bridge nothing is cut; a sign beside one keeps its shadow too
+    expect(cut(5000, 5000)).toBeUndefined();
+    expect(cut(hi[0] - 20, lo[3] + 20, map.body(1, 1))).toBeUndefined();
+    // on the high one: not past its rails, over its Ends
+    level.bridge = high;
+    expect(cut(middle, lo[3])).toEqual({ out: [], in: [hi[0], -1e6, hi[2], 1e6] });
+    // on the low one: not past its rails, nor on the one that crosses above it
+    level.bridge = low;
+    expect(cut(hi[0] - 10, lo[3] - 10)).toEqual({ out: [hi], in: [-1e6, lo[1], 1e6, lo[3]] });
   });
 
   it('is drawn over a character as soon as any of it reaches under, but not at an End, nor over what stands beside it', () => {

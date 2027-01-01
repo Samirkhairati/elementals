@@ -3,6 +3,7 @@
 
 import { pointInShape, type ShapePoint } from "@shared/collisionShapes.ts";
 import { sideOf, standsIn, traversalBox, type MapBox, type Side } from "@shared/engine/traversal.ts";
+import { CUT_MAX, type CutBox, type ShadowCut } from "@shared/engine/shadowBody.ts";
 import type { BridgeEdge } from "@shared/engine/types.ts";
 import type { World } from "./World";
 import type { Entity } from "./Entity";
@@ -185,8 +186,37 @@ export function depthUnderBridges(world: World, decks: readonly Deck[], entity: 
 /** Whether the sprite of someone beside a deck is under it: it reaches there, and is not at an End, where the ground is as high as the deck. */
 function reachesUnder(d: Deck, at: At, drawn: MapBox): boolean {
   if (drawn.left >= d.right || drawn.right <= d.left || drawn.top >= d.bottom || drawn.bottom <= d.top) return false;
-  const atEnd = (at.x <= d.left && d.edges.left === "end") || (at.x >= d.right && d.edges.right === "end") || (at.y <= d.top && d.edges.top === "end") || (at.y > d.bottom && d.edges.bottom === "end");
-  return !atEnd;
+  return !atEnd(d, at);
+}
+
+/** Whether a place lies past an End of a deck, where the ground is as high as the deck. */
+const atEnd = (d: Deck, at: At): boolean =>
+  (at.x <= d.left && d.edges.left === "end") || (at.x >= d.right && d.edges.right === "end") || (at.y <= d.top && d.edges.top === "end") || (at.y > d.bottom && d.edges.bottom === "end");
+
+/** How far (px) from a deck a shadow may still reach it. */
+const SHADOW_REACH = 320;
+const FAR = 1e6;
+
+/**
+ * What the bridges leave of the shadow of something standing at `at`: it falls on its own level only, so not on the decks above it (for
+ * who walks also those beside it, what stands beside one is as tall as it) and, from a deck, not past a rail. undefined = all of it.
+ */
+export function shadowCutOf(world: World, decks: readonly Deck[], entity: Entity, at: At): ShadowCut | undefined {
+  if (decks.length === 0) return undefined;
+  const on = bridgeOf(world, entity);
+  const own = on === null || on === entity ? undefined : decks.find((d) => d.entity === on);
+  const walks = world.hasComponent(entity, LevelComponent) && !world.hasComponent(entity, HopComponent);
+  const away = (d: Deck) => Math.max(d.left - at.x, at.x - d.right, d.top - at.y, at.y - d.bottom, 0);
+  const over = decks
+    .filter((d) => d.depth !== null && d.entity !== entity && d.level > (own?.level ?? 0) && (standsIn(d, at.x, at.y) || (walks && away(d) < SHADOW_REACH && !atEnd(d, at))))
+    .sort((a, b) => away(a) - away(b))
+    .slice(0, CUT_MAX);
+  const deck = own && standsIn(own, at.x, at.y) ? own : undefined;
+  if (over.length === 0 && !deck) return undefined;
+  return {
+    out: over.map((d): CutBox => [d.left, d.top, d.right, d.bottom]),
+    in: deck ? [deck.edges.left === "end" ? -FAR : deck.left, deck.edges.top === "end" ? -FAR : deck.top, deck.edges.right === "end" ? FAR : deck.right, deck.edges.bottom === "end" ? FAR : deck.bottom] : null,
+  };
 }
 
 /** The drawn decks something standing at `at` is under: they hide it, and take the light its shadow would need. */
