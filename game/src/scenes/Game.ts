@@ -40,6 +40,7 @@ import {
   RouteSystem,
   AnimationSystem,
   RenderBridgeSystem,
+  spriteBox,
   hydrateMapEntities,
   spawnPlayer,
   type Entity,
@@ -780,7 +781,8 @@ export class Game extends Scene {
   /** The depth of a picture of `entity` once the bridges it is under are counted. */
   private underBridges(entity: Entity, depth: number): number {
     const t = this.world.getComponent(entity, TransformComponent);
-    return t ? depthUnderBridges(this.world, decksOf(this.world), entity, t, depth) : depth;
+    const sprite = this.renderBridgeSystem.getSprite(entity);
+    return t ? depthUnderBridges(this.world, decksOf(this.world), entity, t, depth, sprite && spriteBox(sprite)) : depth;
   }
 
   /** Same-map warp: moves the player to a tile without reloading the map (NPCs keep their state). */

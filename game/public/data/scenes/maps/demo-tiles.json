@@ -3934,7 +3934,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Bridges",
-                      "text": "Its upper edge is a rail. Its lower edge is a drop: walk off it and you jump down. Something lies under the bridge."
+                      "text": "Its two long sides are rails: nobody falls off. Something lies under the bridge."
                     },
                     "out": {
                       "next": "db8d2745-2d0b-4d40-a03b-cb2270ce5803"
@@ -4065,7 +4065,7 @@
           "left": "end",
           "right": "end",
           "top": "rail",
-          "bottom": "drop",
+          "bottom": "rail",
           "level": 1,
           "width": 416,
           "height": 64,
@@ -4182,6 +4182,117 @@
           "width": 64,
           "height": 224,
           "offsetX": 16,
+          "offsetY": 0
+        }
+      }
+    },
+    {
+      "id": "scene/edaf7435-884f-4689-a6f4-0dd8ee728d91",
+      "name": "Sign: A bridge with an open side",
+      "x": 1376,
+      "y": 1408,
+      "components": {
+        "Transform": {
+          "x": 1376,
+          "y": 1408,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "50443db2-48c7-4835-9da8-9adfa0d7b461",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "584b39b9-a0ef-411b-9bad-275df7285e94",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "cb8dce1c-8887-48a5-9d54-927dc482d8eb"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "cb8dce1c-8887-48a5-9d54-927dc482d8eb",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "A bridge with an open side",
+                      "text": "The lower edge of this one is a drop, and has no rail: walk off it and you jump down. From below you walk under it."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/86f41a3f-a7ad-4716-84a6-b7158a46708b",
+      "name": "Open bridge",
+      "x": 1408,
+      "y": 1472,
+      "components": {
+        "Transform": {
+          "x": 1408,
+          "y": 1472,
+          "depth": 20,
+          "free": true
+        },
+        "Bridge": {
+          "left": "end",
+          "right": "end",
+          "top": "rail",
+          "bottom": "drop",
+          "level": 1,
+          "width": 224,
+          "height": 64,
+          "offsetX": 96,
           "offsetY": 0
         }
       }

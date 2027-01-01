@@ -499,20 +499,22 @@ function crossingsYard() {
       ]),
       sign('bridges', 22, 44, 'Bridges', [
         'Walk onto the long bridge from its end and you are on it, over the stream. Walk under it from below and you are under it. Nobody sets that: it is where you came in.',
-        'Its upper edge is a rail. Its lower edge is a drop: walk off it and you jump down. Something lies under the bridge.',
+        'Its two long sides are rails: nobody falls off. Something lies under the bridge.',
         'A second bridge of height 2 runs over the first one. Each is a node (Add Child Node › Bridge) with the art of its deck inside.',
       ]),
       entity('bridge/hidden', 'Under the bridge', 30, 45, {
         Sprite: sprite('objects/pokeball'), Collider: SOLID_BOX, Area: padArea(),
         Event: { states: [state('bridge/hidden', 'Find', [['onInteract', { face: false }, say('You found the ball under the bridge. From up there nobody can reach it.')]])] },
       }),
-      bridge('bridge/long', 'Long bridge', [23, 45, 35, 46], { bottom: 'drop' }, [...at(rect(23, 45, 35, 45), tile(0, 2)), ...at(rect(23, 46, 35, 46), tile(2, 2))], [
+      bridge('bridge/long', 'Long bridge', [23, 45, 35, 46], {}, [...at(rect(23, 45, 35, 45), tile(0, 2)), ...at(rect(23, 46, 35, 46), tile(3, 2))], [
         entity('bridge/angler', 'Angler', 27, 45, {
           Sprite: sprite('characters/npc-green'), Collider: SOLID_BOX, Area: padArea(),
           Event: { states: [state('bridge/angler', 'Talk', [['onInteract', {}, say('I am inside the bridge\'s node, so I stand on the bridge. You reach me only from up here.', 'Angler')]])] },
         }),
       ]),
       bridge('bridge/high', 'High bridge', [32, 43, 33, 49], { left: 'rail', right: 'rail', top: 'end', bottom: 'end', level: 2 }, [...at(rect(32, 43, 32, 49), tile(4, 2)), ...at(rect(33, 43, 33, 49), tile(5, 2))]),
+      sign('bridge/open', 43, 44, 'A bridge with an open side', ['The lower edge of this one is a drop, and has no rail: walk off it and you jump down. From below you walk under it.']),
+      bridge('bridge/open', 'Open bridge', [44, 45, 50, 46], { bottom: 'drop' }, [...at(rect(44, 45, 50, 45), tile(0, 2)), ...at(rect(44, 46, 50, 46), tile(2, 2))]),
     ],
   })
 }

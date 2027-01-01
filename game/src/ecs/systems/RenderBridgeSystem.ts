@@ -23,7 +23,7 @@ export { sortDepth } from "../depth";
 import { YSortField, type DepthRect } from "../depth";
 
 /** The box a sprite covers on the map (its display size around its origin). */
-function spriteBox(sprite: GameObjects.Sprite): DepthRect {
+export function spriteBox(sprite: GameObjects.Sprite): DepthRect {
   const w = sprite.displayWidth;
   const h = sprite.displayHeight;
   const left = sprite.x - sprite.originX * w;
@@ -68,7 +68,10 @@ export class RenderBridgeSystem extends System {
     const entries = world.view(TransformComponent, SpriteComponent);
     const activeEntities = new Set<Entity>();
     const decks = decksOf(world);
-    const depthOf = (entity: Entity, t: TransformComponent, sprite: GameObjects.Sprite) => depthUnderBridges(world, decks, entity, t, this.ySort.entityDepth(t.depth, t.y, spriteBox(sprite)));
+    const depthOf = (entity: Entity, t: TransformComponent, sprite: GameObjects.Sprite) => {
+      const box = spriteBox(sprite);
+      return depthUnderBridges(world, decks, entity, t, this.ySort.entityDepth(t.depth, t.y, box), box);
+    };
 
     for (const [entity, transform, spriteComp] of entries) {
       if (!spriteComp.texture || !this.scene.textures.exists(spriteComp.texture)) continue;

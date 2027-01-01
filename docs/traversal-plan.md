@@ -71,7 +71,7 @@ Each character has a **level**, a plain number: 0 = the ground, else the height 
 * Fields: **Runs** (Left–right / Up–down: fills in the four edges), the edge of each side, **Height** (2 = passes over a bridge of height 1).
 * An End takes you on from the ground only: on a bridge, crossing another one changes nothing.
 * On the bridge the ground's collision does not count; bodies, Areas, interaction, sight and other characters count only at one's own level.
-* Drawing: whoever is under it is drawn below the deck, whoever is on it above; higher bridges over lower ones.
+* Drawing: whoever is under it, even with only a hat, is drawn below the deck, whoever is on it above; higher bridges over lower ones.
 * Arriving in the middle of one (a warp, a saved game without a level) = on it.
 
 Later, when a map needs them: openings in an edge (a StaticBody inside the node does the job until then), an End that leads to another

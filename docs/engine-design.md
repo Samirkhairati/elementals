@@ -351,7 +351,7 @@ Entering through an **End** gets on, through any other edge passes under, leavin
 | **Drop** (orange) | a hop down to the tile past the edge, refused when that is blocked | open |
 
 On a bridge the ground's collision does not count, and bodies, Areas and sight count only at one's own level. An End takes you on from
-the ground only. Who is under a deck is drawn below it and throws no shadow on it. With the bridge selected, a click on an edge's badge
+the ground only. Who is under a deck is drawn below it and throws no shadow on it; a character as soon as any of its sprite reaches there (not before an End, where the ground is as high as the deck). With the bridge selected, a click on an edge's badge
 on the map changes it. The rules are `game/src/ecs/bridges.ts`, the marks `editor/src/lib/traversalMarks.ts`.
 
 ## Camera (`shared/engine/camera.ts`)

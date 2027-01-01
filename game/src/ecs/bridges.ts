@@ -8,6 +8,7 @@ import type { World } from "./World";
 import type { Entity } from "./Entity";
 import { BridgeComponent, LevelComponent } from "./components/BridgeComponent";
 import { EntityInfoComponent } from "./components/EntityInfoComponent";
+import { HopComponent } from "./components/HopComponent";
 import { ParentComponent } from "./components/ParentComponent";
 import { TransformComponent } from "./components/TransformComponent";
 
@@ -170,16 +171,29 @@ export function canMeet(world: World, a: Entity, b: Entity): boolean {
 /** Just under the depth of a deck, the order of what stands there kept. (Layers of the same z lie 1e-6 apart, see depth.ts.) */
 const UNDER = 5e-7;
 
-/** The depth of something at `depth` standing at (x, y): just below the lowest deck it is under, else as it was. */
-export function depthUnderBridges(world: World, decks: readonly Deck[], entity: Entity, at: At, depth: number): number {
+/**
+ * The depth of something at `depth` standing at (x, y): just below the lowest deck it is under, else as it was. With `drawn`
+ * (the box of its sprite) a character is under a deck as soon as any of it is, its hat too: it never walks over the boards
+ * and then drops out of sight when its feet get there.
+ */
+export function depthUnderBridges(world: World, decks: readonly Deck[], entity: Entity, at: At, depth: number, drawn?: MapBox): number {
   let out = depth;
-  for (const d of decksOver(world, decks, entity, at)) out = Math.min(out, d.depth! - UNDER + (UNDER / 2) * Math.min(1, Math.max(0, depth) / 100));
+  for (const d of decksOver(world, decks, entity, at, drawn)) out = Math.min(out, d.depth! - UNDER + (UNDER / 2) * Math.min(1, Math.max(0, depth) / 100));
   return out;
 }
 
+/** Whether the sprite of someone beside a deck is under it: it reaches there, and is not at an End, where the ground is as high as the deck. */
+function reachesUnder(d: Deck, at: At, drawn: MapBox): boolean {
+  if (drawn.left >= d.right || drawn.right <= d.left || drawn.top >= d.bottom || drawn.bottom <= d.top) return false;
+  const atEnd = (at.x <= d.left && d.edges.left === "end") || (at.x >= d.right && d.edges.right === "end") || (at.y <= d.top && d.edges.top === "end") || (at.y > d.bottom && d.edges.bottom === "end");
+  return !atEnd;
+}
+
 /** The drawn decks something standing at `at` is under: they hide it, and take the light its shadow would need. */
-export function decksOver(world: World, decks: readonly Deck[], entity: Entity, at: At): Deck[] {
-  const here = decks.filter((d) => d.depth !== null && d.entity !== entity && standsIn(d, at.x, at.y));
+export function decksOver(world: World, decks: readonly Deck[], entity: Entity, at: At, drawn?: MapBox): Deck[] {
+  // Only who walks: a tree or a sign beside a bridge stands in front of it. Nor someone in the air, jumping off.
+  const walks = drawn !== undefined && world.hasComponent(entity, LevelComponent) && !world.hasComponent(entity, HopComponent);
+  const here = decks.filter((d) => d.depth !== null && d.entity !== entity && (standsIn(d, at.x, at.y) || (walks && reachesUnder(d, at, drawn))));
   if (here.length === 0) return here;
   const on = bridgeOf(world, entity);
   const level = on === null ? 0 : (world.getComponent(on, BridgeComponent)?.props.level ?? 0);

@@ -37565,7 +37565,7 @@
                           "type": "showText",
                           "params": {
                             "speaker": "Bridges",
-                            "text": "Its upper edge is a rail. Its lower edge is a drop: walk off it and you jump down. Something lies under the bridge."
+                            "text": "Its two long sides are rails: nobody falls off. Something lies under the bridge."
                           },
                           "out": {
                             "next": "db8d2745-2d0b-4d40-a03b-cb2270ce5803"
@@ -37789,7 +37789,7 @@
                 "left": "end",
                 "right": "end",
                 "top": "rail",
-                "bottom": "drop",
+                "bottom": "rail",
                 "level": 1,
                 "width": 416,
                 "height": 64,
@@ -37870,67 +37870,67 @@
                   },
                   "23,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "24,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "25,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "26,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "27,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "28,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "29,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "30,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "31,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "32,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "33,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "34,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   },
                   "35,46": {
                     "tilesetId": "crossings.png",
-                    "x": 2,
+                    "x": 3,
                     "y": 2
                   }
                 },
@@ -38159,6 +38159,234 @@
                   "33,49": {
                     "tilesetId": "crossings.png",
                     "x": 5,
+                    "y": 2
+                  }
+                },
+                "children": [],
+                "cellAnchor": {
+                  "x": 0,
+                  "y": 0
+                }
+              }
+            ]
+          },
+          {
+            "id": "edaf7435-884f-4689-a6f4-0dd8ee728d91",
+            "type": "entity",
+            "name": "Sign: A bridge with an open side",
+            "x": 1376,
+            "y": 1408,
+            "components": {
+              "Transform": {
+                "x": 1376,
+                "y": 1408,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "50443db2-48c7-4835-9da8-9adfa0d7b461",
+                    "name": "Read",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "584b39b9-a0ef-411b-9bad-275df7285e94",
+                          "type": "onInteract",
+                          "params": {
+                            "area": "",
+                            "range": 1,
+                            "mustFace": false,
+                            "sides": [],
+                            "face": false,
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "cb8dce1c-8887-48a5-9d54-927dc482d8eb"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "cb8dce1c-8887-48a5-9d54-927dc482d8eb",
+                          "type": "showText",
+                          "params": {
+                            "speaker": "A bridge with an open side",
+                            "text": "The lower edge of this one is a drop, and has no rail: walk off it and you jump down. From below you walk under it."
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "edaf7435-884f-4689-a6f4-0dd8ee728d91:sprite",
+                "type": "animatedSprite",
+                "name": "AnimatedSprite",
+                "props": {
+                  "asset": "objects/sign",
+                  "facing": "down",
+                  "animation": "",
+                  "animSpeed": 1,
+                  "frame": 0,
+                  "offsetX": 0,
+                  "offsetY": 0,
+                  "scale": 1,
+                  "flipX": false,
+                  "tint": "",
+                  "opacity": 1
+                }
+              },
+              {
+                "id": "edaf7435-884f-4689-a6f4-0dd8ee728d91:body",
+                "type": "body",
+                "name": "StaticBody",
+                "children": [
+                  {
+                    "id": "edaf7435-884f-4689-a6f4-0dd8ee728d91:body-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "edaf7435-884f-4689-a6f4-0dd8ee728d91:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "edaf7435-884f-4689-a6f4-0dd8ee728d91:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "86f41a3f-a7ad-4716-84a6-b7158a46708b",
+            "type": "entity",
+            "name": "Open bridge",
+            "x": 1408,
+            "y": 1472,
+            "components": {
+              "Transform": {
+                "x": 1408,
+                "y": 1472,
+                "depth": 20
+              },
+              "Bridge": {
+                "left": "end",
+                "right": "end",
+                "top": "rail",
+                "bottom": "drop",
+                "level": 1,
+                "width": 224,
+                "height": 64,
+                "offsetX": 96,
+                "offsetY": 0
+              }
+            },
+            "children": [
+              {
+                "id": "71b2ccd9-8cb3-49ec-befa-5a043ce2338b",
+                "type": "tile",
+                "name": "Open bridge: deck",
+                "data": {
+                  "44,45": {
+                    "tilesetId": "crossings.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "45,45": {
+                    "tilesetId": "crossings.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "46,45": {
+                    "tilesetId": "crossings.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "47,45": {
+                    "tilesetId": "crossings.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "48,45": {
+                    "tilesetId": "crossings.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "49,45": {
+                    "tilesetId": "crossings.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "50,45": {
+                    "tilesetId": "crossings.png",
+                    "x": 0,
+                    "y": 2
+                  },
+                  "44,46": {
+                    "tilesetId": "crossings.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "45,46": {
+                    "tilesetId": "crossings.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "46,46": {
+                    "tilesetId": "crossings.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "47,46": {
+                    "tilesetId": "crossings.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "48,46": {
+                    "tilesetId": "crossings.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "49,46": {
+                    "tilesetId": "crossings.png",
+                    "x": 2,
+                    "y": 2
+                  },
+                  "50,46": {
+                    "tilesetId": "crossings.png",
+                    "x": 2,
                     "y": 2
                   }
                 },

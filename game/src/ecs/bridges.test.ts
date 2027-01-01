@@ -14,7 +14,7 @@ import { Direction } from '@/utils/Direction';
 import { World } from './World';
 import { bridgeOf, canMeet, decksOf, depthUnderBridges } from './bridges';
 import { layBridges } from '@/world/bridgeDecks';
-import { BridgeComponent, ClimbWallComponent } from './components/BridgeComponent';
+import { BridgeComponent, ClimbWallComponent, LevelComponent } from './components/BridgeComponent';
 import { AnimatorComponent } from './components/AnimatorComponent';
 import { ColliderComponent } from './components/ColliderComponent';
 import { EntityInfoComponent } from './components/EntityInfoComponent';
@@ -231,6 +231,27 @@ describe('the deck', () => {
     expect(depth(above)).toBeGreaterThan(a.depth);
     expect(depth(above)).toBeLessThan(b.depth);
     expect(bridgeOf(map.world, high)).toBe(high);
+  });
+
+  it('is drawn over a character as soon as any of it reaches under, but not at an End, nor over what stands beside it', () => {
+    const map = makeMap();
+    const deck = map.bridge(4, 5, 5, 2); // y 160 to 224, x 128 to 288, Ends left and right
+    map.world.getComponent(deck, BridgeComponent)!.deckDepth = 0;
+    const w = map.walker(1, 1);
+    map.world.update(0);
+    const level = map.world.getComponent(w.e, LevelComponent)!;
+    const depthAt = (x: number, y: number, e = w.e) => depthUnderBridges(map.world, decksOf(map.world), e, { x, y }, 20, { left: x - 16, right: x + 16, top: y - 48, bottom: y });
+    expect(depthAt(200, 280)).toBe(20); // the hat is not there yet
+    for (let y = 271; y > 165; y -= 7) expect(depthAt(200, y)).toBeLessThan(0);
+    expect(depthAt(200, 160)).toBe(20); // behind it
+    expect(depthAt(120, 200)).toBe(20); // about to step on from the left
+    expect(depthAt(296, 200)).toBe(20);
+    expect(depthAt(200, 250, map.body(6, 7))).toBe(20); // a sign in front of it
+    map.world.addComponent(w.e, new HopComponent(200, 220, 200, 256, 200, 12, 'jump'));
+    expect(depthAt(200, 250)).toBe(20); // jumping off it
+    map.world.removeComponent(w.e, HopComponent);
+    level.bridge = deck;
+    expect(depthAt(200, 223)).toBe(20);
   });
 });
 
