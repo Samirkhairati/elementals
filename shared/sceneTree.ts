@@ -177,6 +177,8 @@ export interface CollisionLayerNode extends NodeBase, ContainerFields {
 export interface ScatterNode extends NodeBase, ContainerFields {
   type: 'scatter'
   data?: NodeCells
+  /** The size of its cells in pixels (16 or 8; absent = 32): the finest brush it was painted with. */
+  cellSize?: CellSize
   /** As on a TileMap: `data` keys are `"col,row"` offsets from the tile whose anchor this is. */
   cellAnchor?: { x: number; y: number }
   z?: number

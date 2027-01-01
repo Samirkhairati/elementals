@@ -5,9 +5,11 @@
 import { useRef, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { ImageCrop } from '@/types/editor'
-import { clampCrop, cropFromPoints, dragCrop, effectiveCrop, isWholeCrop, storedCrop, wholeCrop, type CropHandle, type PictureSize } from '@/lib/cropRect'
+import { clampCrop, cropFromPoints, cropToTiles, dragCrop, effectiveCrop, isWholeCrop, storedCrop, wholeCrop, type CropHandle, type PictureSize } from '@/lib/cropRect'
 import { trackWindowDrag } from '@/lib/windowDrag'
+import type { TileAtlas } from '../../../../../shared/tileset'
 import { EdButton, NumberField } from '../ui/controls'
+import { Checkbox } from '../ui/fields'
 import { ZoomPane } from '../ui/ZoomPane'
 import { ConfirmFooter } from './ConfirmParts'
 
@@ -18,6 +20,10 @@ interface Props {
   url: string | undefined
   size: PictureSize
   crop: ImageCrop | undefined
+  /** A tileset's grid: the box keeps to whole tiles, until that is switched off. */
+  tiles?: TileAtlas
+  title?: string
+  confirmLabel?: string
   /** `undefined` = the whole picture. */
   onApply: (crop: ImageCrop | undefined) => void
   onClose: () => void
@@ -45,7 +51,8 @@ export function CropImageDialog({ open, onClose, ...rest }: Props) {
   )
 }
 
-function CropBody({ graphicId, url, size, crop, onApply, onClose }: Omit<Props, 'open'>) {
+function CropBody({ graphicId, url, size, crop, tiles, title = 'Crop picture', confirmLabel = 'Apply crop', onApply, onClose }: Omit<Props, 'open'>) {
+  const [snap, setSnap] = useState(true)
   const [draft, setDraft] = useState<ImageCrop>(() => effectiveCrop(crop, size))
   const apply = () => {
     onApply(storedCrop(draft, size))
@@ -56,7 +63,7 @@ function CropBody({ graphicId, url, size, crop, onApply, onClose }: Omit<Props, 
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Crop picture</DialogTitle>
+        <DialogTitle>{title}</DialogTitle>
         <DialogDescription id="crop-dialog-desc" className="ed-hint">
           {graphicId} · {size.width}×{size.height} px. The item shows only the boxed part; the picture file is not changed or copied.
         </DialogDescription>
@@ -74,16 +81,17 @@ function CropBody({ graphicId, url, size, crop, onApply, onClose }: Omit<Props, 
                 <label className="flex items-center gap-1"><span className="ed-label">W</span><NumberField size="sm" value={draft.w} integer min={1} max={size.width} aria-label="Crop width" onCommit={(w) => set({ w })} /></label>
                 <label className="flex items-center gap-1"><span className="ed-label">H</span><NumberField size="sm" value={draft.h} integer min={1} max={size.height} aria-label="Crop height" onCommit={(h) => set({ h })} /></label>
                 <EdButton size="sm" disabled={isWholeCrop(draft, size)} onClick={() => setDraft(wholeCrop(size))}>Whole picture</EdButton>
+                {tiles && <Checkbox label="Whole tiles" title="The box keeps to the tileset's grid" checked={snap} onChange={setSnap} />}
               </div>
             }
           >
-            {(zoom) => <CropStage url={url} size={size} zoom={zoom} crop={draft} onChange={setDraft} />}
+            {(zoom) => <CropStage url={url} size={size} zoom={zoom} crop={draft} tiles={tiles && snap ? tiles : undefined} onChange={setDraft} />}
           </ZoomPane>
         ) : (
           <p className="ed-hint p-3">This picture could not be loaded.</p>
         )}
       </div>
-      <ConfirmFooter tone="primary" note={`${draft.w}×${draft.h} px selected`} onCancel={onClose} onConfirm={apply} confirmLabel="Apply crop" disabled={!url} />
+      <ConfirmFooter tone="primary" note={`${draft.w}×${draft.h} px selected`} onCancel={onClose} onConfirm={apply} confirmLabel={confirmLabel} disabled={!url} />
     </>
   )
 }
@@ -93,11 +101,12 @@ interface StageProps {
   size: PictureSize
   zoom: number
   crop: ImageCrop
+  tiles?: TileAtlas
   onChange: (crop: ImageCrop) => void
 }
 
 /** The picture at `zoom` with the crop box over it (everything outside the box is dimmed). */
-function CropStage({ url, size, zoom, crop, onChange }: StageProps) {
+function CropStage({ url, size, zoom, crop, tiles, onChange }: StageProps) {
   const stage = useRef<HTMLDivElement>(null)
 
   // Left button only; the middle button is left to the pane so it can pan.
@@ -110,10 +119,13 @@ function CropStage({ url, size, zoom, crop, onChange }: StageProps) {
     const toPicture = (cx: number, cy: number) => ({ x: (cx - rect.left) / zoom, y: (cy - rect.top) / zoom })
     const origin = toPicture(e.clientX, e.clientY)
     const start = crop
+    // On a tileset a click alone takes the tile under it.
+    if (tiles && handle === 'new') onChange(cropToTiles(cropFromPoints(origin, origin, size), tiles, size, 'cover'))
     trackWindowDrag({
       move: (ev) => {
         const p = toPicture(ev.clientX, ev.clientY)
-        onChange(handle === 'new' ? cropFromPoints(origin, p, size) : dragCrop(start, handle, p.x - origin.x, p.y - origin.y, size))
+        const next = handle === 'new' ? cropFromPoints(origin, p, size) : dragCrop(start, handle, p.x - origin.x, p.y - origin.y, size)
+        onChange(tiles ? cropToTiles(next, tiles, size, handle === 'new' ? 'cover' : 'nearest') : next)
       },
     })
   }
@@ -121,6 +133,17 @@ function CropStage({ url, size, zoom, crop, onChange }: StageProps) {
   return (
     <div ref={stage} data-testid="crop-stage" className="relative cursor-crosshair overflow-hidden" style={{ width: size.width * zoom, height: size.height * zoom }} onMouseDown={(e) => begin(e, 'new')}>
       <img src={url} alt="" draggable={false} className="ed-pixelated block h-full w-full" />
+      {tiles && (tiles.tileSize.w + tiles.separation.x) * zoom >= 6 && (
+        <div
+          data-testid="crop-tiles"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: 'linear-gradient(to right, rgba(255,255,255,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.28) 1px, transparent 1px)',
+            backgroundSize: `${(tiles.tileSize.w + tiles.separation.x) * zoom}px ${(tiles.tileSize.h + tiles.separation.y) * zoom}px`,
+            backgroundPosition: `${tiles.margin.x * zoom}px ${tiles.margin.y * zoom}px`,
+          }}
+        />
+      )}
       <div
         data-testid="crop-box"
         className="absolute cursor-move border border-yellow-400"

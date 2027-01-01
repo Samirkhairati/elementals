@@ -239,6 +239,16 @@ describe('the node', () => {
     expect(scatterGroundAt(tiled, 3, 0)).toBeNull()
     expect(scatterPictures(tiled)).toEqual({ graphics: ['tree.png'], tilesets: ['nature'] })
   })
+  it('painted finer than a tile, it is exported with its cell size and covers the same ground in the game', () => {
+    // a 16 px node of the 4 tiles wide map: 8 cells to a row; the left half of tile (1, 0) and one corner of tile (3, 0)
+    const fine = { ...node, cellSize: 16 as const, children: [], data: Object.fromEntries([2, 10, 6].map((k) => [k, { x: 0, y: 0, tilesetId: '__collision__' }])) }
+    const out = convertEditorMapToTiled({ ...map, nodes: [fine] } as never, [])
+    const { area } = readScatters(out)[0]
+    expect(area.cell).toBe(16)
+    expect(area.box).toEqual({ left: 32, top: 0, right: 112, bottom: 32 })
+    expect(scatterGroundAt(out, 1, 0)).toBe('tall grass')
+    expect(scatterGroundAt(out, 3, 0)).toBeNull()
+  })
   it('blocks at the foot of its solid plants', () => {
     expect(scatterSolids(tiled)[0]).toEqual([{ x: 11, y: 26 }, { x: 21, y: 26 }, { x: 21, y: 32 }, { x: 11, y: 32 }])
   })

@@ -19,16 +19,18 @@ export interface Plant {
   phase: number
 }
 
-/** The area plants grow in: painted tiles and closed shapes, map pixels. */
+/** The area plants grow in: painted cells and closed shapes, map pixels. */
 export interface ScatterArea {
-  /** The painted tiles of a row as sorted runs [first column, how many]. */
+  /** The size of its painted cells in pixels: 32, or finer (16, 8). */
+  cell: number
+  /** The painted cells of a row as sorted runs [first column, how many]. */
   rows: ReadonlyMap<number, readonly (readonly [number, number])[]>
   shapes: readonly (readonly ShapePoint[])[]
   /** The box around all of it; null = nothing painted or drawn. */
   box: { left: number; top: number; right: number; bottom: number } | null
 }
 
-/** The runs of painted tiles as they are stored in an exported map: [row, first column, how many]. */
+/** The runs of painted cells as they are stored in an exported map: [row, first column, how many]. */
 export type CellRun = readonly [number, number, number]
 
 export function cellRuns(cells: Iterable<{ col: number; row: number }>): CellRun[] {
@@ -55,7 +57,7 @@ export function cellRuns(cells: Iterable<{ col: number; row: number }>): CellRun
   return out
 }
 
-export function scatterArea(runs: readonly CellRun[], shapes: readonly (readonly ShapePoint[])[]): ScatterArea {
+export function scatterArea(runs: readonly CellRun[], shapes: readonly (readonly ShapePoint[])[], cell: number = TILE): ScatterArea {
   const rows = new Map<number, [number, number][]>()
   let box: ScatterArea['box'] = null
   const add = (left: number, top: number, right: number, bottom: number) => {
@@ -65,22 +67,30 @@ export function scatterArea(runs: readonly CellRun[], shapes: readonly (readonly
     const list = rows.get(row)
     if (list) list.push([col, length])
     else rows.set(row, [[col, length]])
-    add(col * TILE, row * TILE, (col + length) * TILE, (row + 1) * TILE)
+    add(col * cell, row * cell, (col + length) * cell, (row + 1) * cell)
   }
   const usable = shapes.filter((s) => s.length > 2)
   for (const s of usable) for (const p of s) add(p.x, p.y, p.x, p.y)
-  return { rows, shapes: usable, box }
+  return { cell, rows, shapes: usable, box }
 }
 
 const painted = (area: ScatterArea, col: number, row: number): boolean => area.rows.get(row)?.some(([c, n]) => col >= c && col < c + n) ?? false
 
 /** Whether a point (map pixels) lies in the area. */
 export const inArea = (area: ScatterArea, x: number, y: number): boolean =>
-  painted(area, Math.floor(x / TILE), Math.floor(y / TILE)) || area.shapes.some((s) => pointInPolygon(x, y, s as ShapePoint[]))
+  painted(area, Math.floor(x / area.cell), Math.floor(y / area.cell)) || area.shapes.some((s) => pointInPolygon(x, y, s as ShapePoint[]))
 
-/** Whether a tile is part of the area: painted, or its middle is in a shape. What its ground kind counts for. */
+/** Whether at least half of a map tile is painted. */
+function tilePainted(area: ScatterArea, col: number, row: number): boolean {
+  const per = TILE / area.cell
+  let n = 0
+  for (let r = 0; r < per; r++) for (let c = 0; c < per; c++) if (painted(area, col * per + c, row * per + r)) n++
+  return n * 2 >= per * per
+}
+
+/** Whether a map tile is part of the area: half of it painted, or its middle is in a shape. What its ground kind counts for. */
 export const tileInArea = (area: ScatterArea, col: number, row: number): boolean =>
-  painted(area, col, row) || (area.shapes.length > 0 && area.shapes.some((s) => pointInPolygon((col + 0.5) * TILE, (row + 0.5) * TILE, s as ShapePoint[])))
+  tilePainted(area, col, row) || (area.shapes.length > 0 && area.shapes.some((s) => pointInPolygon((col + 0.5) * TILE, (row + 0.5) * TILE, s as ShapePoint[])))
 
 /** 0..1 from whole numbers, well mixed: neighbouring places have nothing in common. */
 export function chance(seed: number, i: number, j: number, salt: number): number {
@@ -113,9 +123,9 @@ export const PLANTS_LIMIT = 400_000
 
 /** How many of its spots a recipe fills, 0..1: its density, less when the area is too big for that many. */
 export function filledShare(recipe: Pick<ScatterRecipe, 'density' | 'spacingX' | 'spacingY'>, area: ScatterArea): number {
-  let tiles = 0
-  for (const runs of area.rows.values()) for (const [, n] of runs) tiles += n
-  let pixels = tiles * TILE * TILE
+  let cells = 0
+  for (const runs of area.rows.values()) for (const [, n] of runs) cells += n
+  let pixels = cells * area.cell * area.cell
   for (const s of area.shapes) pixels += Math.abs(s.reduce((sum, p, i) => sum + p.x * s[(i + 1) % s.length].y - s[(i + 1) % s.length].x * p.y, 0)) / 2
   const spots = pixels / (recipe.spacingX * recipe.spacingY)
   return recipe.density * Math.min(1, PLANTS_LIMIT / Math.max(1, spots * recipe.density))

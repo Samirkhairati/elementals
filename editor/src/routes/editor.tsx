@@ -381,7 +381,7 @@ export function EditorPage() {
   // ── Paint Tools Hook ─────────────────────────────────────────────────────
   // A picked autotile terrain paints through its set (docs/tilesets.md); a terrain whose set is gone paints nothing.
   const activeNode = layerManager.getIndex().byId.get(layerManager.activeLayerId ?? '')?.node
-  const activeCellSize = activeNode?.type === 'tile' ? cellSizeOf(activeNode) : null
+  const activeCellSize = activeNode?.type === 'tile' ? cellSizeOf(activeNode) : activeNode?.type === 'scatter' ? layerManager.scatterCell : null
   const autotileSet = useMemo(() => brushSet(tilesetManager.tilesets, layerManager.autotileBrush), [tilesetManager.tilesets, layerManager.autotileBrush])
   const autotile = useMemo(
     () => (autotileSet && layerManager.autotileBrush ? { brush: layerManager.autotileBrush, set: autotileSet, join: layerManager.autotileJoin } : null),
@@ -405,6 +405,7 @@ export function EditorPage() {
     paintStartPos: layerManager.paintStartPos,
     autotile,
     scatterDensity: layerManager.scatterDensity,
+    scatterCell: layerManager.scatterCell,
     getIndex: tree.getIndex,
     commit: tree.commit,
     commitView: tree.commitView,

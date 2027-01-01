@@ -7,7 +7,7 @@ import { collisionTargetOf, shownAreas } from '@/lib/areaView'
 import { lockedNode, shown, type SceneIndex } from '@/lib/sceneIndex'
 import { translatePoints } from '../../../../../../shared/collisionShapes'
 import { cellGroupId, tileGroupCells } from '../../../../../../shared/collisionLayers'
-import { cellAt, cellPos } from '../../../../../../shared/cellKeys'
+import { cellAt, cellPos, cellSizeOf } from '../../../../../../shared/cellKeys'
 import { isShapeTool } from '@/lib/canvasTools'
 import { colliderLocalRect, colliderPolygon, normalizeCollider } from '@/lib/entityVisuals'
 import {
@@ -714,23 +714,24 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             }
             ctx.restore()
           }
-          // The painted tiles of the active Scatter, with their outer edge.
+          // The painted cells of the active Scatter, with their outer edge.
           if (activeNode?.type === 'scatter' && activeLayer && activeShown && mapWidth > 0) {
             const tiles = new Map(Object.keys(activeLayer.data ?? {}).flatMap((key) => {
               const at = cellPos(activeLayer, key, mapWidth)
               return at ? [[`${at.col},${at.row}`, at] as const] : []
             }))
+            const cell = cellSizeOf(activeNode)
             ctx.save()
             ctx.fillStyle = PLANT_FILL
             ctx.beginPath()
             for (const { col, row } of tiles.values()) {
-              const x = col * 32
-              const y = row * 32
-              ctx.fillRect(x, y, 32, 32)
-              if (!tiles.has(`${col},${row - 1}`)) { ctx.moveTo(x, y); ctx.lineTo(x + 32, y) }
-              if (!tiles.has(`${col},${row + 1}`)) { ctx.moveTo(x, y + 32); ctx.lineTo(x + 32, y + 32) }
-              if (!tiles.has(`${col - 1},${row}`)) { ctx.moveTo(x, y); ctx.lineTo(x, y + 32) }
-              if (!tiles.has(`${col + 1},${row}`)) { ctx.moveTo(x + 32, y); ctx.lineTo(x + 32, y + 32) }
+              const x = col * cell
+              const y = row * cell
+              ctx.fillRect(x, y, cell, cell)
+              if (!tiles.has(`${col},${row - 1}`)) { ctx.moveTo(x, y); ctx.lineTo(x + cell, y) }
+              if (!tiles.has(`${col},${row + 1}`)) { ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell) }
+              if (!tiles.has(`${col - 1},${row}`)) { ctx.moveTo(x, y); ctx.lineTo(x, y + cell) }
+              if (!tiles.has(`${col + 1},${row}`)) { ctx.moveTo(x + cell, y); ctx.lineTo(x + cell, y + cell) }
             }
             ctx.lineWidth = 1.5 / s
             ctx.strokeStyle = PLANT_STROKE

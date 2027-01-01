@@ -98,6 +98,8 @@ export function useLayerManager(tree: SceneTreeApi) {
   const [autotileJoin, setAutotileJoin] = useState<AutotileJoin>('connect')
   /** Random mode: the share of the stamp's cells the brush paints. */
   const [scatterDensity, setScatterDensity] = useState(1)
+  /** The size of the cells a Scatter node's area is painted with. */
+  const [scatterCell, setScatterCell] = useState<CellSize>(32)
   /** Picking tiles (in the tileset, with the picker or a right-drag) goes back to painting tiles. */
   const setTileSelection = useCallback((selection: TileSelection | null) => {
     setTileSelectionState(selection)
@@ -235,9 +237,10 @@ export function useLayerManager(tree: SceneTreeApi) {
     [commit, getSelection, select]
   )
 
-  /** Paints on cells of `size` px from now on: selects the TileMap that has them, resizes an empty one or makes one (lib/cellSizeLayers.ts). */
+  /** Paints on cells of `size` px from now on. A Scatter node takes any of them (lib/scatterPaint.ts); for a TileMap: selects the TileMap that has them, resizes an empty one or makes one (lib/cellSizeLayers.ts). */
   const setCellSize = useCallback(
     (size: CellSize) => {
+      if (getIndex().byId.get(getSelection().primary ?? '')?.node.type === 'scatter') return setScatterCell(size)
       const now = layerForCellSize(getNodes(), getSelection().primary, size, newId)
       if (!now.id) return
       const target = now.id
@@ -484,6 +487,7 @@ export function useLayerManager(tree: SceneTreeApi) {
     autotileJoin,
     setAutotileJoin,
     scatterDensity,
+    scatterCell,
     setScatterDensity,
     activeTool,
     setActiveTool,

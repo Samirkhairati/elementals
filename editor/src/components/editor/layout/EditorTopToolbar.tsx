@@ -324,16 +324,22 @@ function MapToolbar() {
           </button>
         </ToolGroup>
 
-        {ctx.toolContext === 'tiles' && ctx.cellSize != null && (
+        {(ctx.toolContext === 'tiles' || ctx.toolContext === 'scatter') && ctx.cellSize != null && (
           <div className="flex items-center gap-1 text-ed-label text-muted-foreground" data-testid="cell-size">
             Cell
             <CellSizePicker aria-label="Cell size" value={ctx.cellSize} onChange={ctx.setCellSize} />
-            <InfoTip label="About the cell size">
+            {ctx.toolContext === 'scatter' && (
+              <InfoTip label="About the cell size">
+                How finely the area is painted, in pixels: 32 is a whole map tile, 16 half and 8 a quarter of one. The plants keep their
+                size; only where they may stand gets finer. One Scatter node takes all three: paint the field with 32 and its edge with 8.
+              </InfoTip>
+            )}
+            {ctx.toolContext === 'tiles' && <InfoTip label="About the cell size">
               The grid the brush paints on, in pixels. A TileMap has one cell size, so picking another one while tiles are
               painted moves you to the TileMap beside it with that size, or makes a new one right above it: a 16 px path over
               32 px ground is two TileMaps. An empty TileMap just changes its size (also in Properties › TileMap). Terrains
               join the same way at every size.
-            </InfoTip>
+            </InfoTip>}
           </div>
         )}
 

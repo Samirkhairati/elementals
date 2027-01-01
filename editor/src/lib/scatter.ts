@@ -32,6 +32,7 @@ export interface GrownPlants {
 interface Kept extends GrownPlants {
   data: ScatterNode['data']
   cellAnchor: ScatterNode['cellAnchor']
+  cellSize: ScatterNode['cellSize']
   children: ScatterNode['children']
   mapWidth: number
   images: readonly (CanvasImageSource | null)[]
@@ -75,7 +76,7 @@ export function grownPlants(node: ScatterNode, mapWidth: number, sources: PlantS
   const old = kept.get(node.id)
   const found = recipe.plants.map((p) => plantPicture(p, sources))
   const images = found.map((p) => p?.image ?? null)
-  const sameArea = !!old && old.data === node.data && old.cellAnchor === node.cellAnchor && old.children === node.children && old.mapWidth === mapWidth
+  const sameArea = !!old && old.data === node.data && old.cellAnchor === node.cellAnchor && old.cellSize === node.cellSize && old.children === node.children && old.mapWidth === mapWidth
   const samePictures = !!old && (old.recipe === recipe || samePlants(old.recipe, recipe)) && same(old.images, images)
   if (old && sameArea && samePictures && old.recipe === recipe) {
     kept.delete(node.id)
@@ -93,7 +94,7 @@ export function grownPlants(node: ScatterNode, mapWidth: number, sources: PlantS
       mesh = null
     }
   }
-  const next: Kept = { recipe, area, field, pictures, data: node.data, cellAnchor: node.cellAnchor, children: node.children, mapWidth, images, mesh }
+  const next: Kept = { recipe, area, field, pictures, data: node.data, cellAnchor: node.cellAnchor, cellSize: node.cellSize, children: node.children, mapWidth, images, mesh }
   kept.delete(node.id)
   kept.set(node.id, next)
   if (kept.size > KEPT_MAX) {

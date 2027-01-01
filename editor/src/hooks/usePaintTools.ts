@@ -7,9 +7,10 @@ import { fitSelectionToLayer, partSelection, targetLayerIndex } from '@/lib/laye
 import { paintCollision } from '@/lib/sceneOps'
 import { lockedNode, shown, type SceneIndex } from '@/lib/sceneIndex'
 import { polygonEditStore } from '@/lib/polygonEditStore'
-import { findNode, isDataLayer, updateNode, type CollisionLayerNode, type DataLayerNode, type SceneNode } from '../../../shared/sceneTree'
+import { findNode, isDataLayer, updateNode, type CollisionLayerNode, type DataLayerNode, type ScatterNode, type SceneNode } from '../../../shared/sceneTree'
 import { collisionTargetOf, editCollisionTarget } from '@/lib/areaView'
-import { cellSizeOf } from '../../../shared/cellKeys'
+import { cellSizeOf, type CellSize } from '../../../shared/cellKeys'
+import { fillScatterArea, paintScatterArea } from '@/lib/scatterPaint'
 
 const COLLISION_MARKER: TileSelection = { width: 1, height: 1, tiles: [{ tilesetId: '__collision__', x: 0, y: 0 }] }
 
@@ -46,6 +47,8 @@ interface UsePaintToolsProps {
   autotile?: { brush: AutotileBrush; set: AutotileSet; join: AutotileJoin } | null
   /** Random mode: the share of the stamp's cells the brush paints (0..1, 1 = all of them). */
   scatterDensity?: number
+  /** The size of the cells a Scatter node's area is painted with (lib/scatterPaint.ts); the positions given are counted in them. */
+  scatterCell?: CellSize
   /** The latest scene tree index, read synchronously so several paint calls in one tick compose. */
   getIndex: () => SceneIndex
   /** Changes the tree: with a history step (`commit`) or without one (`commitView`, a stroke in progress). */
@@ -66,8 +69,6 @@ function locatePaintableLayer(index: SceneIndex, layerId: string, mapWidth = 0):
   if (node.type === 'group') return 'Node hold nodes, not tiles'
   if (!isDataLayer(node)) return 'Only layers can be painted'
   if (lockedNode(index, layerId) || !shown(index, layerId)) return 'Layer locked/hidden'
-  // The area of a Scatter node is painted like a StaticBody's.
-  if (node.type === 'scatter') return collisionTargetOf(index, layerId, mapWidth) ?? 'Only layers can be painted'
   return node
 }
 
@@ -107,6 +108,7 @@ export function usePaintTools({
   paintStartPos,
   autotile = null,
   scatterDensity = 1,
+  scatterCell = 32,
   getIndex,
   commit,
   commitView,
@@ -147,6 +149,23 @@ export function usePaintTools({
   const publish = useCallback((layerId: string, data: TileMap, withHistory: boolean) => publishMany(new Map([[layerId, data]]), withHistory), [publishMany])
 
   /**
+   * The active Scatter node's area changed by `change` (its cells are not tiles: a brush of its own size marks where plants grow).
+   * False when the active layer is no Scatter node; the message when it cannot be painted.
+   */
+  const paintScatter = useCallback(
+    (change: (node: ScatterNode) => ScatterNode, withHistory: boolean): boolean | string => {
+      const index = getIndex()
+      const node = index.byId.get(activeLayerId ?? '')?.node
+      if (node?.type !== 'scatter') return false
+      if (lockedNode(index, node.id) || !shown(index, node.id)) return 'Layer locked/hidden'
+      const next = change(node)
+      if (next !== node) (withHistory ? commit : commitView)((prev) => updateNode(prev, node.id, () => next))
+      return true
+    },
+    [activeLayerId, commit, commitView, getIndex]
+  )
+
+  /**
    * Paints (brush) or erases the cell (gridX, gridY); with `from` (the cell the stroke was at before this mouse move), every
    * cell on the way too, in one change. Success is not reported to the debug info: a stroke would re-render on every cell.
    */
@@ -156,7 +175,13 @@ export function usePaintTools({
       if (!hasMap) { setDebugInfo({ action: 'paint', error: 'No active map', time }); return }
       if (!activeLayerId) { setDebugInfo({ action: 'paint', error: 'No active layer', time }); return }
       const activeType = getIndex().byId.get(activeLayerId)?.node.type
-      const activeIsCollision = activeType === 'collision' || activeType === 'area' || activeType === 'scatter'
+      const activeIsCollision = activeType === 'collision' || activeType === 'area'
+      if (activeType === 'scatter') {
+        if (activeTool !== 'brush' && activeTool !== 'eraser') return
+        const done = paintScatter((n) => paintScatterArea(n, size, scatterCell, activeTool === 'brush', from ? cellsOnLine(from.x, from.y, gridX, gridY).slice(1) : [{ x: gridX, y: gridY }]), false)
+        if (typeof done === 'string') setDebugInfo({ action: 'paint', error: done, time })
+        return
+      }
       if (activeTool === 'brush' && !tileSelection && !autotile && !activeIsCollision) { setDebugInfo({ action: 'paint', error: 'No tile selected', time }); return }
       // No map-edge check: offset cells paint anywhere (the infinite canvas), map cells stay on the map (lib/paintOps.ts).
 
@@ -219,12 +244,13 @@ export function usePaintTools({
       if (data) publish(layer.id, data, false)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, activeTool, paintMode, paintStartPos, isMulti, multiMode, autotile, scatterDensity, getIndex, publish, publishMany, setDebugInfo]
+    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, activeTool, paintMode, paintStartPos, isMulti, multiMode, autotile, scatterDensity, scatterCell, paintScatter, getIndex, publish, publishMany, setDebugInfo]
   )
 
   const handlePaintBucket = useCallback(
     (gridX: number, gridY: number) => {
       if (!hasMap || !activeLayerId) return
+      if (paintScatter((n) => fillScatterArea(n, size, scatterCell, { x: gridX, y: gridY }), true)) return
 
       if (isMulti && tileSelection) {
         const targets = multiTargets(getIndex(), tileSelection, activeLayerId)
@@ -258,7 +284,7 @@ export function usePaintTools({
       if (data) publish(layer.id, data, true)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, paintMode, paintStartPos, isMulti, multiMode, autotile, getIndex, publish, publishMany]
+    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, paintMode, paintStartPos, isMulti, multiMode, autotile, scatterCell, paintScatter, getIndex, publish, publishMany]
   )
 
   /** The drag tools: the rectangle fills the box, the Line tool (Godot's) paints the straight line between the two cells. */
@@ -267,6 +293,7 @@ export function usePaintTools({
       if (!hasMap || !activeLayerId) return
       const line = activeTool === 'line'
       const fill = line ? lineFill : rectangleFill
+      if (paintScatter((n) => paintScatterArea(n, size, scatterCell, true, line ? cellsOnLine(startPos.x, startPos.y, endPos.x, endPos.y) : rectCells(n.cellAnchor ? layerGrid(size, n) : { ...size, cellSize: scatterCell }, startPos, endPos)), true)) return
 
       if (isMulti && tileSelection) {
         const updates = new Map<string, TileMap>()
@@ -293,7 +320,7 @@ export function usePaintTools({
       if (data) publish(layer.id, data, true)
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, activeTool, paintMode, isMulti, multiMode, autotile, getIndex, publish, publishMany]
+    [hasMap, mapWidth, mapHeight, activeLayerId, tileSelection, activeTool, paintMode, isMulti, multiMode, autotile, scatterCell, paintScatter, getIndex, publish, publishMany]
   )
 
   return { handlePaint, handlePaintBucket, handleRectangleFill }

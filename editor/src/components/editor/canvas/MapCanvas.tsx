@@ -69,6 +69,7 @@ import { lightEdit, timeProfileNow } from '@/lib/timeProfile'
 const selectCanvasContext = (c: EditorContextValue) => ({
   spriteAssets: c.spriteAssets,
   setLook: c.setLook,
+  cellSize: c.cellSize,
 })
 
 interface MapCanvasProps {
@@ -208,11 +209,15 @@ export function MapCanvas({
 }: MapCanvasProps) {
   // Preload and cache tileset image textures
   const images = useTilesetImages(tilesets)
-  const { spriteAssets, setLook } = useEditorSelector(selectCanvasContext)
+  const { spriteAssets, setLook, cellSize: brushSize } = useEditorSelector(selectCanvasContext)
   const dropShadow = useDropShadow()
   const view = useCanvasView()
   // The scene tree: the index, and what draws in which order (computed once per tree, see useDrawPlan).
   const { index, segments, entities } = useDrawPlan(activeMap?.nodes, hiddenNodeTypes(view), [selectedEntityId, activeLayerId, selectedImageId])
+
+  // The cells the tools count in: the active layer's own, or the brush size picked for a Scatter node's area (lib/scatterPaint.ts).
+  const paintsArea = index.byId.get(activeLayerId ?? '')?.node.type === 'scatter'
+  const toolCell = paintsArea ? (brushSize ?? 32) : cellSizeOf(index.byId.get(activeLayerId ?? '')?.node)
 
   // Viewport, zoom, pan, and stage coordinate translation
   const {
@@ -262,6 +267,7 @@ export function MapCanvas({
     activeTool,
     paintMode,
     activeLayerId,
+    toolCell,
     isPainting,
     setIsPainting,
     setPaintStartPos,
@@ -560,7 +566,8 @@ export function MapCanvas({
                 rectStart={rectStart}
                 rectCurrent={rectCurrent}
                 showGrid={showGrid}
-                cellSize={cellSizeOf(activeLayer)}
+                cellSize={toolCell}
+                marksArea={paintsArea}
                 paintingEnabled={!isImageLayerActive && isPaintTool(activeTool)}
               />
 

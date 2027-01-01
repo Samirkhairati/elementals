@@ -214,9 +214,9 @@ export interface EditorBaseContextValue
   selectImage: (layerId: string, imageId: string, mode?: SelectMode) => void
   /** Makes a node (inside `anchorId` when it holds that type, else next to it; null = the top of the map); undefined = next to the selection. */
   createNode: (type: NewNodeType, anchorId?: string | null, options?: NewNodeOptions) => void
-  /** The active TileMap's cell size (32, 16 or 8 px); null while no TileMap is active. */
+  /** The cells the brush paints on (32, 16 or 8 px): the active TileMap's own, or the size picked for a Scatter node's area; null for anything else. */
   cellSize: CellSize | null
-  /** Paint on cells of this size: goes to (or makes) the TileMap for it (lib/cellSizeLayers.ts). */
+  /** Paint on cells of this size: a Scatter node takes any; a TileMap has one, so this goes to (or makes) the TileMap for it (lib/cellSizeLayers.ts). */
   setCellSize: (size: CellSize) => void
   /** Deletes nodes with a confirmation (none for pictures and collision items, which undo brings back). */
   requestDeleteNodes: (ids: readonly string[]) => void

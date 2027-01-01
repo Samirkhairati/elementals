@@ -5,13 +5,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Crop, Dices, ImagePlus, Save, Sprout, Trash2 } from 'lucide-react'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import type { GraphicInfo } from '../../../../../shared/engine/graphics'
 import {
   PLANTS_MAX,
@@ -34,8 +27,15 @@ import { stillGraphics } from '@/lib/characterEdit'
 import { usePicture } from '@/lib/tilesetPictures'
 import { updateTilesetSettings, useTilesetSettings } from '@/lib/tilesetSettings'
 import { newPlantOf, plantName, presetNamed, tilePlantOf } from '@/lib/scatterRecipe'
+import type { CellSize } from '../../../../../shared/cellKeys'
+import { DEFAULT_ATLAS } from '../../../../../shared/tileset'
+import { scaledSize } from '@/lib/imageScale'
 import { CropImageDialog } from '../dialogs/CropImageDialog'
-import { PicturePicker } from '../dialogs/PicturePicker'
+import { PicturePicker, type PictureImport } from '../dialogs/PicturePicker'
+import { CellSizePicker } from '../ui/cellSize'
+import { InlineConfirm } from '../ui/InlineConfirm'
+import { ZoomPane } from '../ui/ZoomPane'
+import { ScaleField } from './ScaleField'
 import { Card, EdButton, Field, FieldRow, IconButton, NumberField, Segmented, Toggle } from '../ui/controls'
 import { ColorField, Select, Slider, SuggestInput } from '../ui/fields'
 import { RenameInput } from '../ui/RenameInput'
@@ -95,14 +95,22 @@ export interface ScatterCardProps {
   graphicImages: Record<string, string>
   /** Kinds of ground the map and its tilesets name already. */
   grounds: readonly string[]
+  /** Adds new pictures (uploaded, dropped, pasted) to the library, into the folder `importTo`. */
+  onImport?: PictureImport
+  importTo?: string
+  /** The cells the area is painted with, in pixels (the toolbar's Cell switch). */
+  brush: CellSize
+  onBrush: (size: CellSize) => void
   disabled?: boolean
   /** `done` false: a slider is still being dragged. */
   onEdit: Edit
 }
 
-export function ScatterCard({ node, tilesets, graphics, graphicImages, grounds, disabled, onEdit }: ScatterCardProps) {
+export function ScatterCard({ node, tilesets, graphics, graphicImages, grounds, onImport, importTo, brush, onBrush, disabled, onEdit }: ScatterCardProps) {
   const recipe = recipeOf(node.recipe)
   const [adding, setAdding] = useState(false)
+  /** A tileset was picked: which part of it is the plant. */
+  const [partOf, setPartOf] = useState<TilesetData | null>(null)
   const set = (patch: Partial<ScatterRecipe>, done = true) => onEdit({ ...recipe, ...patch }, done)
   const wind = (patch: Partial<ScatterWind>, done = true) => set({ wind: { ...recipe.wind, ...patch } }, done)
   const contact = (patch: Partial<ScatterContact>, done = true) => set({ contact: { ...recipe.contact, ...patch } }, done)
@@ -123,7 +131,7 @@ export function ScatterCard({ node, tilesets, graphics, graphicImages, grounds, 
         openKey="props.card.ScatterPlants"
         title="Plants"
         summary={recipe.plants.length > 0 ? `${recipe.plants.length} kind${recipe.plants.length === 1 ? '' : 's'}` : undefined}
-        info="What grows here: pictures of the graphics library, or parts of a tileset. How often each is picked is its weight next to the others' (the percentage). The plants are not nodes: they are worked out from this recipe, the same ones every time. A tree with an event of its own is placed as a scene instead. Paint the area with the brush, or draw it with the Pen and Rectangle shape tools."
+        info="What grows here: pictures of the graphics library, or parts of a tileset. How often each is picked is its weight next to the others' (the percentage). The plants are not nodes: they are worked out from this recipe, the same ones every time. A tree with an event of its own is placed as a scene instead. Open one to see its picture, crop it, scale it and the rest."
       >
         <div className="flex flex-col gap-1.5">
           {recipe.plants.length === 0 && <div className="ed-empty">No plants yet.</div>}
@@ -140,37 +148,37 @@ export function ScatterCard({ node, tilesets, graphics, graphicImages, grounds, 
               onRemove={() => set({ plants: recipe.plants.filter((p) => p.id !== plant.id) })}
             />
           ))}
-          <FieldRow>
-            <EdButton size="sm" variant="dashed" disabled={disabled || full} onClick={() => setAdding(true)}>
-              <ImagePlus /> Add picture
-            </EdButton>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <EdButton size="sm" variant="dashed" disabled={disabled || full || tilesets.length === 0}>
-                  <Sprout /> Add from tileset
-                </EdButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="max-h-80 overflow-y-auto">
-                <DropdownMenuLabel className="font-normal normal-case tracking-normal">Then Crop picks the part of it</DropdownMenuLabel>
-                {tilesets.map((t) => (
-                  <DropdownMenuItem key={t.fileName} onSelect={() => add(tilePlantOf(t, crypto.randomUUID()))}>
-                    {t.name}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </FieldRow>
+          <EdButton size="sm" variant="dashed" disabled={disabled || full} title="A picture, a part of a tileset, or a new picture from your computer" onClick={() => setAdding(true)}>
+            <ImagePlus /> Add plant
+          </EdButton>
         </div>
         <PicturePicker
           open={adding}
           onOpenChange={setAdding}
-          tabs={['graphics']}
+          tabs={['graphics', 'tilesets']}
           title="Choose a plant"
           graphics={stillGraphics(graphics)}
           gifsLeftOut={graphics.length - stillGraphics(graphics).length}
           images={graphicImages}
+          tilesets={tilesets}
+          onPickTileset={setPartOf}
           onPick={(pick) => pick.graphicId && add(newPlantOf(pick.graphicId, crypto.randomUUID()))}
+          onImport={onImport}
+          importTo={importTo}
         />
+        {partOf && (
+          <TilesetPart
+            tileset={partOf}
+            onPick={(crop) => add({ ...tilePlantOf(partOf, crypto.randomUUID()), crop })}
+            onClose={() => setPartOf(null)}
+          />
+        )}
+      </Card>
+
+      <Card caps collapsible defaultOpen openKey="props.card.ScatterArea" title="Area" summary={`${brush} px brush`} info="Where the plants may stand: paint it with the brush, line, rectangle and bucket, or draw it with the Pen and Rectangle shape tools.">
+        <Field label="Brush cells" info="How finely the area is painted: 32 px is a whole map tile, 16 half and 8 a quarter of one. The plants keep their size; only where they may stand gets finer. One node takes all three: paint the field with 32 and its edge with 8.">
+          <CellSizePicker aria-label="Brush cells" value={brush} disabled={disabled} onChange={onBrush} />
+        </Field>
       </Card>
 
       <Card caps collapsible defaultOpen openKey="props.card.ScatterLayout" title="Layout" summary={LAYOUTS.find((l) => l.value === recipe.layout)?.label}>
@@ -184,8 +192,8 @@ export function ScatterCard({ node, tilesets, graphics, graphicImages, grounds, 
           <Amount label="Spacing down" value={recipe.spacingY} min={SPACING_MIN} max={128} limit={SPACING_MAX} step={1} unit="px" disabled={disabled} onEdit={(spacingY, done) => set({ spacingY }, done)} />
         </Field>
         {recipe.layout === 'random' && (
-          <Field label="Scatter" info="How far a plant may stand from its spot: at 100 % up to half the way to the next one.">
-            <Amount label="Scatter" value={recipe.jitter} min={0} max={1} step={0.05} percent disabled={disabled} onEdit={(jitter, done) => set({ jitter }, done)} />
+          <Field label="Spread" info="How far a plant may stand from its spot: at 100 % up to half the way to the next one.">
+            <Amount label="Spread" value={recipe.jitter} min={0} max={1} step={0.05} percent disabled={disabled} onEdit={(jitter, done) => set({ jitter }, done)} />
           </Field>
         )}
         <Field label="Density" info="How many of the spots have a plant.">
@@ -294,6 +302,13 @@ function PlantCard({ plant, share, tileset, graphic, graphicUrl, disabled, onEdi
   const img = usePicture(url ?? '')
   const name = plantName(plant, tileset?.name)
   const missing = plant.tilesetId ? !tileset : !graphic
+  const size = img ? { width: img.naturalWidth, height: img.naturalHeight } : null
+  // The scale being typed shows in the preview before Enter applies it, as for a Sprite.
+  const [draft, setDraft] = useState<number | null>(null)
+  const scale = draft ?? plant.scaleMax
+  const whole = size && scaledSize({ w: size.width, h: size.height }, scale)
+  const part = plant.crop ?? (size && { x: 0, y: 0, w: size.width, h: size.height })
+  const smaller = 1 - plant.scaleMin / plant.scaleMax
   return (
     <>
       <Card
@@ -314,14 +329,43 @@ function PlantCard({ plant, share, tileset, graphic, graphicUrl, disabled, onEdi
           </>
         }
       >
+        {url && whole && part && (
+          <div className="flex h-52 min-h-0 flex-col" data-testid="plant-preview">
+            <ZoomPane key={plant.id} width={whole.w} height={whole.h} maxFit={8} hint={false} compact focus={plant.crop ? { x: part.x * scale, y: part.y * scale, w: part.w * scale, h: part.h * scale } : null}>
+              {(zoom) => (
+                <div className="relative" style={{ width: whole.w * zoom, height: whole.h * zoom }}>
+                  <img src={url} alt="" draggable={false} className="ed-pixelated block h-full w-full" />
+                  {plant.crop && (
+                    <div
+                      data-testid="plant-crop-outline"
+                      title={`The part that grows: ${part.w}×${part.h} px from ${part.x}, ${part.y}`}
+                      className="pointer-events-none absolute border border-dashed border-yellow-400"
+                      style={{ left: part.x * scale * zoom, top: part.y * scale * zoom, width: part.w * scale * zoom, height: part.h * scale * zoom, boxShadow: '0 0 0 1px rgba(0,0,0,0.6)' }}
+                    />
+                  )}
+                </div>
+              )}
+            </ZoomPane>
+          </div>
+        )}
+        <FieldRow>
+          <EdButton size="sm" disabled={disabled || !img} title="Choose which part of the picture grows" onClick={() => setCropping(true)}>
+            <Crop /> Crop…
+          </EdButton>
+          {plant.crop && !plant.tilesetId && (
+            <EdButton size="sm" disabled={disabled} title="Take the crop away" onClick={() => onEdit({ crop: undefined })}>
+              Whole picture
+            </EdButton>
+          )}
+        </FieldRow>
+        <Field label="Scale" stack info="How big it grows on the map: 1 = the picture's own pixels.">
+          <ScaleField scale={plant.scaleMax} source={part && { w: part.w, h: part.h }} disabled={disabled} onApply={(v) => onEdit({ scaleMax: v, scaleMin: Math.round(Math.max(0.1, v * (1 - smaller)) * 1000) / 1000 })} onDraft={setDraft} />
+        </Field>
+        <Field label="Vary" info="Makes some of them smaller, by up to this much, at random.">
+          <Amount label={`${name} vary`} value={Math.round(smaller * 100) / 100} min={0} max={0.9} step={0.05} percent disabled={disabled} onEdit={(v, done) => onEdit({ scaleMin: Math.round(Math.max(0.1, plant.scaleMax * (1 - v)) * 1000) / 1000 }, done)} />
+        </Field>
         <Field label="Weight" info="How often it is picked next to the others: 20 grows twice as often as 10.">
           <Amount label={`${name} weight`} value={plant.weight} min={0} max={100} limit={1000} step={1} disabled={disabled} onEdit={(weight, done) => onEdit({ weight }, done)} />
-        </Field>
-        <Field label="Size" info="Each one gets a random size between the two (1 = the picture's own pixels).">
-          <div className="grid w-full grid-cols-2 gap-1">
-            <NumberField value={plant.scaleMin} min={0.1} max={16} step={0.1} unit="min" disabled={disabled} aria-label={`${name} smallest size`} onCommit={(v) => onEdit({ scaleMin: v, scaleMax: Math.max(v, plant.scaleMax) })} />
-            <NumberField value={plant.scaleMax} min={0.1} max={16} step={0.1} unit="max" disabled={disabled} aria-label={`${name} biggest size`} onCommit={(v) => onEdit({ scaleMax: v, scaleMin: Math.min(v, plant.scaleMin) })} />
-          </div>
         </Field>
         <Field label="Still part" info="The part of its height, from the foot, that neither the wind nor a walker moves: a trunk.">
           <Amount label={`${name} still part`} value={plant.still} min={0} max={0.95} step={0.05} percent disabled={disabled} onEdit={(v, done) => onEdit({ still: v }, done)} />
@@ -349,6 +393,7 @@ function PlantCard({ plant, share, tileset, graphic, graphicUrl, disabled, onEdi
           url={url}
           size={{ width: img.naturalWidth, height: img.naturalHeight }}
           crop={plant.crop}
+          tiles={plant.tilesetId ? (tileset?.atlas ?? DEFAULT_ATLAS) : undefined}
           onApply={(crop) => onEdit({ crop })}
           onClose={() => setCropping(false)}
         />
@@ -357,10 +402,32 @@ function PlantCard({ plant, share, tileset, graphic, graphicUrl, disabled, onEdi
   )
 }
 
+/** Which part of a picked tileset is the new plant. */
+function TilesetPart({ tileset, onPick, onClose }: { tileset: TilesetData; onPick: (crop: ScatterPlant['crop']) => void; onClose: () => void }) {
+  const img = usePicture(tileset.dataUrl)
+  if (!img) return null
+  return (
+    <CropImageDialog
+      open
+      graphicId={tileset.name}
+      title="Choose the part that grows"
+      confirmLabel="Add plant"
+      url={tileset.dataUrl}
+      size={{ width: img.naturalWidth, height: img.naturalHeight }}
+      crop={tilePlantOf(tileset, '').crop}
+      tiles={tileset.atlas ?? DEFAULT_ATLAS}
+      onApply={onPick}
+      onClose={onClose}
+    />
+  )
+}
+
 /** The project's saved recipes: a click copies one into the node. */
 function PresetsCard({ recipe, name, disabled, onApply }: { recipe: ScatterRecipe; name: string; disabled?: boolean; onApply: (recipe: ScatterRecipe) => void }) {
   const presets = useTilesetSettings().scatter ?? []
   const [renaming, setRenaming] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState<string | null>(null)
+  const doomed = presets.find((p) => p.id === deleting)
   const change = (fn: (list: typeof presets) => typeof presets) => updateTilesetSettings((s) => ({ ...s, scatter: fn(s.scatter ?? []) }))
   const save = () => {
     const id = crypto.randomUUID()
@@ -399,12 +466,25 @@ function PresetsCard({ recipe, name, disabled, onApply }: { recipe: ScatterRecip
               actions={
                 <>
                   <TreeRowButton title={`Save this recipe as ${p.name}`} onClick={() => change((list) => list.map((q) => (q.id === p.id ? { ...q, recipe } : q)))}><Save /></TreeRowButton>
-                  <TreeRowButton title={`Delete ${p.name}`} onClick={() => change((list) => list.filter((q) => q.id !== p.id))}><Trash2 /></TreeRowButton>
+                  <TreeRowButton title={`Delete ${p.name}`} danger onClick={() => setDeleting(p.id)}><Trash2 /></TreeRowButton>
                 </>
               }
             />
           ))}
         </Tree>
+      )}
+      {doomed && (
+        <InlineConfirm
+          label={`Delete ${doomed.name}?`}
+          confirmLabel="Delete"
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => {
+            setDeleting(null)
+            change((list) => list.filter((q) => q.id !== doomed.id))
+          }}
+        >
+          Delete the preset <strong>{doomed.name}</strong>? Scatter nodes that used it keep what they have: each has its own copy.
+        </InlineConfirm>
       )}
     </Card>
   )

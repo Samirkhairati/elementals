@@ -30,6 +30,8 @@ interface KonvaOverlaysProps {
   showGrid?: boolean
   /** The size of the active layer's cells in pixels: what the tools count in, drawn as finer lines when smaller than a tile. */
   cellSize?: number
+  /** The brush marks an area cell by cell (a Scatter node): it needs no picked tiles. */
+  marksArea?: boolean
   /** False on image layers: tiles are not painted there, so no brush / eraser highlight. */
   paintingEnabled?: boolean
 }
@@ -45,6 +47,7 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
   rectCurrent,
   showGrid = true,
   cellSize = 32,
+  marksArea = false,
   paintingEnabled = true,
 }: KonvaOverlaysProps) {
   const copyBox = getBoundingBox(canvasCopyStart, canvasCopyCurrent)
@@ -107,8 +110,8 @@ export const KonvaOverlays = React.memo(function KonvaOverlays({
       )}
 
       {/* Brush / eraser hover highlight */}
-      {paintingEnabled && !canvasCopyStart && ((activeTool === 'brush' && tileSelection) || activeTool === 'eraser') && (
-        <HoverCell cell={cellSize} store={canvasHoverStore} eraser={activeTool === 'eraser'} width={activeTool === 'eraser' ? 1 : tileSelection!.width} height={activeTool === 'eraser' ? 1 : tileSelection!.height} />
+      {paintingEnabled && !canvasCopyStart && ((activeTool === 'brush' && (marksArea || tileSelection)) || activeTool === 'eraser') && (
+        <HoverCell cell={cellSize} store={canvasHoverStore} eraser={activeTool === 'eraser'} width={marksArea || activeTool === 'eraser' ? 1 : tileSelection!.width} height={marksArea || activeTool === 'eraser' ? 1 : tileSelection!.height} />
       )}
 
       {/* Canvas copy selection box */}

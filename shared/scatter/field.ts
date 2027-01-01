@@ -86,10 +86,10 @@ export class ScatterField {
    */
   adopt(before: ScatterField): Set<number> {
     const same = new Set<number>()
-    if (before.recipe !== this.recipe || before.share !== this.share || before.area.shapes.length > 0 || this.area.shapes.length > 0) return same
+    if (before.recipe !== this.recipe || before.share !== this.share || before.area.cell !== this.area.cell || before.area.shapes.length > 0 || this.area.shapes.length > 0) return same
     for (const [index, block] of before.blocks) {
-      const top = (index * BLOCK_HEIGHT) / TILE
-      const rows = Array.from({ length: BLOCK_HEIGHT / TILE }, (_, i) => top + i)
+      const top = (index * BLOCK_HEIGHT) / this.area.cell
+      const rows = Array.from({ length: BLOCK_HEIGHT / this.area.cell }, (_, i) => top + i)
       if (!rows.every((row) => sameRuns(before.area.rows.get(row), this.area.rows.get(row)))) continue
       this.blocks.set(index, block)
       same.add(index)

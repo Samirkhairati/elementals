@@ -39,6 +39,8 @@ import { VariablesCard } from './entity/VariablesCard'
 import { TerrainKindsCard } from './TerrainKindsCard'
 import { TileMapCard } from './TileMapCard'
 import { ScatterCard } from './ScatterCard'
+import { importFilesInto } from '../database/importFlow'
+import { pastedFolder } from '@/lib/pictureTree'
 import { LevelCard } from './LevelCard'
 import { storedCellSize } from '../../../../../shared/cellKeys'
 import { MAP_CELL_ANCHOR } from '../../../../../shared/sceneCells'
@@ -66,6 +68,10 @@ const selectProperties = (c: EditorContextValue) => ({
   previewNode: c.previewNode,
   graphics: c.graphics,
   graphicImages: c.graphicImages,
+  importGraphic: c.importGraphic,
+  mapName: c.activeMap?.name ?? null,
+  cellSize: c.cellSize,
+  setCellSize: c.setCellSize,
   editTree: c.editTree,
   addPlacedNode: c.addPlacedNode,
   deleteNodes: c.deleteNodes,
@@ -588,6 +594,13 @@ export function PropertiesPanel() {
           graphics={ctx.graphics}
           graphicImages={ctx.graphicImages}
           grounds={groundKinds(ctx.nodes, ctx.tilesets)}
+          brush={ctx.cellSize ?? 32}
+          onBrush={ctx.setCellSize}
+          importTo={pastedFolder(ctx.mapName)}
+          onImport={async (files) => {
+            const r = await importFilesInto(files, pastedFolder(ctx.mapName), ctx.graphics.map((g) => g.id), ctx.importGraphic)
+            return r.ok ? { ok: true, picks: r.ids.map((graphicId) => ({ graphicId })) } : r
+          }}
           disabled={locked}
           onEdit={(recipe, done) => (done ? ctx.editNode : ctx.previewNode)(node.id, { recipe })}
         />

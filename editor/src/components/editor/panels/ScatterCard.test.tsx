@@ -20,7 +20,7 @@ const plants = [{ id: 'a', graphicId: 'plants/tall.png', weight: 30 }, { id: 'b'
 const nodeWith = (recipe: Record<string, unknown>): ScatterNode => ({ id: 'v', type: 'scatter', name: 'Meadow', data: {}, recipe, children: [] }) as unknown as ScatterNode
 const show = (recipe: Record<string, unknown> = { plants }, disabled = false) => {
   const onEdit = vi.fn<(r: ScatterRecipe, done: boolean) => void>()
-  render(<ScatterCard node={nodeWith(recipe)} tilesets={[]} graphics={[]} graphicImages={{}} grounds={['ice', 'tall grass']} disabled={disabled} onEdit={onEdit} />)
+  render(<ScatterCard node={nodeWith(recipe)} tilesets={[]} graphics={[]} graphicImages={{}} grounds={['ice', 'tall grass']} brush={32} onBrush={() => {}} disabled={disabled} onEdit={onEdit} />)
   return onEdit
 }
 const type = (label: string, value: string) => {
@@ -53,13 +53,15 @@ describe('ScatterCard', () => {
     const onEdit = show({ plants, ground: 'ice', wind: { style: 'rows' } })
     type('Density', '40')
     expect(onEdit).toHaveBeenLastCalledWith({ ...recipeOf(cleanRecipe({ plants, ground: 'ice', wind: { style: 'rows' } })), density: 0.4 }, true)
-    type('tall smallest size', '3')
+    fireEvent.click(screen.getAllByLabelText('Scale 3×')[0])
     expect(onEdit.mock.lastCall![0].plants[0]).toMatchObject({ scaleMin: 3, scaleMax: 3 })
+    type('tall vary', '50')
+    expect(onEdit.mock.lastCall![0].plants[0]).toMatchObject({ scaleMin: 0.5, scaleMax: 1 })
   })
 
-  it('offers what fits: the scatter of a random layout, the delay of a wind that travels', () => {
+  it('offers what fits: the spread of a random layout, the delay of a wind that travels', () => {
     show({ plants, layout: 'aligned', wind: { style: 'sync' } })
-    expect(screen.queryByLabelText('Scatter')).toBeNull()
+    expect(screen.queryByLabelText('Spread')).toBeNull()
     expect(screen.queryByLabelText('Wind delay')).toBeNull()
     expect(screen.getByLabelText('Wind strength')).toBeInTheDocument()
   })
@@ -83,5 +85,17 @@ describe('ScatterCard', () => {
     expect(onEdit).toHaveBeenCalledWith(forest.recipe, true)
     fireEvent.click(screen.getByText('Save as preset'))
     expect(getTilesetSettings().scatter?.map((p) => [p.name, p.recipe.plants.length])).toEqual([['Pine forest', 1], ['Meadow', 2]])
+  })
+
+  it('asks before a preset goes, and says the nodes keep theirs', () => {
+    const forest = { id: 'f', name: 'Pine forest', recipe: cleanRecipe({ plants: [{ id: 'p', graphicId: 'forest/pine.png' }] }) }
+    resetTilesetSettingsForTests({ customData: [], patterns: [], scatter: [forest] })
+    show()
+    fireEvent.click(screen.getByTitle('Delete Pine forest'))
+    expect(getTilesetSettings().scatter).toHaveLength(1)
+    const ask = screen.getByRole('alertdialog')
+    expect(ask).toHaveTextContent('keep what they have')
+    fireEvent.click(within(ask).getByText('Delete'))
+    expect(getTilesetSettings().scatter).toHaveLength(0)
   })
 })

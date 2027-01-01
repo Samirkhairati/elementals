@@ -43,6 +43,8 @@ interface UseCanvasInteractionProps {
   activeTool: ActiveTool
   paintMode: PaintMode
   activeLayerId: string | null
+  /** The size of the cells the tools count in, in pixels (default: the active layer's own). */
+  toolCell?: number
   isPainting: boolean
   setIsPainting: (v: boolean) => void
   setPaintStartPos: (v: Pos | null) => void
@@ -108,6 +110,7 @@ export function useCanvasInteraction({
   activeTool,
   paintMode,
   activeLayerId,
+  toolCell,
   isPainting,
   setIsPainting,
   setPaintStartPos,
@@ -262,7 +265,7 @@ export function useCanvasInteraction({
   useEffect(() => { selectedLayerIdsRef.current = selectedLayerIds }, [selectedLayerIds])
 
   // The cell under the pointer, counted in the active layer's own cells (a TileMap of 16 px cells has four to a tile).
-  const activeCell = cellSizeOf(index.byId.get(activeLayerId ?? '')?.node)
+  const activeCell = toolCell ?? cellSizeOf(index.byId.get(activeLayerId ?? '')?.node)
   const activeCellRef = useRef<number>(activeCell)
   useEffect(() => {
     activeCellRef.current = activeCell
@@ -281,7 +284,7 @@ export function useCanvasInteraction({
       // Pinned: every selected layer joins the selection. Otherwise only the active one is sampled.
       const sourceLayers = pinSelectionRef.current
         ? sampledLayers(indexRef.current.layersTopFirst, layerId, selectedLayerIdsRef.current)
-        : indexRef.current.layersTopFirst.filter((l): l is DataLayerNode => l.id === layerId && isDataLayer(l))
+        : indexRef.current.layersTopFirst.filter((l): l is DataLayerNode => l.id === layerId && isDataLayer(l) && l.type !== 'scatter')
       if (sourceLayers.length > 0) setTileSelection(sampleSelection(sourceLayers, map.width, box))
     }
 

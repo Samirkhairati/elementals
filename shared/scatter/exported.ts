@@ -3,16 +3,17 @@
 // The editor's side writes (mapExport.ts), the game's reads; both here, so they cannot drift apart. Pure.
 
 import { isRecord } from '../engine/util.ts'
+import { isCellSize } from '../cellKeys.ts'
 import { cleanPoints, type ShapePoint } from '../collisionShapes.ts'
 import { cellRuns, scatterArea, solidBoxes, tileInArea, type CellRun, type ScatterArea } from './place.ts'
 import { cleanRecipe, recipeOf, type ScatterRecipe } from './recipe.ts'
 
 export const SCATTER_KIND = 'scatter'
 
-/** The `scatter` property: the area's painted tiles as runs, its shapes as flat x, y lists. */
-export function scatterProperty(recipe: unknown, cells: Iterable<{ col: number; row: number }>, shapes: readonly (readonly ShapePoint[])[]): string {
+/** The `scatter` property: the area's painted cells as runs (`cell` = their size when it is not a tile), its shapes as flat x, y lists. */
+export function scatterProperty(recipe: unknown, cells: Iterable<{ col: number; row: number }>, shapes: readonly (readonly ShapePoint[])[], cell = 32): string {
   const round = (v: number) => Math.round(v * 100) / 100
-  return JSON.stringify({ recipe: recipeOf(recipe), cells: cellRuns(cells), shapes: shapes.map((s) => s.flatMap((p) => [round(p.x), round(p.y)])) })
+  return JSON.stringify({ recipe: recipeOf(recipe), ...(cell === 32 ? {} : { cell }), cells: cellRuns(cells), shapes: shapes.map((s) => s.flatMap((p) => [round(p.x), round(p.y)])) })
 }
 
 export interface ExportedScatter {
@@ -74,7 +75,7 @@ function readLayer(layer: unknown, topIndex: number): ExportedScatter | null {
     visible: layer.visible !== false,
     mapLook: props.mapLook !== false,
     recipe: cleanRecipe(data.recipe),
-    area: scatterArea(readRuns(data.cells), readShapes(data.shapes)),
+    area: scatterArea(readRuns(data.cells), readShapes(data.shapes), isCellSize(data.cell) ? data.cell : undefined),
   }
 }
 

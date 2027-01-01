@@ -463,7 +463,8 @@ function validateNodes(nodes: unknown[], cellCtx: CellContext, options: Validate
         validateCells(node.data, true, label, cellCtx, 1, errors, warnings)
       }
       if (type === 'scatter') {
-        validateCells(node.data, true, label, cellCtx, 1, errors, warnings)
+        if (node.cellSize !== undefined && !isCellSize(node.cellSize)) errors.push(`${label}: cellSize must be one of ${CELL_SIZES.join(', ')}`)
+        validateCells(node.data, true, label, cellCtx, cellsPerTile(node), errors, warnings)
         if (!isRecord(node.recipe)) errors.push(`${label}: recipe must be an object`)
         else if (cleanRecipe(node.recipe).plants.length === 0) warnings.push(`${label}: no plant has a picture; nothing grows there`)
       }
