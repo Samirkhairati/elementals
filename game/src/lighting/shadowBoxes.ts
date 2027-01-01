@@ -7,6 +7,8 @@ import type { Entity } from "@/ecs/Entity";
 import type { World } from "@/ecs/World";
 import type { LightBox } from "@shared/light/frame.ts";
 import { placeOf } from "./lights";
+import { deckShadows, type DeckShadow } from "@shared/light/bridgeShadow.ts";
+import { SIDES } from "@shared/engine/traversal.ts";
 import { shadowBox, shadowOval, type ShadowOval } from "@shared/engine/shadowBody.ts";
 
 /** Whether something is there to throw a shadow: shown, and not under a bridge (its shadow would lie on the deck; outlines are cut instead, `shadowCutOf`). */
@@ -35,4 +37,10 @@ export function shadowOvalsOf(world: World): ShadowOval[] {
     .view(TransformComponent, ShadowBodyComponent)
     .filter(([entity, transform, body]) => body.props.shape === "oval" && lit(entity, transform))
     .map(([, transform, body]) => shadowOval(body.props, transform.x, transform.y));
+}
+
+/** What the bridges throw on the levels below them; one without art of its own (or hidden) throws nothing. */
+export function bridgeShadowsOf(world: World): DeckShadow[] {
+  const drawn = decksOf(world).filter((d) => d.depth !== null && entityShown(world, d.entity));
+  return deckShadows(drawn.map((d) => ({ box: [d.left, d.top, d.right, d.bottom], level: d.level, ends: SIDES.filter((side) => d.edges[side] === "end") })));
 }

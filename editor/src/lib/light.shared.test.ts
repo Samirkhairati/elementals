@@ -4,6 +4,7 @@ import { DEFAULT_LIGHT, LIGHT_SECTIONS, RAY_HEIGHT_MIN, lightFieldShown } from '
 import type { LightProps } from '../../../shared/engine/types'
 import { defaultGameSettings } from '../../../shared/gameSettings'
 import { crossLamp, flickerAt, lampOf, lightAnimates, lightLevel, lightsAnything, lowLight, raysOf, sameNode, skyOf, sunSettingsOf } from '../../../shared/light/frame'
+import { BRIDGE_HEIGHT, deckShadowArea, deckShadows } from '../../../shared/light/bridgeShadow'
 import { withSunNode } from '../../../shared/ownSun'
 import { sunAt } from '../../../shared/sun'
 import type { EntityNode, SceneNode } from '../../../shared/sceneTree'
@@ -133,6 +134,10 @@ describe('what a light does', () => {
     expect(lightsAnything(things)).toBe(false)
     expect(lightsAnything(things, true)).toBe(true)
     expect(lightsAnything(none, true)).toBe(false)
+    // a bridge throws its shadow as long as the sun is there
+    const decks = deckShadows([{ box: [0, 0, 64, 32], level: 1, ends: [] }])
+    expect(lightsAnything({ ...none, decks })).toBe(true)
+    expect(lightsAnything({ ...none, decks, sun: { ...none.sun, strength: 0 } })).toBe(false)
     // an oval lies there whatever the sun does
     expect(lightsAnything({ ...none, ovals: [{ x: 0, y: 0, rx: 8, ry: 4, darkness: 0.5, softness: 0.5 }] })).toBe(true)
   })
@@ -221,6 +226,17 @@ describe('lights in the tree', () => {
     expect(found.characters.map((c) => c.entity.id)).toEqual(['hero'])
   })
 
+  it('a bridge throws a shadow when it has a deck to see', () => {
+    const tiles = (visible: boolean) => ({ id: 't', type: 'tile', name: 't', visible, data: {}, children: [] }) as unknown as SceneNode
+    const bridge = (children: SceneNode[]) => {
+      const index = sceneIndex([entity('bridge', { Bridge: createDefaultComponent('Bridge') as never }, children)])
+      return collectLights(index, index.entities as never).bridges.length
+    }
+    expect(bridge([tiles(true)])).toBe(1)
+    expect(bridge([tiles(false)])).toBe(0)
+    expect(bridge([entity('sign')])).toBe(0)
+  })
+
   it('a body None throws nothing, and an oval lies under the sprite, which throws nothing else', () => {
     const of = (shape: string) => {
       const e = entity('e', { Sprite: { asset: 'characters/player' }, ShadowBody: { ...body, shape } })
@@ -230,6 +246,29 @@ describe('lights in the tree', () => {
     expect(of('none')).toEqual([0, 0, 0, 0])
     expect(of('oval')).toEqual([0, 1, 1, 0])
     expect(of('block')).toEqual([1, 0, 0, 0])
+  })
+})
+
+describe('the shadow of a bridge', () => {
+  const low = { box: [0, 100, 400, 164] as const, level: 1, ends: ['left', 'right'] as const }
+  const high = { box: [180, 0, 244, 300] as const, level: 2, ends: ['top', 'bottom'] as const }
+  const far = { box: [4000, 0, 4064, 300] as const, level: 1, ends: [] }
+
+  it('falls on the ground and on the lower bridges near it, as deep as they lie below', () => {
+    const all = deckShadows([low, high, far])
+    expect(all.filter((s) => s.box === low.box)).toEqual([{ box: low.box, ends: low.ends, height: BRIDGE_HEIGHT, on: null, out: [low.box, high.box, far.box] }])
+    const ofHigh = all.filter((s) => s.box === high.box)
+    expect(ofHigh.map((s) => [s.on, s.height])).toEqual([[null, 2 * BRIDGE_HEIGHT], [low.box, BRIDGE_HEIGHT]])
+    // on the lower deck only what is above it hides the shadow
+    expect(ofHigh[1].out).toEqual([high.box])
+  })
+
+  it('is seen below the deck, on the side away from the sun, and on what stands in it', () => {
+    const [s] = deckShadows([{ ...low, box: [0, 100, 400, 164] }])
+    const r = deckShadowArea(s, { x: -1, y: -0.25 }, 48)
+    expect(r.x).toBeLessThanOrEqual(-BRIDGE_HEIGHT)
+    expect(r.y + r.height).toBeGreaterThanOrEqual(164 + 0.75 * BRIDGE_HEIGHT)
+    expect(r.y).toBeLessThanOrEqual(100 - BRIDGE_HEIGHT)
   })
 })
 

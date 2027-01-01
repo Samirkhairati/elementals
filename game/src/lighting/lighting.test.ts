@@ -8,7 +8,7 @@ import { makeScriptRig, type ScriptRig } from "@/test/scriptRig";
 import { BridgeComponent } from "@/ecs/components/BridgeComponent";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
-import { shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
+import { bridgeShadowsOf, shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
 import { boxAround, castPlan, faceMesh, pictureTurn, SOFT_MARGIN, solidMesh, VERTEX_FLOATS } from "@shared/light/mesh.ts";
 import { outlinesOf, type DrawnPicture } from "./shadowPictures";
 import { lampsOf, sunNodeOf } from "./lights";
@@ -55,6 +55,14 @@ it("what walks under a bridge throws no shadow on its deck; what stands on it do
   const image: DrawnPicture = { x: 112, y: 192, originX: 0.5, originY: 1, displayWidth: 32, displayHeight: 48, flipX: false, flipY: false, depth: 1, visible: true, frame: {} as DrawnPicture["frame"] };
   const [under] = outlinesOf(rig.world, { pictures: [], spriteOf: (e) => (e === half ? image : undefined), characters: false });
   expect(under.cut).toMatchObject({ out: [[expect.any(Number), 160, expect.any(Number), 192]], in: null });
+});
+
+it("a bridge throws a shadow once it has a deck, tapering at its Ends", () => {
+  rig = makeScriptRig();
+  const deck = rig.add({ id: "bridge", col: 2, row: 5, sprite: false, collider: false, components: { Bridge: { width: 128, height: 32, offsetX: 48 } } });
+  expect(bridgeShadowsOf(rig.world)).toEqual([]);
+  rig.world.getComponent(deck, BridgeComponent)!.deckDepth = 0;
+  expect(bridgeShadowsOf(rig.world)).toMatchObject([{ box: [64, 160, 192, 192], ends: ["left", "right"], on: null, out: [[64, 160, 192, 192]] }]);
 });
 
 describe("what the light passes draw", () => {

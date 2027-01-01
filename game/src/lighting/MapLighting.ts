@@ -16,7 +16,7 @@ import { crossDaylight, daylightOf, type Daylight } from "@shared/light/daylight
 import { lightsAnything, type LightFrame, type LightPicture } from "@shared/light/frame.ts";
 import { LightRenderer } from "@shared/light/renderer.ts";
 import { lampsOf, sunNodeOf } from "./lights";
-import { shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
+import { bridgeShadowsOf, shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
 import { outlinesOf, type DrawnPicture, type Outline } from "./shadowPictures";
 import { sunState } from "./sunState";
 
@@ -121,6 +121,7 @@ export class MapLighting {
       lamps: maps.flatMap((m) => lampsOf(m.world, blend, time, m.key)),
       boxes: maps.flatMap((m) => shadowBoxesOf(m.world, m.key)),
       ovals: maps.flatMap((m) => shadowOvalsOf(m.world)),
+      decks: maps.flatMap((m) => bridgeShadowsOf(m.world)),
       pictures: picturesOf(
         maps
           .flatMap((m) => outlinesOf(m.world, { pictures: m.pictures(), spriteOf: m.spriteOf, characters: settings.characters, map: m.key }))

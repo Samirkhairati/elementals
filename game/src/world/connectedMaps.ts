@@ -11,6 +11,7 @@ import { CollisionSystem } from "@/world/CollisionSystem";
 import { readCollisionShapes } from "@/world/collisionShapes";
 import { ImageLayerRenderer } from "@/world/imageLayers";
 import { readMapProps } from "@/world/mapProps";
+import { layBridges } from "@/world/bridgeDecks";
 import { applyTileTints, type TileLayerLike } from "@/world/tileLayers";
 import { MapParser, type TilesetManager } from "@/world/tilemap";
 import { MapTilemaps } from "@/world/tilemap/fineMaps";
@@ -182,11 +183,13 @@ export class ConnectedMaps {
     if (!raw) return null;
     const parsed = MapParser.parse(raw);
     const tilemaps = new MapTilemaps(this.scene, key, parsed, this.options.tilesets);
+    const tileLayers = new Map<string, Phaser.Tilemaps.TilemapLayer>();
     parsed.layers.forEach((layer, topIndex) => {
       // The collision layer stays data (no TilemapLayer, so its tiles are read in the neighbour's own pixels).
       if (layer.type !== "tilelayer" || layer.name === "collision" || layer.visible === false) return;
       const made = tilemaps.createLayer(layer, ox, oy);
       if (!made) return;
+      tileLayers.set(layer.name, made);
       made.setAlpha(layer.opacity ?? 1);
       const z = layer.properties?.find((p) => p.name === "z")?.value;
       made.setDepth(layerDepth(typeof z === "number" ? z : 0, topIndex));
@@ -195,6 +198,7 @@ export class ConnectedMaps {
     const pictures = new ImageLayerRenderer(this.scene as never, this.options.sprites);
     pictures.show(raw, { ySortDepth, offset: { x: ox, y: oy } });
     const still = new StillMap(this.scene, key, raw, { x: ox, y: oy, pictures, ySort: this.options.pictures.ySort, states: (world) => this.options.states(key, raw, world) });
+    layBridges(still.world, raw, { tileLayers, pictures: pictures.items });
     const collision = new CollisionSystem();
     const props = readMapProps(raw);
     collision.setMap(tilemaps.main, { width: props.pixelWidth, height: props.pixelHeight });

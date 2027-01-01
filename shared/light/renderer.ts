@@ -2,7 +2,8 @@
 // plain WebGL 1 calls on a context it is given, so the game (inside Phaser's) and the editor (its look canvas) draw the same.
 // `prepare` works out the maps, `composite` puts them over the picture; the light map stays for the looks' masks and shaders.
 // The caller keeps the context's own state: every call here may change programs, buffers, textures 0 to 3 and blending.
-import { CUT_MAX, shadowBoxTop, type ShadowBox, type ShadowCut } from '../engine/shadowBody.ts';
+import { deckShadowArea, type DeckShadow } from './bridgeShadow.ts';
+import { CUT_MAX, shadowBoxTop, type CutBox, type ShadowBox, type ShadowCut } from '../engine/shadowBody.ts';
 import { LIGHT_HEIGHT_MAX } from '../look/schema.ts';
 import { lampReaches, lowLight, sameNode, type Lamp, type LightFrame, type LightPicture } from './frame.ts';
 import { castPlan, faceMesh, pictureTurn, solidMesh, VERTEX_FLOATS, type CastPlan, type Rect } from './mesh.ts';
@@ -17,6 +18,7 @@ import {
   DRAW_HALO_FRAG,
   DRAW_AIR_FRAG,
   DRAW_LIGHT_FRAG,
+  DECK_FRAG,
   DRAW_OVAL_FRAG,
   DRAW_SHADOW_FRAG,
   DRAW_VERT,
@@ -74,6 +76,7 @@ const PROGRAMS = {
   solid: [SOLID_VERT, SOLID_FRAG],
   picture: [PICTURE_VERT, PICTURE_FRAG],
   shade: [QUAD_VERT, SHADE_FRAG],
+  deck: [QUAD_VERT, DECK_FRAG],
   beams: [QUAD_VERT, BEAMS_FRAG],
   lamp: [QUAD_VERT, LAMP_FRAG],
   rim: [QUAD_VERT, RIM_FRAG],
@@ -162,8 +165,9 @@ export class LightRenderer {
     const shines = sun.strength > 0;
     const sunRim = sky !== null && sky.rim > 0 && (frame.pictures.length > 0 || frame.boxes.length > 0);
     const air = sky !== null && (sky.clouds !== null || sky.mist !== null || sky.dust !== null);
+    const decks = shines ? (frame.decks ?? []) : [];
     const sunCasts = shines || sunRim ? castPlan(frame.pictures, frame.boxes, sun, area) : null;
-    const everywhere = whole || rays !== null || air || sunRim || frame.ovals.length > 0 || lamps.length > 0 || level || (sunCasts?.pictures.length ?? 0) > 0;
+    const everywhere = whole || rays !== null || air || sunRim || frame.ovals.length > 0 || decks.length > 0 || lamps.length > 0 || level || (sunCasts?.pictures.length ?? 0) > 0;
     const mesh = faceMesh(shines ? frame.boxes : frame.boxes.map((b) => ({ ...b, casts: false })), sun, area, everywhere);
     if (!mesh) return false;
 
@@ -314,6 +318,28 @@ export class LightRenderer {
     bind(gl, 2, (beams ?? faces).texture, p.uniform('uBeams'));
     bind(gl, 3, (lit ?? faces).texture, p.uniform('uLamps'));
     this.draw(FULL_QUAD);
+    for (const d of decks) {
+      const r = deckShadowArea(d, sun, tallest);
+      const x0 = Math.max(0, Math.floor((r.x - shade.x) / scale));
+      const y0 = Math.max(0, Math.floor((r.y - shade.y) / scale));
+      const x1 = Math.min(map.usedW, Math.ceil((r.x + r.width - shade.x) / scale));
+      const y1 = Math.min(map.usedH, Math.ceil((r.y + r.height - shade.y) / scale));
+      if (x1 <= x0 || y1 <= y0) continue;
+      p = receive('deck', null);
+      gl.uniform2f(p.uniform('uSun'), sun.x, sun.y);
+      gl.uniform1f(p.uniform('uSoftness'), frame.softness);
+      gl.uniform4f(p.uniform('uBox'), ...d.box);
+      gl.uniform4f(p.uniform('uEnds'), ...endsOf(d));
+      gl.uniform1f(p.uniform('uHeight'), d.height);
+      gl.uniform4f(p.uniform('uOn'), ...(d.on ?? EVERYWHERE));
+      gl.uniform4fv(p.uniform('uOut'), boxesOf(d.out));
+      // over the other shadows: what is dark already gets no darker
+      gl.enable(gl.BLEND);
+      gl.blendEquation(gl.FUNC_ADD);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+      this.draw(quadOf(x0, y0, x1, y1, map.usedW, map.usedH));
+      gl.disable(gl.BLEND);
+    }
 
     this.prepared = { frame, shade, scale, lamps, beams, lit, rims };
     this.map = { texture: map.texture, rect: [shade.x, shade.y, map.width * scale, map.height * scale] };
@@ -675,10 +701,15 @@ function cut(gl: WebGLRenderingContext, p: Program, c: ShadowCut | undefined, ca
   gl.uniform1f(p.uniform('uCut'), c ? 1 : 0);
   if (!c) return;
   gl.uniform4f(p.uniform('uIn'), ...((cast && c.in) || EVERYWHERE));
-  const out = new Float32Array(4 * CUT_MAX);
-  c.out.slice(0, CUT_MAX).forEach((box, i) => out.set(box, 4 * i));
-  gl.uniform4fv(p.uniform('uOut'), out);
+  gl.uniform4fv(p.uniform('uOut'), boxesOf(c.out));
 }
+/** Boxes for a `uOut[CUT_MAX]`; the unused ones are empty. */
+function boxesOf(boxes: readonly CutBox[]): Float32Array {
+  const out = new Float32Array(4 * CUT_MAX);
+  boxes.slice(0, CUT_MAX).forEach((box, i) => out.set(box, 4 * i));
+  return out;
+}
+const endsOf = ({ ends }: DeckShadow) => [+ends.includes('left'), +ends.includes('top'), +ends.includes('right'), +ends.includes('bottom')] as const;
 const EVERYWHERE = [-1e6, -1e6, 1e6, 1e6] as const;
 
 function bind(gl: WebGLRenderingContext, unit: number, texture: WebGLTexture, location: WebGLUniformLocation | null): void {
