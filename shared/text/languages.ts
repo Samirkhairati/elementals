@@ -52,6 +52,9 @@ const CONTEXT_MARK = '\u0004'
 
 export const inlineKey = (text: string, context = ''): string => (context.trim() ? `${context.trim()}${CONTEXT_MARK}${text}` : text)
 
+/** The note in the key of a text found by its own words ('' = it has none). */
+export const contextOfKey = (key: string): string => (key.includes(CONTEXT_MARK) ? key.slice(0, key.indexOf(CONTEXT_MARK)) : '')
+
 export const dialogueLineKey = (dialogue: string, line: string): string => `#dialogue/${dialogue}/${line}`
 export const dialogueChoiceKey = (dialogue: string, choice: string): string => `#dialogue/${dialogue}/choice/${choice}`
 export const speakerKey = (speaker: string): string => `#speaker/${speaker}`
