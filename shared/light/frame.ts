@@ -31,6 +31,16 @@ export type LightBox = ShadowBox & { node?: NodePlace };
 export const sameNode = (a: NodePlace | undefined, b: NodePlace | undefined): boolean =>
   !!a && !!b && (a.id === b.id || a.id === b.parent || a.parent === b.id || (a.parent !== undefined && a.parent === b.parent));
 
+/** Whether two frames say the same, number by number; textures are the same only when they are one and the same. */
+export function sameFrame(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((v, i) => sameFrame(v, b[i]));
+  if (!isPlain(a) || !isPlain(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => k in b && sameFrame(a[k], b[k]));
+}
+const isPlain = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && Object.getPrototypeOf(v) === Object.prototype;
+
 /** What a light does to the things it meets from behind, and to their edges. */
 export interface Edges {
   /** 0..1: how much it stands behind upright things: the higher up, the less of it they get. */

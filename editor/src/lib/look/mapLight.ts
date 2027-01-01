@@ -121,8 +121,10 @@ export interface LightView {
   mapWidth?: number
 }
 
-/** How far outside the view a plant's shadow may begin. */
-const SHADOW_REACH = 256
+/** How far outside the view a plant's shadow may begin, and the steps the part of the map they are looked for in goes by: a pan does not change it each time. */
+const SHADOW_REACH = 448
+const SHADOW_STEP = 256
+const down = (v: number) => Math.floor(v / SHADOW_STEP) * SHADOW_STEP
 
 type TextureOf = (img: TexImageSource & object) => WebGLTexture | null
 
@@ -167,7 +169,8 @@ export function lightFrame({ lights, assets, at, sun: preview, profile, tilesets
     const texture = grown && textureOf(grown.pictures.canvas)
     const view = getCanvasViewRect()
     if (!grown || !texture || !view) return []
-    const near = { x: view.x - SHADOW_REACH, y: view.y - SHADOW_REACH, width: view.w + 2 * SHADOW_REACH, height: view.h + 2 * SHADOW_REACH }
+    const [x, y] = [down(view.x - SHADOW_REACH), down(view.y - SHADOW_REACH)]
+    const near = { x, y, width: down(view.x + view.w + SHADOW_REACH) + SHADOW_STEP - x, height: down(view.y + view.h + SHADOW_REACH) + SHADOW_STEP - y }
     return plantShadows(grown.field, { atlas: grown.pictures.atlas, texture }, near, { x: 0, y: 0 }, () => 0)
   })
   for (const p of plants) if (p.picture) pictures.push(p.picture)

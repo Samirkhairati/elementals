@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { planAtlas } from '../../../shared/scatter/atlas'
+import { coverHeight, standsIn } from '../../../shared/scatter/cover'
+import { sameFrame } from '../../../shared/light/frame'
 import { readScatters, scatterGroundAt, scatterPictures, scatterSolids } from '../../../shared/scatter/exported'
 import { CORNER_BYTES, ScatterField, plantCorners, stripAt, stripBottom, stripStands } from '../../../shared/scatter/field'
 import { trimmed } from '../../../shared/scatter/pictures'
@@ -282,5 +284,46 @@ describe('while somebody paints', () => {
     expect(kept.size).toBe(4) // of five blocks, one was painted in
     expect(list(after)).toEqual(list(new ScatterField(r, grown, one)))
     expect(new ScatterField(recipe({ seed: 9 }), grown, one).adopt(before).size).toBe(0)
+  })
+})
+
+describe('what stands out of the plants', () => {
+  const tuft = { x: 0, y: 0, w: 34, h: 20 }
+  const meadow = { spacingX: 18, spacingY: 10, contact: { cover: 0.1 } }
+  it('is higher the lower and the sparser they are', () => {
+    const grass = (over: Record<string, unknown> = {}) => recipe({ plants: [{ id: 'a', graphicId: 'a.png' }], ...meadow, ...over })
+    const full = coverHeight(grass(), [tuft])
+    expect(full).toBeCloseTo(20 * 0.8 - 5 + 3.2)
+    expect(coverHeight(grass(), [{ ...tuft, h: 10 }])).toBeLessThan(full)
+    expect(coverHeight(grass({ density: 0.5 }), [tuft])).toBeCloseTo(full / 2)
+    expect(coverHeight(grass({ spacingX: 68 }), [tuft])).toBeCloseTo(full / 2)
+    // drawn under everybody, or its picture is missing
+    expect(coverHeight(grass({ contact: { among: false } }), [tuft])).toBe(0)
+    expect(coverHeight(grass(), [null])).toBe(0)
+  })
+  it('trees hide nobody\'s feet', () => {
+    const tree = (over: object) => recipe({ plants: [{ id: 'a', graphicId: 'a.png', ...over }], ...meadow })
+    expect(coverHeight(tree({ shadow: 'outline' }), [tuft])).toBe(0)
+    expect(coverHeight(tree({ solid: { width: 18, height: 10 } }), [tuft])).toBe(0)
+  })
+  it('comes in step by step at the edge of the field', () => {
+    const area = field(4, 4)
+    expect(standsIn(area, 64, 64)).toBe(1)
+    expect(standsIn(area, 200, 64)).toBe(0)
+    const edge = standsIn(area, 128, 64)
+    expect(edge).toBeGreaterThan(0)
+    expect(edge).toBeLessThan(1)
+  })
+})
+
+describe('sameFrame', () => {
+  it('compares numbers by value and textures by what they are', () => {
+    class Texture {}
+    const texture = new Texture()
+    const frame = (x: number, t: object) => ({ pictures: [{ texture: t, uv: [0, 0, 1, 1], left: x }], rays: null })
+    expect(sameFrame(frame(1, texture), frame(1, texture))).toBe(true)
+    expect(sameFrame(frame(1, texture), frame(2, texture))).toBe(false)
+    expect(sameFrame(frame(1, texture), frame(1, new Texture()))).toBe(false)
+    expect(sameFrame({ a: 1 }, { a: 1, b: undefined })).toBe(false)
   })
 })

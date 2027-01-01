@@ -126,11 +126,12 @@ function drawingSurface(): Surface | null {
   if (surface || noWebGL) return surface
   try {
     const canvas = makeCanvas(1, 1)
-    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false })
+    const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, preserveDrawingBuffer: true })
     if (!gl) throw new Error('no WebGL')
     surface = { canvas, gl, renderer: new ScatterRenderer(gl) }
     canvas.addEventListener('webglcontextlost', () => {
       surface = null
+      forgetSheet()
       for (const k of kept.values()) k.mesh = null
     })
   } catch {
@@ -146,55 +147,134 @@ export interface VegetationView {
   offset?: { x: number; y: number }
 }
 
-/** Draws a node's plants; `ctx`'s transform maps map pixels to its canvas, its alpha is kept. Returns false while no picture is there. */
-export function drawVegetation(ctx: CanvasRenderingContext2D, node: ScatterNode, mapWidth: number, sources: PlantSources, view: VegetationView = { time: null }): boolean {
-  const plants = grownPlants(node, mapWidth, sources)
-  if (!plants || plants.pictures.atlas.places.every((p) => p === null)) return false
-  const m = ctx.getTransform()
-  const { width, height } = ctx.canvas
-  const offset = view.offset ?? { x: 0, y: 0 }
+/** The part of a node on a canvas: its strips in view and the pixels they can be on. */
+interface Part {
+  first: number
+  last: number
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+function partOn({ field }: GrownPlants, m: DOMMatrix, width: number, height: number, offset: { x: number; y: number }): Part | null {
   // The part of the map on the canvas (never turned: the stage only pans and zooms).
-  const shown = { x: -m.e / m.a - offset.x, y: -m.f / m.d - offset.y, width: width / m.a, height: height / m.d }
-  const { field } = plants
-  const { first, last } = field.stripsIn(shown)
-  if (last < first || width < 1 || height < 1) return true
-  // The pixels of the canvas they can be on.
+  const { first, last } = field.stripsIn({ x: -m.e / m.a - offset.x, y: -m.f / m.d - offset.y, width: width / m.a, height: height / m.d })
+  if (last < first || width < 1 || height < 1) return null
   const side = field.reach.side + field.reach.up
   const box = field.area.box!
-  const x0 = Math.max(0, Math.floor((box.left - side + offset.x) * m.a + m.e))
-  const y0 = Math.max(0, Math.floor((field.stripBox(first).top - 2 + offset.y) * m.d + m.f))
-  const x1 = Math.min(width, Math.ceil((box.right + side + offset.x) * m.a + m.e))
-  const y1 = Math.min(height, Math.ceil((field.stripBox(last).bottom + 2 + offset.y) * m.d + m.f))
-  const w = x1 - x0
-  const h = y1 - y0
-  if (w < 1 || h < 1) return true
-  const on = drawingSurface()
-  if (!on) {
-    drawFlat(ctx, plants, first, last, offset)
-    return true
+  const x = Math.max(0, Math.floor((box.left - side + offset.x) * m.a + m.e))
+  const y = Math.max(0, Math.floor((field.stripBox(first).top - 2 + offset.y) * m.d + m.f))
+  const w = Math.min(width, Math.ceil((box.right + side + offset.x) * m.a + m.e)) - x
+  const h = Math.min(height, Math.ceil((field.stripBox(last).bottom + 2 + offset.y) * m.d + m.f)) - y
+  return w < 1 || h < 1 ? null : { first, last, x, y, w, h }
+}
+
+// Handing the hidden canvas over to the map's is what costs (1 to 2 ms each time, however little is on it), drawing plants is not. So the
+// nodes of a map are drawn together, side by side on one sheet, and the sheet stays until the view, a recipe or the wind's time changes:
+// plants that stand still cost no more than a picture.
+interface Slot {
+  plants: Kept
+  part: Part
+  time: number | null
+  offset: { x: number; y: number }
+  /** Its lower left corner on the sheet. */
+  left: number
+  bottom: number
+}
+/** What the sheet was drawn for: the place of the map on a canvas of a size. */
+let sheetFor: readonly number[] = []
+const sheet = new Map<string, Slot>()
+/** The nodes drawn lately, which the next sheet holds too. */
+const lately = new Map<string, { moving: boolean; offset: { x: number; y: number }; at: number }>()
+const LATELY_MS = 1000
+const SHEET_SIDE = 4096
+const SHEET_PIXELS = 16_000_000
+
+/** Draws a sheet with `id` on it, and as many of the other nodes drawn lately as fit. */
+function drawSheet({ canvas, gl, renderer }: Surface, id: string, m: DOMMatrix, width: number, height: number, time: number | null): void {
+  const now = performance.now()
+  const ids = [...lately.keys()]
+  const from = ids.indexOf(id)
+  sheet.clear()
+  const widest = Math.min(SHEET_SIDE, width)
+  let [left, bottom, shelf, used] = [0, 0, 0, 0]
+  for (const other of [...ids.slice(from), ...ids.slice(0, from)]) {
+    const { moving, offset, at } = lately.get(other)!
+    const plants = kept.get(other)
+    if (!plants || now - at > LATELY_MS) {
+      lately.delete(other)
+      continue
+    }
+    const part = partOn(plants, m, width, height, offset)
+    if (!part) continue
+    const [x, y] = left + part.w > widest ? [0, bottom + shelf] : [left, bottom]
+    if (sheet.size > 0 && (y + part.h > SHEET_SIDE || widest * (y + part.h) > SHEET_PIXELS)) continue
+    shelf = y === bottom ? Math.max(shelf, part.h) : part.h
+    bottom = y
+    left = x + part.w
+    used = Math.max(used, left)
+    sheet.set(other, { plants, part, time: moving ? time : null, offset, left: x, bottom: y })
   }
-  const { canvas, gl, renderer } = on
-  if (canvas.width < w || canvas.height < h) {
-    canvas.width = Math.max(canvas.width, w)
-    canvas.height = Math.max(canvas.height, h)
+  const [w, h] = [Math.ceil(used / 128) * 128, Math.ceil((bottom + shelf) / 128) * 128]
+  if (canvas.width < w || canvas.height < h || canvas.width * canvas.height > 4 * w * h) {
+    canvas.width = w
+    canvas.height = h
   }
-  const mesh = ((plants as Kept).mesh ??= renderer.mesh(field, plants.pictures.atlas, plants.pictures.canvas))
-  // What is drawn lies in the lower left corner of the hidden canvas.
-  gl.viewport(0, 0, w, h)
-  gl.enable(gl.SCISSOR_TEST)
-  gl.scissor(0, 0, w, h)
+  sheetFor = [m.a, m.d, m.e, m.f, width, height]
+  gl.disable(gl.SCISSOR_TEST)
   gl.clearColor(0, 0, 0, 0)
   gl.clear(gl.COLOR_BUFFER_BIT)
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-  const toClip = { x: [(2 * m.a) / w, 0, (2 * (m.e - x0)) / w - 1], y: [0, (-2 * m.d) / h, 1 - (2 * (m.f - y0)) / h] } as const
-  renderer.draw(mesh, first, last, { toClip, time: view.time ?? 0, still: view.time === null, pushes: [], offset })
+  gl.enable(gl.SCISSOR_TEST)
+  for (const { plants, part, time: at, offset, left: x, bottom: y } of sheet.values()) {
+    plants.mesh ??= renderer.mesh(plants.field, plants.pictures.atlas, plants.pictures.canvas)
+    gl.viewport(x, y, part.w, part.h)
+    gl.scissor(x, y, part.w, part.h)
+    const toClip = { x: [(2 * m.a) / part.w, 0, (2 * (m.e - part.x)) / part.w - 1], y: [0, (-2 * m.d) / part.h, 1 - (2 * (m.f - part.y)) / part.h] } as const
+    renderer.draw(plants.mesh, part.first, part.last, { toClip, time: at ?? 0, still: at === null, pushes: [], offset })
+  }
+}
+
+/** Draws a node's plants; `ctx`'s transform maps map pixels to its canvas, its alpha is kept. Returns whether any of them are on it. */
+export function drawVegetation(ctx: CanvasRenderingContext2D, node: ScatterNode, mapWidth: number, sources: PlantSources, view: VegetationView = { time: null }): boolean {
+  const plants = grownPlants(node, mapWidth, sources) as Kept | null
+  if (!plants || plants.pictures.atlas.places.every((p) => p === null)) return false
+  const m = ctx.getTransform()
+  const { width, height } = ctx.canvas
+  const offset = view.offset ?? { x: 0, y: 0 }
+  const part = partOn(plants, m, width, height, offset)
+  if (!part) return false
+  const on = drawingSurface()
+  if (!on) {
+    drawFlat(ctx, plants, part.first, part.last, offset)
+    return true
+  }
+  lately.set(node.id, { moving: view.time !== null, offset, at: performance.now() })
+  const place = [m.a, m.d, m.e, m.f, width, height]
+  const fits = (s: Slot | undefined) => !!s && s.plants === plants && s.time === view.time && s.offset.x === offset.x && s.offset.y === offset.y
+  if (place.some((v, i) => v !== sheetFor[i]) || !fits(sheet.get(node.id))) drawSheet(on, node.id, m, width, height, view.time)
+  const { left, bottom } = sheet.get(node.id)!
   ctx.save()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.imageSmoothingEnabled = false
-  ctx.drawImage(canvas, 0, canvas.height - h, w, h, x0, y0, w, h)
+  ctx.drawImage(on.canvas, left, on.canvas.height - bottom - part.h, part.w, part.h, part.x, part.y, part.w, part.h)
   ctx.restore()
   return true
+}
+
+/** Seconds for the wind of everything drawn in one go: one time, so one sheet serves all of it. */
+let windClock = -Infinity
+export function windTime(): number {
+  const now = performance.now()
+  if (now - windClock > 20) windClock = now
+  return windClock / 1000
+}
+
+function forgetSheet(): void {
+  sheet.clear()
+  sheetFor = []
 }
 
 /** Without WebGL: one picture after the other, no more than a browser draws in a moment. */
@@ -225,4 +305,6 @@ export const sways = (node: ScatterNode): boolean => blows(recipeOf(node.recipe)
 export function clearVegetation(): void {
   for (const k of kept.values()) if (k.mesh) surface?.renderer.drop(k.mesh)
   kept.clear()
+  lately.clear()
+  forgetSheet()
 }

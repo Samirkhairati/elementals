@@ -1,7 +1,7 @@
 // The top toolbar's View menu: what the canvas shows, by the kinds of nodes there are, then looks and light, then the marks of the
 // editor itself. Only for looking (hooks/editor/canvas/canvasView.ts): the map, its eyes and the game stay as they are.
 
-import { ChevronDown, Crosshair, Eye, Lightbulb, Palette, Puzzle, Sparkles, SunMoon, Type, Wind, Zap } from 'lucide-react'
+import { ChevronDown, Crosshair, Eye, Lightbulb, Palette, Puzzle, Sparkles, SunMoon, Type, Zap } from 'lucide-react'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { DEFAULT_CANVAS_VIEW, setCanvasView, toggleCanvasView, useCanvasView, type CanvasViewToggle } from '@/hooks/editor/canvas/canvasView'
 import { setLookView, useLookView } from '@/lib/look/lookView'
@@ -31,12 +31,11 @@ const SECTIONS: { label: string; entries: Entry[] }[] = [
     ],
   },
   {
-    label: 'Look, light and wind',
+    label: 'Look and light',
     entries: [
       { key: 'looks', label: 'Looks', title: 'The colours, masks and shaders of the Look nodes', icon: <Palette className="text-pink-400" /> },
       { key: 'shaders', label: 'Shaders', title: 'The shaders of the looks; without them their colours stay', icon: <Sparkles className="text-violet-400" /> },
       { key: 'light', label: 'Light and shadows', title: 'Shadows, lamps, god rays and how dark the map is, as in the game', icon: <SunMoon className="text-amber-300" /> },
-      { key: 'wind', label: 'Wind', title: 'Vegetation sways, as in the game; without it the plants stand still here', icon: <Wind className="text-emerald-300" /> },
     ],
   },
   {
@@ -96,7 +95,7 @@ export function ViewMenu() {
         {SECTIONS.map((section) => (
           <div key={section.label} role="group" aria-label={section.label}>
             <DropdownMenuLabel className="text-ed-label">{section.label}</DropdownMenuLabel>
-            {section.entries.map((e) => item(e, (e.key === 'shaders' && !look.enabled) || (e.key === 'wind' && !view.vegetation)))}
+            {section.entries.map((e) => item(e, e.key === 'shaders' && !look.enabled))}
           </div>
         ))}
         <DropdownMenuSeparator />

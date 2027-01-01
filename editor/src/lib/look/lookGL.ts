@@ -7,7 +7,8 @@
 import { LOOK_DETAIL_FRAG, LOOK_PASS_FRAG, lookDetailUniforms, lookMaskUniforms, lookUniforms, type LookPlacement, type UniformValue } from '../../../../shared/look/shader'
 import { hasDetail, type CompiledLook } from '../../../../shared/look/compile'
 import { LightRenderer } from '../../../../shared/light/renderer'
-import type { LightFrame } from '../../../../shared/light/frame'
+import type { Rect } from '../../../../shared/light/mesh'
+import { sameFrame, type LightFrame } from '../../../../shared/light/frame'
 import { maskedShaderSource, SHADER_HEADER_LINES, shaderParamValues, shaderSource, type ShaderInfo } from '../../../../shared/look/userShaders'
 
 const VERT = `
@@ -63,6 +64,8 @@ interface Program {
 /** The longest side of the light map of a whole map. */
 const WHOLE_LIGHT_PX = 512
 
+const holds = (a: Rect, b: Rect): boolean => a.x <= b.x && a.y <= b.y && a.x + a.width >= b.x + b.width && a.y + a.height >= b.y + b.height
+
 export class LookGL {
   private readonly canvas: HTMLCanvasElement
   /** The part of the canvas (its bottom left) the last picture is on. */
@@ -70,6 +73,8 @@ export class LookGL {
   readonly gl: WebGLRenderingContext
   light: LightMapRef | null = null
   private lights: LightRenderer | null = null
+  /** What `lights` has worked out. */
+  private lightOf: { frame: LightFrame; read: boolean; grain: number } | null = null
   private coarse: LightRenderer | null = null
   private lightFailed = false
   private readonly images = new WeakMap<object, WebGLTexture>()
@@ -288,15 +293,26 @@ export class LookGL {
 
   /**
    * Lights the kept map (which shows `uvToWorld`) by a frame: `render` and `show` take it as 'lit', the light map is in `this.light`.
-   * False when there is nothing to light (the light map is null then). `read`: a look reads the light map.
+   * False when there is nothing to light (the light map is null then). `read`: a look reads the light map. Shadows and rays are the
+   * costly part, so they are worked out again only when something of the frame is another than last time (plants in the wind, a brush
+   * stroke and animated tiles leave them as they are), and no finer than the map is shown. `room`: a bit more than the frame's area, which
+   * a panned map is lit for, so the next steps of the pan find it done.
    */
-  renderLight(uvToWorld: readonly [number, number, number, number], frame: LightFrame, read = false): boolean {
+  renderLight(uvToWorld: readonly [number, number, number, number], frame: LightFrame, read = false, room: Rect = frame.area): boolean {
     this.light = null
     const { gl, scene } = this
     if (!scene || this.lightFailed || gl.isContextLost()) return false
     try {
       this.lights ??= new LightRenderer(gl)
-      if (!this.lights.prepare(frame, read)) return false
+      const grain = Math.max(1, Math.round(uvToWorld[2] / scene.w))
+      const { lightOf } = this
+      const same = !!lightOf && lightOf.read === read && lightOf.grain === grain && sameFrame({ ...lightOf.frame, area: null }, { ...frame, area: null })
+      if (!same || !holds(lightOf!.frame.area, frame.area)) {
+        this.lightOf = null
+        const lit = same ? { ...frame, area: room } : frame
+        if (!this.lights.prepare(lit, read, grain)) return false
+        this.lightOf = { frame: lit, read, grain }
+      }
       const map = this.lights.map!
       this.light = { tex: map.texture, rect: map.rect }
       const lit = (this.litScene = this.sized(this.litScene, scene.w, scene.h))

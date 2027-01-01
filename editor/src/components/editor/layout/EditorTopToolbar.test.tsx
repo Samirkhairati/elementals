@@ -57,6 +57,20 @@ describe('EditorTopToolbar', () => {
     expect(screen.queryByTestId('cell-size')).toBeNull()
   })
 
+  it('Animation starts and stops all that moves by itself; it is off at first, and the View menu has no switch of its own for the wind', () => {
+    renderWithEditor(<EditorTopToolbar />, base() as any)
+    const button = screen.getByRole('button', { name: 'Preview animation' })
+    expect(button).toHaveTextContent('Animation')
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    fireEvent.click(button)
+    expect(getLookView().animate).toBe(true)
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(button)
+    expect(getLookView().animate).toBe(false)
+    openView()
+    expect(screen.queryByRole('menuitemcheckbox', { name: 'Wind' })).toBeNull()
+  })
+
   it('marks the active tool', () => {
     renderWithEditor(<EditorTopToolbar />, base({ activeTool: 'eraser' }) as any)
     expect(screen.getByRole('button', { name: /Eraser Tool/ })).toHaveAttribute('aria-pressed', 'true')

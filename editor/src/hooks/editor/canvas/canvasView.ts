@@ -13,8 +13,6 @@ export interface CanvasViewSettings {
   tiles: boolean
   /** Vegetation: what grows on the map. */
   vegetation: boolean
-  /** The plants sway (off = they stand still, and nothing is drawn again for them). */
-  wind: boolean
   /** Sprite nodes: the pictures. */
   pictures: boolean
   /** AnimatedSprites: what the entities look like (off = only their anchors and areas). */
@@ -46,7 +44,6 @@ export type CanvasViewToggle = keyof CanvasViewSettings
 export const DEFAULT_CANVAS_VIEW: CanvasViewSettings = {
   tiles: true,
   vegetation: true,
-  wind: true,
   pictures: true,
   sprites: true,
   plugins: true,

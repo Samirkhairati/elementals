@@ -24,7 +24,7 @@ export interface LookViewState {
   enabled: boolean
   /** The shaders of looks are drawn; off = their colours alone. */
   shaders: boolean
-  /** Animated shaders and grain move (the canvas redraws while on). */
+  /** What moves by itself does (ANIMATED; the canvas redraws while on). */
   animate: boolean
   /**
    * The mask being edited (its handles show on the canvas), and the part of it. `draw`: the next drag on the canvas lays the part
@@ -39,6 +39,9 @@ export interface LookViewState {
   /** The Look panel edits this subject instead of following the selection. */
   pinned: LookSubjectRef | null
 }
+
+/** What `animate` moves, in words. */
+export const ANIMATED = 'plants in the wind, animated tiles, shaders, god rays, clouds, mist, dust and flickering lamps'
 
 const STORAGE_KEY = 'elementals.lookView'
 

@@ -146,8 +146,8 @@ export class LightRenderer {
     this.map = null;
   }
 
-  /** Works out the maps of a frame, into textures of its own. False when nothing in sight is lit or shaded. `whole`: the light map is wanted for all of the area, also where nothing shines (a look reads it). */
-  prepare(frame: LightFrame, whole = false): boolean {
+  /** Works out the maps of a frame, into textures of its own. False when nothing in sight is lit or shaded. `whole`: the light map is wanted for all of the area, also where nothing shines (a look reads it). `grain`: map pixels per texel at least (a view zoomed out shows no finer). */
+  prepare(frame: LightFrame, whole = false, grain = 1): boolean {
     const { gl } = this;
     this.prepared = null;
     this.map = null;
@@ -173,7 +173,7 @@ export class LightRenderer {
     gl.disable(gl.CULL_FACE);
     gl.colorMask(true, true, true, true);
     const { shade } = mesh;
-    const scale = scaleOf(shade, this.size);
+    const scale = Math.max(grain, scaleOf(shade, this.size));
     const seen: Rect = { ...shade, width: Math.ceil(shade.width / scale) * scale, height: Math.ceil(shade.height / scale) * scale };
     const faces = this.target('faces', shade.width / scale, shade.height / scale);
     this.begin(faces);
@@ -223,7 +223,7 @@ export class LightRenderer {
 
     let beams: Target | null = null;
     if (rays) {
-      const casts = this.casts('rayCasts', castPlan(frame.pictures, frame.boxes, rays, area, rays.height, HOLD_MAX), rays);
+      const casts = this.casts('rayCasts', castPlan(frame.pictures, frame.boxes, rays, area, rays.height, HOLD_MAX), rays, grain);
       const raw = this.target('rawBeams', faces.usedW / BEAM_SHRINK, faces.usedH);
       this.begin(raw);
       p = receive('beams', casts);
@@ -243,7 +243,7 @@ export class LightRenderer {
       this.draw(FULL_QUAD);
     }
 
-    const shadows = this.casts('sunCasts', sunCasts, sun);
+    const shadows = this.casts('sunCasts', sunCasts, sun, grain);
     let rims: Target | null = null;
     if (sunRim) {
       rims = like('rims');
@@ -463,9 +463,9 @@ export class LightRenderer {
   }
 
   /** The cast map of light along a direction. */
-  private casts(name: string, plan: CastPlan<LightPicture> | null, dir: { x: number; y: number }): Casts | null {
+  private casts(name: string, plan: CastPlan<LightPicture> | null, dir: { x: number; y: number }, grain: number): Casts | null {
     if (!plan) return null;
-    const scale = scaleOf(plan.region, this.size);
+    const scale = Math.max(grain, scaleOf(plan.region, this.size));
     const target = this.target(name, plan.region.width / scale, plan.region.height / scale);
     const region: Rect = { ...plan.region, width: target.usedW * scale, height: target.usedH * scale };
     this.cast(target, region, plan.pictures, solidMesh(plan.boxes), plan.top, [dir.x, dir.y], null);

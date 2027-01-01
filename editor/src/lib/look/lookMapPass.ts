@@ -97,7 +97,7 @@ export function gradeMapLayer(layer: Konva.Layer, look: LookSet | undefined, map
   if (!frame) gl.light = null
   if (!compiled && !frame) return true
   if (!still && !gl.keepScene(canvas, w, h, layer)) return true
-  const from = frame && gl.renderLight(uvToWorld, frame, read) ? 'lit' : 'scene'
+  const from = frame && gl.renderLight(uvToWorld, frame, read, roomAround(frame.area, mapSize)) ? 'lit' : 'scene'
   const ungraded = () => {
     if (from === 'scene' && !still) return
     gl.show(from)
@@ -124,6 +124,11 @@ export function gradeMapLayer(layer: Konva.Layer, look: LookSet | undefined, map
 }
 
 type View = [number, number, number, number]
+
+/** How far past the view a panned map is lit, in map pixels. */
+const LIGHT_ROOM = 160
+const roomAround = ({ x, y, width, height }: LightFrame['area'], { w, h }: MapSize) =>
+  intersect({ x: x - LIGHT_ROOM, y: y - LIGHT_ROOM, width: width + 2 * LIGHT_ROOM, height: height + 2 * LIGHT_ROOM }, { x: 0, y: 0, width: w, height: h })
 
 /** The light to draw, null when there is none. `read`: a look reads the light map, so it is made even when nothing shines. */
 function frameOf(light: LightView | null, view: View, mapSize: MapSize, read: boolean): LightFrame | null {

@@ -31,7 +31,8 @@ import {
   Blend,
   Route,
 } from 'lucide-react'
-import { setLookView, useLookView } from '@/lib/look/lookView'
+import { ANIMATED, setLookView, useLookView } from '@/lib/look/lookView'
+import { cn } from '@/lib/utils'
 import type { ActiveTool } from '@/types/editor'
 import { CONTEXT_LABELS, CONTEXT_TOOLS, TOOL_INFO, usesPaintMode } from '@/lib/canvasTools'
 import { describeBindings } from '@/lib/shortcuts'
@@ -143,19 +144,22 @@ const TOOL_ICONS: Record<ActiveTool, React.ReactNode> = {
 /** Tools that sit together in the toolbar (a thin line between the runs): picking, shapes, painting, the view. */
 const TOOL_RUNS: readonly (readonly ActiveTool[])[] = [['move', 'anchor', 'resize'], ['points', 'pen', 'rectShape'], ['brush', 'line', 'eraser', 'rectangle', 'bucket', 'picker'], ['hand']]
 
-/** Plays what moves by itself on the map: shaders, god rays, clouds, lamps. */
+/** Plays and stops everything that moves by itself on the map. */
 function PreviewAnimationButton({ disabled }: { disabled: boolean }) {
   const { animate } = useLookView()
   return (
-    <ToolButton
-      title={`${animate ? 'Pause' : 'Play'} the preview: shaders, god rays, clouds, mist, dust and flickering lamps (view only, the game always plays them)`}
-      label="Preview animation"
+    <button
+      type="button"
+      aria-label="Preview animation"
+      aria-pressed={animate}
+      title={`Animation is ${animate ? 'on' : 'off'}: ${ANIMATED}. Off is lightest on the computer. Only here: the game always plays them.`}
       disabled={disabled}
-      active={animate}
       onClick={() => setLookView({ animate: !animate })}
+      className={cn('flex h-6 items-center gap-1 rounded-sm px-1.5 text-ed-body text-foreground hover:bg-muted disabled:opacity-40', animate && 'bg-primary/20 text-primary')}
     >
-      {animate ? <Pause /> : <CirclePlay />}
-    </ToolButton>
+      {animate ? <Pause className="h-3.5 w-3.5" /> : <CirclePlay className="h-3.5 w-3.5" />}
+      <span>Animation</span>
+    </button>
   )
 }
 
