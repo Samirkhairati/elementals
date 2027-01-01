@@ -1,17 +1,41 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- tests build partial editor contexts and entity props */
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { EditorTopToolbar } from './EditorTopToolbar'
 import { renderWithEditor } from '@/test/editorContext'
-import { getLookView } from '@/lib/look/lookView'
+import { getLookView, resetLookView, setLookView } from '@/lib/look/lookView'
 import { DEFAULT_CANVAS_VIEW, getCanvasView, resetCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { useGridStore } from '@/store/gridStore'
 
 afterEach(() => {
   resetCanvasView()
+  resetLookView()
   useGridStore.getState().resetGrid()
 })
+
+/** One node of every kind the View menu has an entry for. */
+const everyKind = [
+  { id: 'ground', type: 'tile', name: 'Ground', z: 0, data: {} },
+  { id: 'grass', type: 'scatter', name: 'Grass', z: 0, data: {}, recipe: { plants: [] }, children: [] },
+  { id: 'walls', type: 'collision', name: 'Walls', data: {}, children: [] },
+  { id: 'zone', type: 'pluginLayer', kind: 'creatures.encounters', name: 'Encounters', data: {} },
+  {
+    id: 'lamp',
+    type: 'entity',
+    name: 'Lamp',
+    x: 16,
+    y: 32,
+    components: { Event: { states: [] }, Light: { kind: 'point' } },
+    children: [
+      { id: 'pic', type: 'picture', name: 'Post', graphicId: 'post.png', x: 0, y: 0 },
+      { id: 'anim', type: 'animatedSprite', name: 'Flame', props: {} },
+      { id: 'zone2', type: 'area', name: 'Area', props: {}, children: [] },
+    ],
+  },
+  { id: 'look', type: 'look', name: 'Look', look: { default: { shaders: [{ id: 's', shader: 'wave' }] } } },
+]
+const town = (nodes: unknown[]) => ({ name: 'Town', fileName: 'town.json', width: 30, height: 20, nodes })
 
 const base = (over: Record<string, any> = {}) => ({
   activeMap: { name: 'Town', fileName: 'town.json', width: 30, height: 20 },
@@ -81,7 +105,7 @@ describe('EditorTopToolbar', () => {
   const viewItem = (name: string) => screen.getByRole('menuitemcheckbox', { name })
 
   it('the View menu switches every kind of node, looks, shaders, light and marks, and stays open', () => {
-    renderWithEditor(<EditorTopToolbar />, base() as any)
+    renderWithEditor(<EditorTopToolbar />, base({ activeMap: town(everyKind) }) as any)
     openView()
     const keys = { TileMaps: 'tiles', Sprites: 'pictures', AnimatedSprites: 'sprites', StaticBodies: 'collision', Areas: 'areas', Lights: 'lightNodes', 'Plugin layers and nodes': 'plugins', 'Light and shadows': 'light', Anchors: 'anchors', Names: 'labels', 'Event badges': 'badges' } as const
     for (const [name, key] of Object.entries(keys)) {
@@ -108,8 +132,38 @@ describe('EditorTopToolbar', () => {
     expect(getLookView().animate).toBe(was)
   })
 
-  it('Clip to map starts off, turns on and off, and is no part of Show everything', () => {
+  it('greys out what the map has none of, and says so', () => {
+    renderWithEditor(<EditorTopToolbar />, base({ activeMap: town(everyKind.slice(0, 1)) }) as any)
+    openView()
+    expect(viewItem('TileMaps')).not.toHaveAttribute('aria-disabled')
+    expect(viewItem('Light and shadows')).not.toHaveAttribute('aria-disabled')
+    for (const name of ['Scatter', 'Sprites', 'Lights', 'Shaders', 'Names', 'Event badges']) expect(viewItem(name)).toHaveAttribute('aria-disabled', 'true')
+    expect(viewItem('Sprites')).toHaveAttribute('title', 'This map has no Sprites')
+    expect(viewItem('Lights')).toHaveAttribute('title', 'This map has no Node with a Light')
+  })
+
+  it('greys out everything the canvas shows without a map', () => {
+    renderWithEditor(<EditorTopToolbar />, base({ activeMap: null }) as any)
+    openView()
+    expect(viewItem('TileMaps')).toHaveAttribute('title', 'Open a map first')
+    expect(viewItem('Clip to map')).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('has the brush and the eraser of a look mask while one is painted', () => {
     renderWithEditor(<EditorTopToolbar />, base() as any)
+    expect(screen.queryByRole('button', { name: 'Mask eraser' })).toBeNull()
+    act(() => setLookView({ brushing: true }))
+    expect(screen.getByTestId('tool-context')).toHaveTextContent('Mask')
+    expect(screen.queryByRole('button', { name: /Eraser Tool/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Mask eraser' }))
+    expect(getLookView().brush.erase).toBe(true)
+    expect(screen.getByRole('button', { name: 'Mask eraser' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Mask brush' }))
+    expect(getLookView().brush.erase).toBe(false)
+  })
+
+  it('Clip to map starts off, turns on and off, and is no part of Show everything', () => {
+    renderWithEditor(<EditorTopToolbar />, base({ activeMap: town([]) }) as any)
     openView()
     expect(viewItem('Clip to map')).toHaveAttribute('aria-checked', 'false')
     fireEvent.click(viewItem('Clip to map'))

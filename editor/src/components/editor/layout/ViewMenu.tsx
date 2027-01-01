@@ -1,11 +1,12 @@
 // The top toolbar's View menu: the dock's panels (closed ones come back from here), and what the canvas shows, by the kinds of nodes there are, then looks and light, then the marks of the
-// editor itself. Only for looking (hooks/editor/canvas/canvasView.ts): the map, its eyes and the game stay as they are.
+// editor itself. What the open map has none of is grey. Only for looking (hooks/editor/canvas/canvasView.ts): the map, its eyes and the game stay as they are.
 
 import { ChevronDown, Crosshair, Eye, Lightbulb, Palette, Puzzle, Sparkles, SunMoon, Type, Zap } from 'lucide-react'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { DEFAULT_CANVAS_VIEW, setCanvasView, toggleCanvasView, useCanvasView, type CanvasViewToggle } from '@/hooks/editor/canvas/canvasView'
+import { DEFAULT_CANVAS_VIEW, setCanvasView, toggleCanvasView, useCanvasView } from '@/hooks/editor/canvas/canvasView'
 import { setLookView, useLookView } from '@/lib/look/lookView'
 import { cn } from '@/lib/utils'
+import { viewPartsOf, type ViewPart } from '@/lib/viewParts'
 import { NodeTypeIcon } from '../panels/SceneTree'
 import { paintSidebar, usePaintProperties } from '@/lib/paintSidebar'
 import { useEditorSelector, type EditorContextValue } from './EditorContext'
@@ -13,7 +14,7 @@ import { ALL_PANELS, type PanelInfo } from './dockview/types'
 import { ClipToMapIcon } from './ClipToMapIcon'
 
 interface Entry {
-  key: Exclude<CanvasViewToggle, 'lockImages'> | 'looks' | 'shaders'
+  key: ViewPart
   label: string
   title: string
   icon: React.ReactNode
@@ -94,7 +95,11 @@ function PanelsSection() {
   )
 }
 
+const selectNodes = (c: EditorContextValue) => c.activeMap?.nodes
+
 export function ViewMenu() {
+  const nodes = useEditorSelector(selectNodes)
+  const there = viewPartsOf(nodes)
   const view = useCanvasView()
   const look = useLookView()
   const isOn = (key: Entry['key']) => (key === 'looks' ? look.enabled : key === 'shaders' ? look.shaders : view[key])
@@ -108,13 +113,21 @@ export function ViewMenu() {
     setCanvasView({ ...DEFAULT_CANVAS_VIEW, clip: view.clip, lockImages: view.lockImages })
     setLookView({ enabled: true, shaders: true })
   }
-  const item = ({ key, label, title, icon }: Entry, disabled = false) => (
+  const missing = ({ key, label }: Entry): string | null => {
+    if (!nodes) return 'Open a map first'
+    if (!there.has(key)) return `This map has ${key === 'badges' ? 'no entity with an Event' : key === 'lightNodes' ? 'no Node with a Light' : key === 'labels' ? 'no entities' : `no ${label}`}`
+    return key === 'shaders' && !look.enabled ? 'Looks are not shown, and shaders are part of them' : null
+  }
+  const item = (entry: Entry) => {
+    const { key, label, title, icon } = entry
+    const why = missing(entry)
+    return (
     <DropdownMenuCheckboxItem
       key={key}
       className="text-ed-body [&_svg]:size-3.5"
-      title={title}
+      title={why ?? title}
       checked={isOn(key)}
-      disabled={disabled}
+      disabled={why !== null}
       onCheckedChange={() => toggle(key)}
       // It stays open: several are switched in one go.
       onSelect={(e) => e.preventDefault()}
@@ -122,7 +135,8 @@ export function ViewMenu() {
       <span className="mr-2 flex text-muted-foreground">{icon}</span>
       {label}
     </DropdownMenuCheckboxItem>
-  )
+    )
+  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -143,7 +157,7 @@ export function ViewMenu() {
         {SECTIONS.map((section) => (
           <div key={section.label} role="group" aria-label={section.label}>
             <DropdownMenuLabel className="text-ed-label">{section.label}</DropdownMenuLabel>
-            {section.entries.map((e) => item(e, e.key === 'shaders' && !look.enabled))}
+            {section.entries.map(item)}
           </div>
         ))}
         <DropdownMenuSeparator />
