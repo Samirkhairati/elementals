@@ -1,7 +1,7 @@
 // The top toolbar's View menu: what the canvas shows, by the kinds of nodes there are, then looks and light, then the marks of the
 // editor itself. Only for looking (hooks/editor/canvas/canvasView.ts): the map, its eyes and the game stay as they are.
 
-import { ChevronDown, Crosshair, Eye, Lightbulb, Palette, Puzzle, Sparkles, SunMoon, Type, Volume2, Zap } from 'lucide-react'
+import { ChevronDown, Crosshair, Eye, Lightbulb, MoveUpRight, Palette, Puzzle, Sparkles, SunMoon, Type, Volume2, Zap } from 'lucide-react'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { DEFAULT_CANVAS_VIEW, setCanvasView, toggleCanvasView, useCanvasView, type CanvasViewToggle } from '@/hooks/editor/canvas/canvasView'
 import { setLookView, useLookView } from '@/lib/look/lookView'
@@ -41,6 +41,7 @@ const SECTIONS: { label: string; entries: Entry[] }[] = [
   {
     label: 'Marks',
     entries: [
+      { key: 'movement', label: 'Movement', title: 'Which way the painted slopes, ledges and ladders go (a tile\'s Movement in its tileset), climbable walls and bridges', icon: <MoveUpRight className="text-emerald-400" /> },
       { key: 'anchors', label: 'Anchors', title: 'The cross where every Node stands', icon: <Crosshair /> },
       { key: 'labels', label: 'Names', title: 'The names of all entities when zoomed in', icon: <Type /> },
       { key: 'badges', label: 'Event badges', title: 'The lightning on entities with an Event', icon: <Zap /> },

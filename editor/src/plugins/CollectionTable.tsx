@@ -103,7 +103,7 @@ export function CollectionDetail({ collection, data, id, onSelect }: { collectio
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-y-auto p-4" data-testid="collection-detail">
+    <div className="flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain p-4" data-testid="collection-detail">
       <KeepScroll />
       <div className="mb-3 flex items-center gap-2">
         <DraftText aria-label={`${def.singular ?? def.label} name`} value={record.name} onCommit={(name) => name.trim() && patch({ name: name.trim() })} className="text-ed-title" />

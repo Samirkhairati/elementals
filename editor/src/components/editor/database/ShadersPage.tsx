@@ -226,7 +226,7 @@ function ShaderEditor({ shader, actions, notice }: { shader: ShaderInfo; actions
             </ul>
           )}
         </div>
-        <div className="flex w-[340px] shrink-0 flex-col gap-3 overflow-y-auto">
+        <div className="flex w-[340px] shrink-0 flex-col gap-3 overflow-y-auto overscroll-contain">
           <KeepScroll />
           <DetailSection title="Preview">
             <ShaderPreview info={info} params={params} blocked={errors.length > 0} />
@@ -302,7 +302,7 @@ export function ShadersPage(_props: { data?: DatabaseData } = {}) {
           <EdButton size="sm" onClick={create}><Plus />New shader</EdButton>
         </div>
         {error && !current && <p role="alert" className="px-2 pt-2 text-destructive">{error}</p>}
-        <div className="min-h-0 flex-1 overflow-y-auto p-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
           {!lib.loaded && <p className="ed-hint p-1">Loading…</p>}
           {lib.loaded && shaders.length === 0 && <p className="ed-hint p-1">No shaders yet.</p>}
           <Tree label="Shaders">

@@ -31,6 +31,7 @@ import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
 import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
 import { PlayerControlComponent } from "@/ecs/components/PlayerControlComponent";
 import { AreaComponent } from "@/ecs/components/AreaComponent";
+import { HopComponent } from "@/ecs/components/HopComponent";
 import { MoveRouteComponent } from "@/ecs/components/MoveRouteComponent";
 import { GroupsComponent } from "@/ecs/components/GroupsComponent";
 import { AnimatorComponent } from "@/ecs/components/AnimatorComponent";
@@ -44,8 +45,12 @@ import type { EventRuntime } from "./EventRuntime";
 import { evaluateConditions } from "./conditions";
 import { isUsableShape, pointInShape, translatePoints, type ShapePoint } from "@shared/collisionShapes.ts";
 import { sightBounds, sightCovers, sightEye, sightPolygons } from "@shared/engine/sight.ts";
+import { bridgeOf, canMeet } from "@/ecs/bridges";
 import { areaCovers, coversTile, footprint, tileOfAnchor, type Tile, type TileRange } from "./footprint";
 import { eventSides, exitSideAllows, sideAllows, stepDirection } from "@shared/engine/eventNodes.ts";
+
+/** A tile and the bridge one is on there (null = the ground). */
+type Footed = Tile & { on: Entity | null };
 
 const OFFSETS: Record<Facing, { dc: number; dr: number }> = {
   left: { dc: -1, dr: 0 },
@@ -153,12 +158,12 @@ export class TriggerSystem extends System {
   /** Actions of the Input Map pressed since the last update (On Input). */
   private inputs: string[] = [];
   /** The tile each body stands on, as far as enter / exit have been handled. */
-  private readonly bodyTiles = new Map<Entity, Tile>();
+  private readonly bodyTiles = new Map<Entity, Footed>();
   /** The platform carrying each body, kept until the tile change of its ride has been looked at: a rider never steps into
    * or out of the Areas of the platform it stands on (an elevator's On Enter does not fire again at the top). */
   private readonly carriers = new Map<Entity, Entity>();
   /** Steps whose enter half waits for a blocking exit run to end. */
-  private pendingEnters: Array<{ body: Entity; from: Tile; to: Tile; carrier?: Entity }> = [];
+  private pendingEnters: Array<{ body: Entity; from: Footed; to: Footed; carrier?: Entity }> = [];
   /** The tile each body last bumped into (a bump fires once per push). */
   private readonly bumps = new Map<Entity, string>();
   /** The same for the `bumped` signal (kept apart: it does not wait for On Bump nodes to start). */
@@ -178,10 +183,10 @@ export class TriggerSystem extends System {
   private signalPending: Match[] = [];
   /** The active states' event nodes by type, built once per update. */
   private index: Map<string, Match[]> | null = null;
-  /** Tells whether a tile hides things from sight (a solid thing stands on it). Without it nothing does. */
   /** Areas touching other entities' Areas at the last look: `${entity}:${areaId}:${other}` ('' = its one plain Area). */
   private readonly areaTouches = new Set<string>();
   private terrainAt: ((col: number, row: number) => string) | null = null;
+  /** Tells whether a tile hides things from sight (a solid thing stands on it). Without it nothing does. */
   private sightBlocked: ((col: number, row: number, ignore: Entity) => boolean) | null = null;
   /** Tells whether the map's own collision is at a point in map pixels (a Sight does not see through it). */
   private sightWalls: ((x: number, y: number) => boolean) | null = null;
@@ -242,6 +247,9 @@ export class TriggerSystem extends System {
     this.sightBlocked = fn;
   }
 
+  /** An action press nothing answered: what else the player may do with it (climb a wall). */
+  public onUnusedAction: ((world: World, player: Entity) => void) | null = null;
+
   /** Queues an action press for On Interact; it is handled at the next update (never inside the key event). */
   public requestAction(): void {
     if (gameState.isInputLocked || this.runtime.isBlocking) return;
@@ -263,7 +271,7 @@ export class TriggerSystem extends System {
     this.bumpSignals.clear();
     this.actionQueued = false;
     this.inputs = [];
-    for (const body of this.bodies(world)) this.bodyTiles.set(body, this.settledTile(world, body));
+    for (const body of this.bodies(world)) this.bodyTiles.set(body, this.footed(world, body));
   }
 
   /**
@@ -328,7 +336,7 @@ export class TriggerSystem extends System {
 
     if (this.actionQueued) {
       this.actionQueued = false;
-      if (!gameState.isInputLocked && !this.runtime.isBlocking) this.tryAction(world, player);
+      if (!gameState.isInputLocked && !this.runtime.isBlocking && !this.tryAction(world, player)) this.onUnusedAction?.(world, player);
     }
     this.startInputs(world, player);
   }
@@ -413,6 +421,11 @@ export class TriggerSystem extends System {
     return !!area && !!t && areaCovers(area, t, entryArea(m.node), tile, this.tileSize);
   }
 
+  /** The same for a body standing there: on the level the entity is on. */
+  private coversFooted(world: World, m: Match, tile: Footed): boolean {
+    return bridgeOf(world, m.entity) === tile.on && this.covers(world, m, tile);
+  }
+
   /** Whether `body` is someone the node's `who` counts (never the node's own entity). */
   private counts(world: World, node: GraphNode, body: Entity, self: Entity): boolean {
     if (body === self) return false;
@@ -454,7 +467,7 @@ export class TriggerSystem extends System {
         if (seen.has(k) || m.entity === player || dist > entryRange(m.node)) continue;
         if (!inFront && m.node.params.mustFace === true) continue;
         if (eventSides(m.node.params).length > 0 && (!inFront || dist === 0 || !sideAllows(m.node.params, facing))) continue;
-        if (this.running(m) || !this.covers(world, m, tile)) continue;
+        if (this.running(m) || !this.covers(world, m, tile) || !canMeet(world, player, m.entity)) continue;
         seen.add(k);
         matches.push({ ...m, dist, other: player });
       }
@@ -497,7 +510,7 @@ export class TriggerSystem extends System {
       return true;
     };
     if (preferred !== undefined && preferred !== player && tiles.some((t) => send(preferred, t))) return;
-    const entities = [...world.view(AreaComponent)].map(([e]) => e).filter((e) => e !== player && e !== preferred);
+    const entities = [...world.view(AreaComponent)].map(([e]) => e).filter((e) => e !== player && e !== preferred && canMeet(world, player, e));
     for (const tile of tiles) for (const entity of entities) if (send(entity, tile)) return;
   }
 
@@ -512,7 +525,7 @@ export class TriggerSystem extends System {
     const dist = Math.abs(here.col - tile.col) + Math.abs(here.row - tile.row);
     if (dist > 3) return false;
 
-    const at = (t: Tile) => this.entries(world, "onInteract").filter((m) => m.entity !== player && !this.running(m) && this.covers(world, m, t));
+    const at = (t: Tile) => this.entries(world, "onInteract").filter((m) => m.entity !== player && !this.running(m) && this.covers(world, m, t) && canMeet(world, player, m.entity));
     const tapped = [tile, ...FACINGS.map((f) => ({ col: tile.col + OFFSETS[f].dc, row: tile.row + OFFSETS[f].dr }))];
     let target: Tile | null = null;
     for (const t of tapped) {
@@ -649,7 +662,7 @@ export class TriggerSystem extends System {
     for (const body of this.bodies(world)) {
       const carried = world.getComponent(body, CarriedComponent);
       if (carried) this.carriers.set(body, carried.by);
-      const tile = this.settledTile(world, body);
+      const tile = this.footed(world, body);
       const prev = this.bodyTiles.get(body);
       if (prev && prev.col === tile.col && prev.row === tile.row) {
         if (!carried) this.carriers.delete(body);
@@ -675,11 +688,11 @@ export class TriggerSystem extends System {
    * On Terrain nodes a body's step sets off: `step` every step onto a tile of the kind, `enter` a step onto it from other
    * ground, `exit` a step off it. Any entity's state may hold them (a map controller node); its own steps never count.
    */
-  private terrainSteps(world: World, body: Entity, from: Tile, to: Tile): Match[] {
+  private terrainSteps(world: World, body: Entity, from: Footed, to: Footed): Match[] {
     const nodes = this.entries(world, "onTerrain");
     if (nodes.length === 0 || !this.terrainAt) return [];
-    const was = this.terrainAt(from.col, from.row);
-    const is = this.terrainAt(to.col, to.row);
+    const was = from.on === null ? this.terrainAt(from.col, from.row) : ""; // a bridge has no ground
+    const is = to.on === null ? this.terrainAt(to.col, to.row) : "";
     if (was === "" && is === "") return [];
     return nodes
       .filter((m) => {
@@ -698,13 +711,13 @@ export class TriggerSystem extends System {
   }
 
   /** On Enter (`to` inside, `from` not) or On Exit (the other way round) nodes that `body` sets off by its step. */
-  private crossing(world: World, type: "onEnter" | "onExit", body: Entity, from: Tile, to: Tile, carrier?: Entity): Match[] {
+  private crossing(world: World, type: "onEnter" | "onExit", body: Entity, from: Footed, to: Footed, carrier?: Entity): Match[] {
     const [inside, outside] = type === "onEnter" ? [to, from] : [from, to];
     // "Coming from" / "Leaving by": the way the step went (walking up enters from below and leaves by the top)
     const way = stepDirection(from, to);
     const sideOk = (m: Match) => (type === "onEnter" ? way !== null && sideAllows(m.node.params, way) : exitSideAllows(m.node.params, way));
     return this.entries(world, type)
-      .filter((m) => m.entity !== carrier && this.counts(world, m.node, body, m.entity) && !this.running(m) && this.covers(world, m, inside) && !this.covers(world, m, outside) && sideOk(m))
+      .filter((m) => m.entity !== carrier && this.counts(world, m.node, body, m.entity) && !this.running(m) && this.coversFooted(world, m, inside) && !this.coversFooted(world, m, outside) && sideOk(m))
       .map((m) => ({ ...m, other: body }));
   }
 
@@ -717,7 +730,7 @@ export class TriggerSystem extends System {
       const interval = entryInterval(m.node);
       for (const body of bodies) {
         const tile = this.bodyTiles.get(body);
-        if (!tile || !this.counts(world, m.node, body, m.entity) || !this.covers(world, m, tile)) continue;
+        if (!tile || !this.counts(world, m.node, body, m.entity) || !this.coversFooted(world, m, { ...tile, on: bridgeOf(world, body) })) continue;
         const k = `${nodeKey(m.entity, m.node)}:${body}`;
         seen.add(k);
         let rec = this.inside.get(k);
@@ -751,13 +764,13 @@ export class TriggerSystem extends System {
       const own = this.settledTile(world, body);
       const o = OFFSETS[this.facingOf(world, body)];
       const beside = { col: own.col + o.dc, row: own.row + o.dr };
-      const hit = (tile: Tile) => (m: Match) => this.bodyCovers(world, m.entity, tile);
+      const hit = (tile: Tile) => (m: Match) => this.bodyCovers(world, m.entity, tile) && canMeet(world, body, m.entity);
       const tile = !nodes.some(hit(bumped)) && nodes.some(hit(beside)) ? beside : bumped;
       const k = `${tile.col},${tile.row}`;
       if (this.bumps.get(body) === k) continue;
       // "From sides": the way the walker faces as it pushes (walking up into it = from below)
       const facing = this.facingOf(world, body);
-      const found = nodes.filter((m) => this.counts(world, m.node, body, m.entity) && !this.running(m) && this.bodyCovers(world, m.entity, tile) && sideAllows(m.node.params, facing));
+      const found = nodes.filter((m) => this.counts(world, m.node, body, m.entity) && !this.running(m) && hit(tile)(m) && sideAllows(m.node.params, facing));
       // Both ways: a character that walked into another character starts its own On Bump, with Other = that one.
       const into = found.length === 0 ? this.characterOn(world, bumped, body) : undefined;
       const mine = into === undefined ? [] : nodes.filter((m) => m.entity === body && this.counts(world, m.node, into, body) && !this.running(m));
@@ -778,7 +791,7 @@ export class TriggerSystem extends System {
       return;
     }
     const hitAt = (tile: Tile): Entity[] => {
-      const out = world.query(ColliderComponent).filter((e) => e !== body && this.bodyCovers(world, e, tile));
+      const out = world.query(ColliderComponent).filter((e) => e !== body && this.bodyCovers(world, e, tile) && canMeet(world, body, e));
       const walker = this.characterOn(world, tile, body);
       if (walker !== undefined && !out.includes(walker)) out.push(walker);
       return out;
@@ -810,7 +823,7 @@ export class TriggerSystem extends System {
     for (const body of this.bodies(world)) {
       if (body === except) continue;
       const collider = world.getComponent(body, ColliderComponent);
-      if (!collider?.isSolid) continue;
+      if (!collider?.isSolid || !canMeet(world, except, body)) continue;
       const at = this.aheadTile(world, body);
       const from = this.settledTile(world, body);
       if ((at.col === tile.col && at.row === tile.row) || (from.col === tile.col && from.row === tile.row)) return body;
@@ -851,11 +864,11 @@ export class TriggerSystem extends System {
           if (target.entity === entity || (props.who === "player") !== target.isPlayer) continue;
           if (target.x < box.left || target.x > box.right || target.y < box.top || target.y > box.bottom) continue;
           if (props.group !== "" && !(world.getComponent(target.entity, GroupsComponent)?.has(props.group) ?? false)) continue;
-          if (!sightCovers(polygons, target.x, target.y)) continue;
+          if (!sightCovers(polygons, target.x, target.y) || !canMeet(world, entity, target.entity)) continue;
           if (props.blockedBy !== "nothing") {
             const bodies = props.blockedBy === "walls and bodies";
             if (bodies && solids === null) solids = this.sightSolids(world);
-            if (this.sightHidden(eye, target, entity, bodies ? solids : null)) continue;
+            if (this.sightHidden(world, eye, target, entity, bodies ? solids : null)) continue;
           }
           now.add(target.entity);
         }
@@ -885,10 +898,10 @@ export class TriggerSystem extends System {
     if (!sight || !t || !tt || entity === target) return false;
     const props = sight.props;
     const point: SightTarget = { entity: target, x: tt.x, y: tt.y - this.tileSize / 2, isPlayer: false };
-    if (!sightCovers(sightPolygons(props, t.x, t.y, this.facingOf(world, entity)), point.x, point.y)) return false;
+    if (!sightCovers(sightPolygons(props, t.x, t.y, this.facingOf(world, entity)), point.x, point.y) || !canMeet(world, entity, target)) return false;
     if (props.blockedBy === "nothing") return true;
     const bodies = props.blockedBy === "walls and bodies";
-    return !this.sightHidden(sightEye(props, t.x, t.y), point, entity, bodies ? this.sightSolids(world) : null);
+    return !this.sightHidden(world, sightEye(props, t.x, t.y), point, entity, bodies ? this.sightSolids(world) : null);
   }
 
   /** The solid bodies that hide things from sight: boxes and polygons of solid colliders (a platform is no wall). */
@@ -908,7 +921,7 @@ export class TriggerSystem extends System {
   }
 
   /** Whether a wall or a solid body (`solids`, null = walls only) is on the straight line from the eye to the target. */
-  private sightHidden(eye: { x: number; y: number }, target: SightTarget, owner: Entity, solids: SightSolid[] | null): boolean {
+  private sightHidden(world: World, eye: { x: number; y: number }, target: SightTarget, owner: Entity, solids: SightSolid[] | null): boolean {
     const dx = target.x - eye.x;
     const dy = target.y - eye.y;
     const steps = Math.floor(Math.hypot(dx, dy) / SIGHT_SAMPLE_PX);
@@ -917,19 +930,21 @@ export class TriggerSystem extends System {
     const eyeRow = Math.floor(eye.y / size);
     const targetCol = Math.floor(target.x / size);
     const targetRow = Math.floor(target.y / size);
+    // On a bridge: the walls below it hide nothing, only what stands on it does.
+    const on = bridgeOf(world, owner);
     for (let i = 1; i < steps; i++) {
       const x = eye.x + (dx * i) / steps;
       const y = eye.y + (dy * i) / steps;
       if (solids) {
         for (const s of solids) {
-          if (s.entity === owner || s.entity === target.entity) continue;
+          if (s.entity === owner || s.entity === target.entity || bridgeOf(world, s.entity) !== on) continue;
           if (s.shape ? pointInShape(s.shape, x, y) : s.box !== undefined && x >= s.box.left && x <= s.box.right && y > s.box.top && y <= s.box.bottom) return true;
         }
       }
       const col = Math.floor(x / size);
       const row = Math.floor(y / size);
       if ((col === eyeCol && row === eyeRow) || (col === targetCol && row === targetRow)) continue;
-      if (this.sightWalls?.(x, y)) return true;
+      if (on === null && this.sightWalls?.(x, y)) return true;
     }
     return false;
   }
@@ -961,7 +976,7 @@ export class TriggerSystem extends System {
       for (let j = i + 1; j < rects.length; j++) {
         const a = rects[i];
         const b = rects[j];
-        if (a.entity === b.entity) continue;
+        if (a.entity === b.entity || bridgeOf(world, a.entity) !== bridgeOf(world, b.entity)) continue;
         if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) {
           now.add(`${a.entity}:${a.id}:${b.entity}`);
           now.add(`${b.entity}:${b.id}:${a.entity}`);
@@ -1026,7 +1041,7 @@ export class TriggerSystem extends System {
       }
       const box = footprint(transform, area, this.tileSize);
       const dist = Math.max(box.minCol - tile.col, 0, tile.col - box.maxCol, box.minRow - tile.row, 0, tile.row - box.maxRow);
-      const inside = dist <= entryRange(m.node) && (m.node.params.lineOfSight !== true || this.canSee(m.entity, box, tile));
+      const inside = dist <= entryRange(m.node) && canMeet(world, player, m.entity) && (m.node.params.lineOfSight !== true || this.canSee(m.entity, box, tile));
       if (!inside) {
         rec.inside = false;
         continue;
@@ -1057,7 +1072,7 @@ export class TriggerSystem extends System {
       if (entity === player) continue;
       const box = footprint(transform, area, this.tileSize);
       const dist = Math.max(box.minCol - tile.col, 0, tile.col - box.maxCol, box.minRow - tile.row, 0, tile.row - box.maxRow);
-      const near = dist <= DEFAULT_NEAR_RANGE;
+      const near = dist <= DEFAULT_NEAR_RANGE && canMeet(world, player, entity);
       if (near === (this.nearSignals.get(entity) ?? false)) continue;
       this.nearSignals.set(entity, near);
       this.runtime.sendSignal(entity, near ? "near_entered" : "near_exited", undefined, player);
@@ -1136,23 +1151,24 @@ export class TriggerSystem extends System {
    * sends `body_entered` / `body_exited`, once per Area entered or left when its Areas are listed (saying which one).
    * Only looked at while something listens.
    */
-  private sendBodySignals(world: World, body: Entity, from: Tile, to: Tile, carrier?: Entity): void {
+  private sendBodySignals(world: World, body: Entity, from: Footed, to: Footed, carrier?: Entity): void {
     const listened = this.listenedSignals(world);
     if (!listened.has("body_entered") && !listened.has("body_exited")) return;
     for (const [entity, area, transform] of world.view(AreaComponent, TransformComponent)) {
       if (entity === body || entity === carrier) continue;
+      const on = bridgeOf(world, entity);
       if (area.areas.length > 0) {
         for (const a of area.areas) {
-          const was = areaCoversTile(a, transform.x, transform.y, from.col, from.row, this.tileSize);
-          const is = areaCoversTile(a, transform.x, transform.y, to.col, to.row, this.tileSize);
+          const was = from.on === on && areaCoversTile(a, transform.x, transform.y, from.col, from.row, this.tileSize);
+          const is = to.on === on && areaCoversTile(a, transform.x, transform.y, to.col, to.row, this.tileSize);
           if (is && !was) this.runtime.sendSignal(entity, "body_entered", a.id, body);
           else if (was && !is) this.runtime.sendSignal(entity, "body_exited", a.id, body);
         }
         continue;
       }
       const box = footprint(transform, area, this.tileSize);
-      const was = coversTile(box, from);
-      const is = coversTile(box, to);
+      const was = from.on === on && coversTile(box, from);
+      const is = to.on === on && coversTile(box, to);
       if (is && !was) this.runtime.sendSignal(entity, "body_entered", undefined, body);
       else if (was && !is) this.runtime.sendSignal(entity, "body_exited", undefined, body);
     }
@@ -1199,9 +1215,17 @@ export class TriggerSystem extends System {
   private settledTile(world: World, entity: Entity): Tile {
     const t = world.getComponent(entity, TransformComponent);
     if (!t) return { col: 0, row: 0 };
+    // In the air over a ledge it has not stepped anywhere yet.
+    const hop = world.getComponent(entity, HopComponent);
+    if (hop) return tileOfAnchor(hop.fromX, hop.fromY, this.tileSize);
     const grid = world.getComponent(entity, GridMovementComponent);
     if (grid && grid.isMoving && this.usesGrid(world, entity)) return tileOfAnchor(grid.startX, grid.startY, this.tileSize);
     return tileOfAnchor(t.x, t.y, this.tileSize);
+  }
+
+  /** The tile a body stands on and the bridge it is on there. */
+  private footed(world: World, entity: Entity): Footed {
+    return { ...this.settledTile(world, entity), on: bridgeOf(world, entity) };
   }
 
   /** The tile a body stands on or is about to stand on (the destination while stepping). */

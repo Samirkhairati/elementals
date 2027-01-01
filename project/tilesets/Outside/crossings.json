@@ -1,0 +1,91 @@
+{
+  "name": "crossings",
+  "atlas": {
+    "tileSize": {
+      "w": 32,
+      "h": 32
+    },
+    "margin": {
+      "x": 0,
+      "y": 0
+    },
+    "separation": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "tiles": {
+    "0,0": {
+      "collision": "full"
+    },
+    "1,0": {
+      "collision": "full"
+    },
+    "2,0": {
+      "collision": "full"
+    },
+    "3,0": {
+      "movement": {
+        "kind": "climb"
+      }
+    },
+    "4,0": {
+      "movement": {
+        "kind": "climb"
+      }
+    },
+    "5,0": {
+      "movement": {
+        "kind": "climb"
+      }
+    },
+    "6,0": {
+      "movement": {
+        "kind": "climb",
+        "speed": 0.6
+      }
+    },
+    "7,0": {
+      "movement": {
+        "kind": "climb",
+        "speed": 0.6
+      }
+    },
+    "8,0": {
+      "movement": {
+        "kind": "climb",
+        "speed": 0.6
+      }
+    },
+    "3,1": {
+      "movement": {
+        "kind": "ledge",
+        "hop": "down"
+      }
+    },
+    "4,1": {
+      "movement": {
+        "kind": "ledge",
+        "hop": "down"
+      }
+    },
+    "5,1": {
+      "movement": {
+        "kind": "ledge",
+        "hop": "down"
+      }
+    },
+    "6,1": {
+      "movement": {
+        "kind": "ledge",
+        "hop": "right"
+      },
+      "alternatives": [
+        {
+          "id": 1,
+          "flipH": true
+        }
+      ]
+    }
+  }
+}

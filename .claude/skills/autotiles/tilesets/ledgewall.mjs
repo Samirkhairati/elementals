@@ -273,23 +273,28 @@ function writeStairs() {
   const add = (col, img, solid) => {
     img.forEach((line, y) => line.forEach((p, x) => p && rgba.set(p, (y * width + col * S + x) * 4)))
     for (let ty = 0; ty < img.length / S; ty++) for (let tx = 0; tx < img[0].length / S; tx++) {
-      const polygons = solid(tx, ty)
+      const { polygons, movement } = solid(tx, ty)
       // z 1: above a wall face the flight stands in front of
-      tiles[`${col + tx},${ty}`] = { z: 1, ...(polygons.length ? { collision: { polygons } } : {}) }
+      tiles[`${col + tx},${ty}`] = { z: 1, ...(polygons.length ? { collision: { polygons } } : {}), ...(movement ? { movement } : {}) }
     }
   }
-  const under = (cells, left) => (tx, ty) => {
-    // below the treads is solid
-    const column = left ? cells - 1 - tx : tx
-    const out = []
-    for (const half of [0, 1]) {
-      const i = column * 2 + (left ? 1 - half : half)
-      const from = Math.max(0, TOP + 16 * i + DEPTH - ty * S)
-      if (from < S) out.push(box(half * 16, from, half * 16 + 16, S))
-    }
-    return out
+  // Walked sideways a flight goes up or down with its steps (the Movement "Slope"), so its walls are straight lines along that
+  // way, not steps: nobody is caught on them. Each column: solid behind its back edge, floor, solid from the foot of the treads down.
+  const BEHIND = -1, BELOW = 54 // where the two lines are at the high end of a column, from the top of its first tile
+  const along = (cells, left) => (tx, ty) => {
+    const row = ty - (left ? cells - 1 - tx : tx) // from the column's first tile down
+    const flip = (points) => (left ? points.map((p) => ({ x: S - p.x, y: p.y })).reverse() : points)
+    const line = BELOW - S
+    const polygons =
+      row === 0 ? [flip([{ x: -BEHIND, y: 0 }, { x: S, y: 0 }, { x: S, y: S + BEHIND }])]
+      : row === 1 ? [flip([{ x: 0, y: line }, { x: S - line, y: S }, { x: 0, y: S }])]
+      : row === 2 ? [flip([{ x: 0, y: 0 }, { x: S - line, y: 0 }, { x: S, y: line }, { x: S, y: S }, { x: 0, y: S }])]
+      : row > 2 ? [box(0, 0, S, S)]
+      : []
+    const movement = row >= 0 && row <= 2 ? { kind: 'slope', up: left ? 'right' : 'left', rise: S } : undefined
+    return { polygons, movement }
   }
-  const floorEnd = (tx, ty) => (ty === 0 ? [box(0, 0, 32, 7)] : ty === 1 ? [box(0, 24, 32, 32)] : [box(0, 0, 32, 32)])
+  const floorEnd = (tx, ty) => ({ polygons: ty === 0 ? [box(0, 0, 32, 7)] : ty === 1 ? [box(0, 24, 32, 32)] : [box(0, 0, 32, 32)] })
 
   const stamps = []
   let spare = 15
@@ -298,7 +303,7 @@ function writeStairs() {
       const steps = left ? mirror(flight(cells)) : flight(cells)
       const end = landing(cells, left ? 'w' : 'e')
       const col = cols[left ? 1 : 0], endCol = spare++
-      add(col, steps, under(cells, left))
+      add(col, steps, along(cells, left))
       add(endCol, end, floorEnd)
       const parts = [{ dx: left ? cells : 0, col: endCol, img: end }, { dx: left ? 0 : 1, col, img: steps }]
       stamps.push({ id: `${size}-${way}`, name: `Stairs ${size}, down ${way}`, w: cells + 1, h: cells + 2, parts })

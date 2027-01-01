@@ -25,13 +25,14 @@ import { cleanTriggerAreas } from './triggerAreas.ts';
 import { CAMERA_LAG_MAX, CAMERA_OFFSET_MAX, CAMERA_ZOOM_MAX, CAMERA_ZOOM_MIN, DEFAULT_CAMERA } from './camera.ts';
 import { DEFAULT_SHADOW_BODY, SHADOW_BODY_HEIGHT_MAX, SHADOW_BODY_OFFSET_MAX, SHADOW_BODY_SIZE_MAX } from './shadowBody.ts';
 import { CLOUD_SIZE_MAX, DEFAULT_LIGHT, LIGHT_HEIGHT_PX_MAX, LIGHT_OFFSET_MAX, LIGHT_RADIUS_MAX, lightWithProfiles, RAY_COUNT_MAX, RAY_HEIGHT_MAX, RAY_HEIGHT_MIN, RAY_OFFSET_MAX, RAY_THICKNESS_MAX } from './light.ts';
+import { BRIDGE_LEVEL_MAX, CLIMB_SPEED_MAX, CLIMB_SPEED_MIN, DEFAULT_BRIDGE, DEFAULT_CLIMB_WALL, TRAVERSAL_BOX_MAX } from './traversal.ts';
 import { DEFAULT_SIGHT, SIGHT_OFFSET_MAX, SIGHT_RANGE_MAX, SIGHT_RANGE_MIN, SIGHT_SPREAD_MAX, SIGHT_WIDTH_MAX, normalizeSight } from './sight.ts';
 import { DEFAULT_SOUND, DEFAULT_SOUND_ZONE, SOUND_OFFSET_MAX, SOUND_RADIUS_MAX } from './sound.ts';
 import { ECHO_KINDS, ECHO_LABELS, SOUND_VOLUME_MAX } from '../audio.ts';
 import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
 import { isPluginController } from '../plugins/controllers.ts';
 
-export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody', 'Light', 'Sound', 'SoundZone'] as const satisfies readonly ComponentType[];
+export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody', 'Light', 'ClimbWall', 'Bridge', 'Sound', 'SoundZone'] as const satisfies readonly ComponentType[];
 
 export function isComponentType(value: unknown): value is ComponentType {
   return typeof value === 'string' && (COMPONENT_TYPES as readonly string[]).includes(value);
@@ -58,7 +59,56 @@ export function createDefaultEventProps(): EventProps {
 
 // ── schemas ─────────────────────────────────────────────────────────────────────────────────────
 
+const BRIDGE_EDGE_OPTIONS = [
+  { label: 'End (get on and off)', value: 'end' },
+  { label: 'Rail (stops you)', value: 'rail' },
+  { label: 'Drop (jump down)', value: 'drop' },
+];
+
 export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
+  ClimbWall: {
+    type: 'ClimbWall',
+    label: 'Climbable Wall',
+    description: 'A wall characters climb in one go. Its box is the climb: they start at one edge and get off past the other.',
+    icon: 'mountain',
+    accent: 'violet',
+    category: 'behavior',
+    singleton: true,
+    defaultProps: { ...DEFAULT_CLIMB_WALL },
+    fields: [
+      { key: 'way', label: 'Climb', kind: 'select', options: [{ label: 'Up', value: 'up' }, { label: 'Down', value: 'down' }, { label: 'Both', value: 'both' }], help: 'The box is a wall from every other side.' },
+      { key: 'start', label: 'Starts when', kind: 'select', options: [{ label: 'Walk into it', value: 'walk' }, { label: 'Press action', value: 'action' }], help: 'Press action: the player stands in front of it and presses the action key. Other characters always start by walking into it.' },
+      { key: 'clip', label: 'Animation', kind: 'text', help: "The animation of the character that plays. Automatic: its climb.walk binding (Database > Characters), else its walk." },
+      { key: 'speed', label: 'Speed', kind: 'number', unit: 'px/s', min: CLIMB_SPEED_MIN, max: CLIMB_SPEED_MAX, step: 5, help: 'How fast they climb. A tile is 32 px.' },
+      { key: 'needs', label: 'Needs', kind: 'switch', help: 'A switch that must be on (climbing shoes, a badge). None: anyone can climb it.' },
+      { key: 'otherwise', label: 'Otherwise say', kind: 'textarea', placeholder: 'It looks climbable...', help: 'What the player reads when they try and the switch is off. Empty: it is just a wall.' },
+      { key: 'width', label: 'Width', kind: 'number', unit: 'px', min: 8, max: TRAVERSAL_BOX_MAX, step: 1, help: 'With the node selected, drag the handles of its box on the map.' },
+      { key: 'height', label: 'Height', kind: 'number', unit: 'px', min: 8, max: TRAVERSAL_BOX_MAX, step: 1 },
+      { key: 'offsetX', label: 'Offset X', kind: 'number', unit: 'px', step: 0.5, help: 'The box is bottom-centred on the anchor, then shifted.' },
+      { key: 'offsetY', label: 'Offset Y', kind: 'number', unit: 'px', step: 1 },
+    ],
+  },
+  Bridge: {
+    type: 'Bridge',
+    label: 'Bridge',
+    description: 'A deck characters walk over and under. What is inside this node (its art, people, StaticBodies) is on the bridge.',
+    icon: 'waypoints',
+    accent: 'sky',
+    category: 'behavior',
+    singleton: true,
+    defaultProps: { ...DEFAULT_BRIDGE },
+    fields: [
+      { key: 'left', label: 'Left', kind: 'select', options: BRIDGE_EDGE_OPTIONS },
+      { key: 'right', label: 'Right', kind: 'select', options: BRIDGE_EDGE_OPTIONS },
+      { key: 'top', label: 'Top', kind: 'select', options: BRIDGE_EDGE_OPTIONS },
+      { key: 'bottom', label: 'Bottom', kind: 'select', options: BRIDGE_EDGE_OPTIONS },
+      { key: 'level', label: 'Height', kind: 'number', min: 1, max: BRIDGE_LEVEL_MAX, step: 1, help: '1 for a bridge over the ground. Give one that passes over another bridge a bigger number.' },
+      { key: 'width', label: 'Width', kind: 'number', unit: 'px', min: 8, max: TRAVERSAL_BOX_MAX, step: 1, help: 'With the node selected, drag the handles of its box on the map.' },
+      { key: 'height', label: 'Height', kind: 'number', unit: 'px', min: 8, max: TRAVERSAL_BOX_MAX, step: 1 },
+      { key: 'offsetX', label: 'Offset X', kind: 'number', unit: 'px', step: 0.5, help: 'The box is bottom-centred on the anchor, then shifted.' },
+      { key: 'offsetY', label: 'Offset Y', kind: 'number', unit: 'px', step: 1 },
+    ],
+  },
   Transform: {
     type: 'Transform',
     label: 'Transform',
@@ -716,6 +766,11 @@ export function normalizeProps(type: ComponentType, props: unknown): ComponentPr
       out.controller = input.controller;
       out.controllerProps = isRecord(input.controllerProps) ? cloneJson(input.controllerProps) : {};
     }
+  }
+  // What the export found solid on a bridge's deck.
+  if (type === 'Bridge' && Array.isArray(input.solids)) {
+    const solids = input.solids.map((p) => cleanPoints(p)).filter((p) => p.length >= 3);
+    if (solids.length > 0) out.solids = solids;
   }
   // A script's property values are free-form JSON (the script's own definitions clean them, see shared/script).
   if (type === 'Script') out.props = isRecord(input.props) ? cloneJson(input.props) : {};

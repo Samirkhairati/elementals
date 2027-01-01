@@ -217,7 +217,7 @@ export function DatabasePage() {
               <div className="shrink-0 border-b border-sidebar-border p-2">
                 <SearchField label="Search" placeholder={`Search ${table.label.toLowerCase()}…`} value={query} onChange={setQuery} />
               </div>
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
                 {view.Toolbar && <view.Toolbar data={data} onSelect={select} library={library} />}
                 {view.tiles && (
                   <div className="flex items-center justify-between px-2 pt-2">
@@ -275,7 +275,7 @@ const TableNav = memo(function TableNav({ tables, data, records, sounds, picked,
   }
 
   return (
-    <nav aria-label="Database tables" className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto border-r border-sidebar-border px-2 py-3">
+    <nav aria-label="Database tables" className="flex w-56 shrink-0 flex-col gap-4 overflow-y-auto overscroll-contain border-r border-sidebar-border px-2 py-3">
       <h1 className="px-2 text-ed-title">Database</h1>
       {data.sprites.error && <p role="alert" className="px-2 text-destructive">{data.sprites.error}</p>}
       {groups.map(([group, list]) => (

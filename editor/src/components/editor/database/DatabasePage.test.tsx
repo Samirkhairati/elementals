@@ -182,8 +182,9 @@ describe('Graphics', () => {
     renderAt('/database?table=graphics&id=props/chest.png')
     const detail = await screen.findByTestId('graphic-detail')
     expect(within(detail).getByText(/64×32 px · 2\.0 KB/)).toBeInTheDocument()
-    expect(within(detail).getByText('Chest › sheet sheet')).toBeInTheDocument() // the sprite that is cut from it
-    expect(within(detail).getByText('Town › Chest › Sprite')).toBeInTheDocument() // where that sprite ends up
+    expect(within(detail).getByTitle(/^Chest › sheet sheet: open the sprite/)).toBeInTheDocument() // the sprite that is cut from it
+    expect(within(detail).getByText('Town')).toBeInTheDocument()
+    expect(within(detail).getByTitle(/^Chest › Sprite: open in the Map Editor/)).toBeInTheDocument() // where that sprite ends up
     expect(within(detail).getByRole('button', { name: 'Rename…' })).toBeEnabled()
     expect(within(detail).getByRole('button', { name: 'Delete' })).toBeEnabled()
     expect(within(detail).getByRole('img', { name: 'props/chest.png' })).toBeInTheDocument()
@@ -876,10 +877,12 @@ describe('Tilesets', () => {
   it('a tileset shows the maps that paint with it, and opens on the TileSet editor\'s Setup', async () => {
     renderAt('/database?table=tilesets&id=grass.png')
     const detail = await screen.findByTestId('tileset-detail')
-    expect(await within(detail).findByText('Town › layer ground')).toBeInTheDocument()
     expect(within(detail).getByRole('radio', { name: 'Setup' })).toHaveAttribute('aria-checked', 'true')
     expect(await within(detail).findByTestId('tileset-editor')).toBeInTheDocument()
     expect(within(detail).getByLabelText('Tile width')).toBeInTheDocument()
+    fireEvent.click(await within(detail).findByRole('radio', { name: 'Used by (1)' }))
+    expect(await within(detail).findByText('Town')).toBeInTheDocument()
+    expect(within(detail).getByText('ground')).toBeInTheDocument()
   })
 
   it('unused tilesets are badged in the list', async () => {

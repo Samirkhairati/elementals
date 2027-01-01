@@ -31,6 +31,8 @@ export class SpriteComponent {
   public tint?: number;
   public angle: number;
   public assetId: string;
+  /** Pixels it is drawn above where it stands (a hop over a ledge); its shadow and its place in the drawing order stay. */
+  public lift = 0;
   /** Hidden because the entity it sits in is hidden (ParentFollowSystem); drawn only when `visible` and not this. */
   public hiddenByParent = false;
   /** Whether the map's Look reaches it (not when it lies below the Look in the editor's list). */

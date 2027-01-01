@@ -66,6 +66,8 @@ import {
   AudioLines,
   Volume2,
   type LucideIcon,
+  Mountain,
+  Waypoints,
 } from 'lucide-react'
 
 /** A name that is not here is drawn as a box: scenes, prefabs and node types may only use these. */
@@ -91,6 +93,8 @@ export const ICONS: Record<string, LucideIcon> = {
   user: User,
   sun: Sun,
   lightbulb: Lightbulb,
+  mountain: Mountain,
+  waypoints: Waypoints,
   flashlight: Flashlight,
   video: Video,
   zap: Zap,

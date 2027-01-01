@@ -93,6 +93,7 @@ export async function describeWorktree(
     isPortFree = defaultIsPortFree,
     detect = detectWorktree,
     env = {},
+    nodeVersion = process.versions.node,
   } = {},
 ) {
   const present = !wt.prunable && exists(wt.path);
@@ -122,7 +123,7 @@ export async function describeWorktree(
     // Both ports taken => this worktree's servers are (almost certainly) up.
     running: !gameFree && !editorFree,
     portsBusy: [!gameFree && 'game', !editorFree && 'editor'].filter(Boolean),
-    missingInstalls: checkInstalls(wt.path, { exists }),
+    missingInstalls: checkInstalls(wt.path, { exists, nodeVersion }),
     dirty,
     hasRunner: exists(path.join(wt.path, 'scripts', 'dev.mjs')),
   };

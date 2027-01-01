@@ -27,7 +27,7 @@ afterEach(() => setIdGenerator(null))
 
 describe('COMPONENT_TYPES / schemas', () => {
   it('lists the components (the Tag became groups in schema 10) and a schema for each', () => {
-    expect([...COMPONENT_TYPES]).toEqual(['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody', 'Light', 'Sound', 'SoundZone'])
+    expect([...COMPONENT_TYPES]).toEqual(['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody', 'Light', 'ClimbWall', 'Bridge', 'Sound', 'SoundZone'])
     for (const type of COMPONENT_TYPES) {
       const s = COMPONENT_SCHEMAS[type]
       expect(s.type).toBe(type)
@@ -306,5 +306,5 @@ describe('cloneEntity', () => {
 })
 
 // compile-time: the schema record is keyed by every component type
-const _all: Record<ComponentType, true> = { Transform: true, Sprite: true, Collider: true, Movement: true, Event: true, Area: true, Sight: true, Script: true, Camera: true, ShadowBody: true, Light: true, Sound: true, SoundZone: true }
+const _all: Record<ComponentType, true> = { Transform: true, Sprite: true, Collider: true, Movement: true, Event: true, Area: true, Sight: true, Script: true, Camera: true, ShadowBody: true, Light: true, ClimbWall: true, Bridge: true, Sound: true, SoundZone: true }
 void _all

@@ -33,6 +33,35 @@ What Add Child Node offers (the Scene panel). The (i) of a node in the Propertie
 
 Added from Properties › Add component (a Node given one becomes an entity); AnimatedSprite, StaticBody and Area are child nodes.
 
+### Climbable Wall (`ClimbWall`)
+
+A wall characters climb in one go. Its box is the climb: they start at one edge and get off past the other.
+
+  - **Climb** (`way`): The box is a wall from every other side.
+  - **Starts when** (`start`): Press action: the player stands in front of it and presses the action key. Other characters always start by walking into it.
+  - **Animation** (`clip`): The animation of the character that plays. Automatic: its climb.walk binding (Database > Characters), else its walk.
+  - **Speed** (`speed`): How fast they climb. A tile is 32 px.
+  - **Needs** (`needs`): A switch that must be on (climbing shoes, a badge). None: anyone can climb it.
+  - **Otherwise say** (`otherwise`): What the player reads when they try and the switch is off. Empty: it is just a wall.
+  - **Width** (`width`): With the node selected, drag the handles of its box on the map.
+  - **Height** (`height`)
+  - **Offset X** (`offsetX`): The box is bottom-centred on the anchor, then shifted.
+  - **Offset Y** (`offsetY`)
+
+### Bridge (`Bridge`)
+
+A deck characters walk over and under. What is inside this node (its art, people, StaticBodies) is on the bridge.
+
+  - **Left** (`left`)
+  - **Right** (`right`)
+  - **Top** (`top`)
+  - **Bottom** (`bottom`)
+  - **Height** (`level`): 1 for a bridge over the ground. Give one that passes over another bridge a bigger number.
+  - **Width** (`width`): With the node selected, drag the handles of its box on the map.
+  - **Height** (`height`)
+  - **Offset X** (`offsetX`): The box is bottom-centred on the anchor, then shifted.
+  - **Offset Y** (`offsetY`)
+
 ### Transform (`Transform`)
 
 Where the entity stands on the map and what draws on top of what.

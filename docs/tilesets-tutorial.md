@@ -260,7 +260,38 @@ Any tileset can be painted at any cell size: a tile always fills its cell. To ke
 Tilesets › the tileset › Setup and untick the others under **Cell sizes**: it is then listed only for TileMaps of those sizes. Characters still walk on 32 px tiles. See the
 **Trails** yard.
 
-## Lesson 12: Seeing it in the game
+## Lesson 12: Stairs, ledges, ladders, climbable walls and bridges
+
+Stairs straight up or down the screen need nothing: paint them on a TileMap and leave their tiles without collision.
+
+**Tiles that move you.** Open Database › Tilesets › the tileset › Select, click a tile and open the **Movement** card (for many
+tiles at once, use the **Paint** tab and drag over them):
+
+* **Slope**, for sideways stairs: pick the high side and how steep it is. Walking sideways then also goes up or down.
+  Draw the tiles' collision as a straight line along the slope, at the lower side and at the upper one, or one can walk off there.
+* **Ledge**: pick the way one hops off it. It is solid from every other side.
+* **Climb**, for ladders and vines: pick the speed.
+
+Paint them on a TileMap whose **Collision** is on. **View › Movement** in the top toolbar shows them on the map.
+
+**A wall to climb.** Paint the wall, solid as usual. Then, in the Scene panel, right-click › Add Child Node ›
+**Climbable Wall** and drag its box over the part one can climb. Green tiles show where one starts and lands; red means something
+is in the way. Its card sets up / down / both, walk into it or press action, the animation, the speed, and a switch it
+needs (climbing gear) with what is said without it.
+
+**A bridge.**
+
+1. Add Child Node › **Bridge**, and drag its box over the deck.
+2. Put the deck's TileMap inside the Bridge node. Anyone standing on the bridge goes inside it too.
+3. Set its edges, in the card or by clicking their badges on the map: **End** = get on and off, **Rail** = blocked,
+   **Drop** = hop down.
+
+There are no levels to set: who comes in through an End is on the bridge, who comes from any other side walks under it. For a
+bridge that crosses over another one, give the upper one **Height** 2.
+
+All of it stands in the south yard of Tile Valley, with a sign beside each.
+
+## Lesson 13: Seeing it in the game
 
 The game never reads `project/`. To update it:
 
@@ -287,5 +318,5 @@ ordinary TileMap. On Terrain and wild encounters keep working.
 * **The tree is drawn in the wrong place.** Paint it on its bottom-left cell. Check its Texture origin.
 * **The player walks through my tiles.** The tile needs Physics (Solid or Polygon), and its TileMap needs Collision on.
 * **The player is always in front of the tree.** Turn on Y Sort on the tree's TileMap.
-* **Nothing changed in the game.** Export the map to the game (Lesson 12).
+* **Nothing changed in the game.** Export the map to the game (Lesson 13).
 * **What Godot has that we don't**: navigation and occlusion layers, several physics layers per tile, one-way tiles.

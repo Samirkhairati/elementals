@@ -268,7 +268,7 @@ export function ScriptsPage() {
             </InlineConfirm>
           </div>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto p-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
           {!project.loaded && <p className="ed-hint p-1">Loading…</p>}
           {project.loaded && ids.length === 0 && project.folders.length === 0 && <p className="ed-hint p-1">No scripts yet.</p>}
           {project.loaded && query && tree.children.length === 0 && <p className="ed-hint p-1">No script matches.</p>}
@@ -330,7 +330,7 @@ export function ScriptsPage() {
                   onSave={() => void save()}
                 />
               </div>
-              <div className="flex w-[320px] shrink-0 flex-col gap-3 overflow-y-auto">
+              <div className="flex w-[320px] shrink-0 flex-col gap-3 overflow-y-auto overscroll-contain">
                 <KeepScroll />
                 {info?.error ? <ErrorView error={info.error} /> : null}
                 {project.metaError && (

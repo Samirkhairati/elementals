@@ -2,6 +2,7 @@ import type { Scene, GameObjects } from "phaser";
 import { System } from "../System";
 import type { World } from "../World";
 import type { Entity } from "../Entity";
+import { decksOf, depthUnderBridges } from "../bridges";
 import { TransformComponent } from "../components/TransformComponent";
 import { SpriteComponent } from "../components/SpriteComponent";
 import { AnimatorComponent } from "../components/AnimatorComponent";
@@ -22,7 +23,7 @@ export { sortDepth } from "../depth";
 import { YSortField, type DepthRect } from "../depth";
 
 /** The box a sprite covers on the map (its display size around its origin). */
-function spriteBox(sprite: GameObjects.Sprite): DepthRect {
+export function spriteBox(sprite: GameObjects.Sprite): DepthRect {
   const w = sprite.displayWidth;
   const h = sprite.displayHeight;
   const left = sprite.x - sprite.originX * w;
@@ -68,6 +69,11 @@ export class RenderBridgeSystem extends System {
     this.world = world;
     const entries = world.view(TransformComponent, SpriteComponent);
     const activeEntities = new Set<Entity>();
+    const decks = decksOf(world);
+    const depthOf = (entity: Entity, t: TransformComponent, sprite: GameObjects.Sprite) => {
+      const box = spriteBox(sprite);
+      return depthUnderBridges(world, decks, entity, t, this.ySort.entityDepth(t.depth, t.y, box), box);
+    };
 
     for (const [entity, transform, spriteComp] of entries) {
       if (!spriteComp.texture || !this.scene.textures.exists(spriteComp.texture)) continue;
@@ -78,12 +84,12 @@ export class RenderBridgeSystem extends System {
 
       const shown = spriteComp.visible && !spriteComp.hiddenByParent;
       const x = transform.x + spriteComp.offsetX;
-      const y = transform.y + spriteComp.offsetY;
+      const y = transform.y + spriteComp.offsetY - spriteComp.lift;
 
       if (!sprite) {
         sprite = this.scene.add.sprite(x, y, spriteComp.texture, spriteComp.frame);
         sprite.setOrigin(spriteComp.originX, spriteComp.originY);
-        sprite.setDepth(this.ySort.entityDepth(transform.depth, transform.y, spriteBox(sprite)));
+        sprite.setDepth(depthOf(entity, transform, sprite));
         sprite.setVisible(shown);
         sprite.setAlpha(spriteComp.alpha);
         sprite.setFlipX(flipX);
@@ -108,7 +114,7 @@ export class RenderBridgeSystem extends System {
 
       // Value-checked synchronization to avoid dirtying Phaser transform when unchanged
       if (sprite.x !== x || sprite.y !== y) sprite.setPosition(x, y);
-      const depth = this.ySort.entityDepth(transform.depth, transform.y, spriteBox(sprite));
+      const depth = depthOf(entity, transform, sprite);
       if (sprite.depth !== depth) sprite.setDepth(depth);
       if (sprite.visible !== shown) sprite.setVisible(shown);
       if (sprite.alpha !== spriteComp.alpha) sprite.setAlpha(spriteComp.alpha);

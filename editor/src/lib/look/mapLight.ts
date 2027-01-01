@@ -3,10 +3,12 @@
 // layer is lit right after it draws, before the map's look (lookMapPass).
 
 import type { EntityData } from '@/types/editor'
-import type { LightProps, ShadowBodyProps, SpriteAssetInfo } from '../../../../shared/engine/types'
+import type { BridgeProps, LightProps, ShadowBodyProps, SpriteAssetInfo } from '../../../../shared/engine/types'
 import { normalizeProps } from '../../../../shared/engine/components'
 import { lightIn } from '../../../../shared/engine/light'
 import { shadowBox, shadowOval } from '../../../../shared/engine/shadowBody'
+import { SIDES, traversalBox } from '../../../../shared/engine/traversal'
+import { deckShadows } from '../../../../shared/light/bridgeShadow'
 import { lampOf, lightAnimates, lightLevel, raysOf, skyOf, type LightFrame, type LightPicture, type NodePlace } from '../../../../shared/light/frame'
 import { owningEntity, type PictureNode, type SceneNode } from '../../../../shared/sceneTree'
 import { sunAt } from '../../../../shared/sun'
@@ -26,6 +28,8 @@ export interface MapLights {
   lamps: (Standing & { props: LightProps })[]
   blocks: (Standing & { props: ShadowBodyProps })[]
   ovals: (Standing & { props: ShadowBodyProps })[]
+  /** Bridges with art of their own. */
+  bridges: (Standing & { props: BridgeProps })[]
   /** Pictures that stand on their node's foot, with the Shadow Body that says so (an oval's throw none, they only stand on it). */
   outlines: (Standing & { props: ShadowBodyProps; picture: PictureNode | null })[]
   /** Entities with a sprite and no Shadow Body anywhere in them: they throw one when the light says so. */
@@ -39,7 +43,7 @@ function picturesOf(nodes: readonly SceneNode[]): PictureNode[] {
 
 /** `entities`: the shown ones. */
 export function collectLights(index: SceneIndex, entities: readonly EntityData[]): MapLights {
-  const out: MapLights = { sun: null, lamps: [], blocks: [], ovals: [], outlines: [], characters: [] }
+  const out: MapLights = { sun: null, lamps: [], blocks: [], ovals: [], bridges: [], outlines: [], characters: [] }
   const chain = new Map<string, string[]>()
   const bodies: string[] = []
   const standing: { s: Standing; body: ShadowBodyProps | null }[] = []
@@ -49,7 +53,8 @@ export function collectLights(index: SceneIndex, entities: readonly EntityData[]
     chain.set(entity.id, ancestors.flatMap((a) => (a.type === 'entity' ? [a.id] : [])))
     const parent = owningEntity(ancestors)?.id
     const s: Standing = { entity, place: { id: entity.id, ...(parent ? { parent } : {}) } }
-    const { Light, ShadowBody } = entity.components
+    const { Light, ShadowBody, Bridge } = entity.components
+    if (Bridge && entry && 'children' in entry.node && hasArt(entry.node.children ?? [])) out.bridges.push({ ...s, props: normalizeProps('Bridge', Bridge) as BridgeProps })
     if (Light) {
       const props = normalizeProps('Light', Light) as LightProps
       if (props.type !== 'sun') out.lamps.push({ ...s, props })
@@ -74,6 +79,10 @@ export function collectLights(index: SceneIndex, entities: readonly EntityData[]
   }
   return out
 }
+
+/** Whether a deck is drawn: tiles or pictures that are shown, not those of an entity on it. */
+const hasArt = (nodes: readonly SceneNode[]): boolean =>
+  nodes.some((n) => n.visible !== false && (n.type === 'tile' || n.type === 'picture' || (n.type === 'group' && hasArt(n.children))))
 
 const hasSprite = (e: EntityData) => typeof e.components.Sprite?.asset === 'string' && e.components.Sprite.asset !== '' && e.components.Sprite.visible !== false
 
@@ -152,6 +161,12 @@ export function lightFrame({ lights, assets, at, sun: preview, profile }: LightV
     sun,
     softness: settings.softness,
     ovals: lights.ovals.map(({ entity, props }) => shadowOval(draftOf(entity.id, props), at(entity).x, at(entity).y)),
+    decks: deckShadows(
+      lights.bridges.map(({ entity, props }) => {
+        const b = traversalBox(props, at(entity))
+        return { box: [b.left, b.top, b.right, b.bottom], level: props.level, ends: SIDES.filter((side) => props[side] === 'end') }
+      }),
+    ),
     sky: node && skyOf(node, sun, settings, time),
     rays: node && raysOf(node, sun, settings, time),
     lamps: lights.lamps.flatMap(({ entity, place, props }, i) => {

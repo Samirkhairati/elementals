@@ -30,6 +30,8 @@ import { drawnAnchor, KonvaEntities, type Visuals } from './konva/KonvaEntities'
 import { KonvaGhostEntity } from './konva/KonvaGhostEntity'
 import { KonvaEntityResize } from './konva/KonvaEntityResize'
 import { KonvaLights } from './konva/KonvaLights'
+import { KonvaTileMovement } from './konva/KonvaTileMovement'
+import { KonvaTraversal } from './konva/KonvaTraversal'
 import { KonvaSounds } from './konva/KonvaSounds'
 import { KonvaShadowBodies } from './konva/KonvaShadowBodies'
 import { useMapLight } from '@/lib/look/useMapLight'
@@ -54,7 +56,7 @@ import { isBranch, nodeAnchor, ownLook, walk, type BranchNode, type SceneNode } 
 import { ARROW_DELTAS, keepsArrows } from '@/lib/imageNudge'
 import { nudgePicked, pickHandle } from '@/lib/nudgeTarget'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
-import type { CameraProps, LightProps, ShadowBodyProps, SightProps, SoundProps } from '../../../../../shared/engine/types'
+import type { BridgeProps, CameraProps, LightProps, ShadowBodyProps, SightProps, SoundProps } from '../../../../../shared/engine/types'
 import { mapPixelSize } from '../../../../../shared/mapSize'
 import { contentRect } from '@/lib/canvasExtent'
 import { KonvaBoundsHandles } from './konva/KonvaBoundsHandles'
@@ -409,6 +411,11 @@ export function MapCanvas({
     [index, updateComponentProps, updateComponentProp]
   )
 
+  const handleBridgeChange = useCallback(
+    (entityId: string, patch: Partial<BridgeProps>) => updateComponentProps?.(entityId, 'Bridge', patch as unknown as PropBag),
+    [updateComponentProps]
+  )
+
   // The selected node's Sight gets handles (range, spread, width, the eye) with the node tools (Move, Anchor), see KonvaSightHandles.
   const sightEntity = useMemo(() => {
     if (placingAnything || (activeTool !== 'move' && activeTool !== 'anchor') || !selectedEntityId || lockedNode(index, selectedEntityId)) return null
@@ -572,6 +579,8 @@ export function MapCanvas({
                 paintingEnabled={!isImageLayerActive && isPaintTool(activeTool)}
               />
 
+              {view.movement && segments.map((seg) => (seg.kind === 'layers' ? <KonvaTileMovement key={seg.key} layers={seg.layers} activeMap={activeMap} /> : null))}
+
               {/* Pick / drag handles of the active image layer (above the art; the entities' own handles are above these) */}
               <KonvaImageItems
                 index={index}
@@ -634,6 +643,18 @@ export function MapCanvas({
                 onCarry={onCarry}
                 anchorOnly={anchorOnly}
                 visuals={entityVisuals}
+              />
+
+              {/* Climbable walls and bridges; the selected bridge's edges are changed by their badges */}
+              <KonvaTraversal
+                entities={entities}
+                index={index}
+                map={activeMap}
+                shown={view.movement}
+                selectedId={selectedEntityId}
+                editing={resizableEntity !== null}
+                visuals={entityVisuals}
+                onChange={handleBridgeChange}
               />
 
               {/* The selected entity's area with its resize handles (above the entities' own handles, so a handle wins) */}

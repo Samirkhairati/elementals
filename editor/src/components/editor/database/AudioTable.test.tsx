@@ -57,9 +57,10 @@ describe('Database › Audio', () => {
   it('lists the sounds, badges the unused ones and shows who plays the picked one', async () => {
     renderAt(at('sfx/door'))
     const detail = await screen.findByTestId('sound-detail')
-    const refs = within(detail).getByTestId('references')
-    await waitFor(() => expect(refs).toHaveTextContent('Town › Bell › Sound'))
-    await waitFor(() => expect(refs).toHaveTextContent('Game Settings › Sound'))
+    const refs = within(within(detail).getByTestId('references'))
+    expect(await refs.findByTitle('Bell › Sound: open in the Map Editor')).toBeInTheDocument()
+    expect(refs.getByText('Town')).toBeInTheDocument()
+    expect(await refs.findByTitle(/^Game Settings › Sound › .*: open the game settings$/)).toBeInTheDocument()
     expect(within(detail).getByRole('textbox', { name: 'Volume' })).toHaveValue('50')
     expect(await within(detail).findByRole('alert')).toHaveTextContent('no sound in tests')
     const list = screen.getByTestId('list-pane')
@@ -80,7 +81,7 @@ describe('Database › Audio', () => {
   it('renames a sound: its settings, the map and the game settings follow', async () => {
     const router = renderAt(at('sfx/door'))
     const detail = await screen.findByTestId('sound-detail')
-    await waitFor(() => expect(within(detail).getByTestId('references')).toHaveTextContent('Game Settings › Sound'))
+    await waitFor(() => expect(within(detail).getByTestId('references')).toHaveTextContent('the game settings'))
     fireEvent.click(within(detail).getByRole('button', { name: /Rename/ }))
     fireEvent.change(await screen.findByRole('textbox', { name: 'Sound name' }), { target: { value: 'gate' } })
     fireEvent.click(screen.getByRole('button', { name: 'Rename & update' }))
@@ -94,7 +95,7 @@ describe('Database › Audio', () => {
   it('refuses to delete a sound that is played, deletes one that is not', async () => {
     renderAt(at('sfx/door'))
     const detail = await screen.findByTestId('sound-detail')
-    await waitFor(() => expect(within(detail).getByTestId('references')).toHaveTextContent('Town › Bell'))
+    await waitFor(() => expect(within(detail).getByTestId('references')).toHaveTextContent('Bell'))
     fireEvent.click(within(detail).getByRole('button', { name: 'Delete' }))
     expect(await screen.findByTestId('delete-blocked')).toHaveTextContent('Town › Bell › Sound')
     fireEvent.click(screen.getByRole('button', { name: /^Cancel/ }))

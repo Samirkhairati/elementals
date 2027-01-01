@@ -6,6 +6,7 @@
 import { System } from "@/ecs/System";
 import type { World } from "@/ecs/World";
 import type { Entity } from "@/ecs/Entity";
+import { bridgeOf } from "@/ecs/bridges";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { PlayerControlComponent } from "@/ecs/components/PlayerControlComponent";
 import { gameState } from "@/core/GameState";
@@ -147,6 +148,7 @@ export class WildEncounterSystem extends System {
       // A warp or a Set Position moves further than one tile: not a step.
       if (Math.abs(last.col - tile.col) > 1 || Math.abs(last.row - tile.row) > 1) continue;
       if (this.busy || gameState.isInputLocked || !this.options.enabled()) continue;
+      if (bridgeOf(world, player) !== null) continue; // what lives in the grass below is not met on a bridge
       this.step(world, player, tile);
     }
   }

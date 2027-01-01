@@ -128,7 +128,7 @@ export function componentsOfEntity(node: EntityNode): ComponentBag {
   return ordered
 }
 
-const ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Camera', 'ShadowBody', 'Light', 'Sound', 'SoundZone', 'Event', 'Script']
+const ORDER = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Camera', 'ShadowBody', 'Light', 'ClimbWall', 'Bridge', 'Sound', 'SoundZone', 'Event', 'Script']
 
 // The bag with its keys in the engine's component order (then any others as they came), so exports stay stable.
 function inComponentOrder(bag: ComponentBag): ComponentBag {

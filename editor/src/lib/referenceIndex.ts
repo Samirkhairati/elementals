@@ -20,7 +20,7 @@ const toReference = (target: FlagTarget, u: UsageRef): Reference => ({
   target: target as unknown as RefTarget,
   source: { table: 'map', mapFile: u.mapFile, mapName: u.mapName, entityId: u.entityId, entityName: u.entityName, stateIndex: u.stateIndex, stateName: u.stateName, nodeId: u.commandId, nodeType: u.commandType },
   where: u.where === 'condition' ? 'condition' : 'node',
-  label: `${u.mapName} › ${u.entityName} › ${u.stateName || `State ${u.stateIndex + 1}`} › ${u.where === 'condition' ? 'condition' : u.commandType ?? 'node'}`,
+  label: `${u.mapName} › ${u.entityName} › ${u.stateName || `State ${u.stateIndex + 1}`} › ${u.where === 'condition' ? 'condition' : u.where === 'component' ? 'component' : u.commandType ?? 'node'}`,
 })
 
 export function buildProjectReferences(maps: readonly RefMap[], characters: readonly { id: string; def: CharacterDef }[], speakers: readonly Speaker[] = [], uiThemes: readonly UiTheme[] = []): ProjectReferences {

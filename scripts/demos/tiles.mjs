@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Builds Tile Valley (the level scene project/scenes/maps/demo-tiles.json): everything the tiles, terrains, pictures and looks of a
-// map can do, in six yards around a cobbled road (docs/tilesets.md, docs/looks.md, docs/maps.md):
+// map can do, in six yards around a cobbled road (docs/tilesets.md, docs/looks.md, docs/maps.md) and a low one south of them:
 //
 //   Garden (top left)      one tileset, garden16 (16 px art, margins): big tiles, alternatives, probability, animations, collision,
 //                          custom data, a pattern, a scene placed like a tile;
@@ -8,7 +8,9 @@
 //   Cliffs (top right)     tall tiles: a corners set with stairs, two 47-tile cliffs;
 //   Studio (bottom left)   pictures (flipped, cropped, turned), drop shadows, looks, shaders, and the time profiles of the whole map;
 //   Trails (bottom middle) TileMaps of 32, 16 and 8 px cells;
-//   Works (bottom right)   concrete walls, their stairs (saved patterns), a pipe walkway.
+//   Works (bottom right)   concrete walls, their stairs (saved patterns; slopes), a pipe walkway;
+//   Crossings (the south)  a rock wall across the map and the ways over it: stairs, a ladder, vines, climbable walls; ledges to hop
+//                          off, and two bridges, one over the other (docs/traversal-plan.md).
 //
 // Past the left edge and above the map the editor shows sketches that the game does not get (docs/maps.md "The infinite canvas").
 // The right edge is connected to the Scene Village (scripts/demos/scenes.mjs, the map group in kit.mjs `NEIGHBOURS`).
@@ -28,11 +30,13 @@ import { cellsPerTile, storedCellSize } from '../../shared/cellKeys.ts'
 import { LOOK_PRESETS } from '../../shared/look/presets.ts'
 import { cleanTilesetSettings } from '../../shared/tileset.ts'
 import { entityWithComponents } from '../../shared/sceneEntity.ts'
-import { NEIGHBOURS, PROJECT, SOLID_BOX, T, demoKit, VALLEY_AUDIO, groupOf, groupsOutput, hubOutput, json, levelOutput, minus, outline, padArea, rect, say, sprite, writeOutputs } from './kit.mjs'
+import { NEIGHBOURS, PROJECT, SOLID_BOX, T, demoKit, VALLEY_AUDIO, gameVar, groupOf, groupsOutput, hubOutput, json, levelOutput, minus, outline, padArea, rect, say, setVar, sprite, varIs, writeOutputs } from './kit.mjs'
+import { createDefaultComponent } from '../../shared/engine/components.ts'
 import { key, paintTerrain, painter, seeded, terrainSets } from './terrain.mjs'
 import { GARDEN, gardenFiles } from './art/garden16.mjs'
 import { MEADOW, meadowFiles } from './art/meadow.mjs'
 import { CLIFFS, cliffFiles } from './art/cliffs.mjs'
+import { CROSSINGS, crossingsFiles } from './art/crossings.mjs'
 
 const MAP_ID = 'demo-tiles'
 const { w: W, h: H } = NEIGHBOURS[MAP_ID]
@@ -436,7 +440,81 @@ function worksYard() {
         'The concrete walls are terrains too: you paint the floor, its low rail, the posts at the corners and the brick face below come with it. The tall wall\'s face is four cells high, the short one\'s two.',
         'The stairs are saved patterns ("Stairs tall, down right"...), stamped at the end of a wall.',
       ]),
+      sign('slopes', 54, 26, 'Sideways stairs', [
+        'Walk sideways on the stairs: you go up or down with the steps. Their tiles have the Movement "Slope" (Database › Tilesets › Select), up to the left, 32 px for every tile.',
+        'Stairs that go straight up the screen need none of that: they are only tiles that do not block.',
+      ]),
       sign('walkway', 51, 27, 'Walkway', ['The pipe walkway has a railing on three sides and stays open to the north: walk onto it from above. Lamps stand where a railing ends.']),
+    ],
+  })
+}
+
+// ── crossings: the ways over a wall, ledges, bridges (columns 1-58, rows 35-50) ──────────────────
+
+const GEAR = { id: 'climbing_gear', name: 'Tile Valley: climbing gear' }
+const WALL = 37 // the rock wall: three rows, from one hedge to the other
+
+function crossingsYard() {
+  const tile = (x, y, alt) => ({ tilesetId: CROSSINGS, x, y, ...(alt ? { alt } : {}) })
+  /** A column of the wall's three rows, with the tiles from (`x`, 0) on. */
+  const column = (col, x) => [0, 1, 2].map((i) => [col, WALL + i, tile(x + i, 0)])
+  const ways = new Map([[19, 9], [20, 9], [39, 9], [40, 9], [24, 3], [34, 6], [35, 6]])
+  const wall = rect(1, 0, W - 2, 0).flatMap(([c]) => column(c, ways.get(c) ?? 0))
+  const stream = rect(26, WALL + 3, 28, H - 2)
+
+  const climbWall = (seed, name, col, cols, props) =>
+    entity(seed, name, col, WALL + 2, { ClimbWall: createDefaultComponent('ClimbWall', { width: cols * 32, height: 96, offsetX: (cols - 1) * 16, ...props }) }, {
+      children: [layer(`${seed}/holds`, 'handholds', rect(col, WALL, col + cols - 1, WALL + 2).map(([c, r]) => [c, r, tile((c + r) % 2, 1)]))],
+    })
+  /** A bridge over the tiles (c0, r0) to (c1, r1); `art` its deck's cells, `on` who is on it. */
+  const bridge = (seed, name, [c0, r0, c1, r1], props, art, on = []) =>
+    entity(seed, name, c0, r1, { Bridge: createDefaultComponent('Bridge', { width: (c1 - c0 + 1) * 32, height: (r1 - r0 + 1) * 32, offsetX: (c1 - c0) * 16, ...props }) }, { children: [layer(`${seed}/deck`, `${name}: deck`, art), ...on] })
+
+  return yard({
+    ground: [layer('crossings/stream', 'stream', at(stream, T.water)), layer('crossings/ledge', 'ledge', [[3, 43, tile(3, 1)], ...at(rect(4, 43, 13, 43), tile(4, 1)), [14, 43, tile(5, 1)], ...at(rect(8, 45, 8, 48), tile(6, 1, 1)), ...at(rect(11, 45, 11, 48), tile(6, 1))])],
+    above: [layer('crossings/wall', 'rock wall', wall)],
+    solid: stream,
+    things: [
+      sign('crossings', 22, 41, 'Ladder and vines', [
+        'The wall runs across the whole valley. The ladder and the vines are tiles whose Movement is "Climb": you face up on them, and the vines are slower.',
+        'The roads go through it on stairs: tiles that do not block, nothing more.',
+      ]),
+      climbWall('climb/free', 'Climbable wall', 29, 2, {}),
+      sign('climb', 32, 41, 'Climbable wall', [
+        'Walk into the wall with the handholds: you climb it in one go. It is a node (Add Child Node › Climbable Wall) with a box over the part to climb; the art is whatever you put there.',
+        'Selected in the editor, it shows the way up and down and the tiles you get off on, red when something is in the way.',
+      ]),
+      climbWall('climb/gear', 'Climbable wall (needs gear)', 47, 1, { start: 'action', needs: GEAR.id, otherwise: 'Too smooth to climb with bare hands.', speed: 45 }),
+      entity('climb/gear-item', 'Climbing gear', 44, 41, {
+        Sprite: sprite('objects/item-ball'), Collider: SOLID_BOX, Area: padArea(),
+        Event: { states: [
+          state('climb/gear-item', 'Take', [['onInteract', { face: false }, say('You take the climbing gear.'), setVar(gameVar(GEAR.id), true)]]),
+          state('climb/gear-item/back', 'Put back', [['onInteract', { face: false }, say('You put the climbing gear back.'), setVar(gameVar(GEAR.id), false)]], { conditions: [varIs(gameVar(GEAR.id), true)] }),
+        ] },
+      }),
+      sign('climb/gear', 49, 41, 'Only with the gear', ['This wall starts when you press action, and it needs the switch "Tile Valley: climbing gear". The ball on the left turns it on and off.']),
+      sign('ledges', 2, 41, 'Ledges', [
+        'Walk into a ledge the way it falls and you hop off it. From below it is a wall: go round. Its tiles have the Movement "Ledge", and need no collision.',
+        'The two upright ones below are one tile and its flipped copy: one is hopped to the right, the other to the left.',
+      ]),
+      sign('bridges', 22, 44, 'Bridges', [
+        'Walk onto the long bridge from its end and you are on it, over the stream. Walk under it from below and you are under it. Nobody sets that: it is where you came in.',
+        'Its two long sides are rails: nobody falls off. Something lies under the bridge.',
+        'A second bridge of height 2 runs over the first one. Each is a node (Add Child Node › Bridge) with the art of its deck inside.',
+      ]),
+      entity('bridge/hidden', 'Under the bridge', 30, 45, {
+        Sprite: sprite('objects/pokeball'), Collider: SOLID_BOX, Area: padArea(),
+        Event: { states: [state('bridge/hidden', 'Find', [['onInteract', { face: false }, say('You found the ball under the bridge. From up there nobody can reach it.')]])] },
+      }),
+      bridge('bridge/long', 'Long bridge', [23, 45, 35, 46], {}, [...at(rect(23, 45, 35, 45), tile(0, 2)), ...at(rect(23, 46, 35, 46), tile(3, 2))], [
+        entity('bridge/angler', 'Angler', 27, 45, {
+          Sprite: sprite('characters/npc-green'), Collider: SOLID_BOX, Area: padArea(),
+          Event: { states: [state('bridge/angler', 'Talk', [['onInteract', {}, say('I am inside the bridge\'s node, so I stand on the bridge. You reach me only from up here.', 'Angler')]])] },
+        }),
+      ]),
+      bridge('bridge/high', 'High bridge', [32, 43, 33, 49], { left: 'rail', right: 'rail', top: 'end', bottom: 'end', level: 2 }, [...at(rect(32, 43, 32, 49), tile(4, 2)), ...at(rect(33, 43, 33, 49), tile(5, 2))]),
+      sign('bridge/open', 43, 44, 'A bridge with an open side', ['The lower edge of this one is a drop, and has no rail: walk off it and you jump down. From below you walk under it.']),
+      bridge('bridge/open', 'Open bridge', [44, 45, 50, 46], { bottom: 'drop' }, [...at(rect(44, 45, 50, 45), tile(0, 2)), ...at(rect(44, 46, 50, 46), tile(2, 2))]),
     ],
   })
 }
@@ -444,12 +522,12 @@ function worksYard() {
 // ── the map ─────────────────────────────────────────────────────────────────────────────────────
 
 function valleyMap() {
-  const yards = [gardenYard(), meadowYard(), cliffYard(), studioYard(), trailYard(), worksYard()]
+  const yards = [gardenYard(), meadowYard(), cliffYard(), studioYard(), trailYard(), worksYard(), crossingsYard()]
   const all = (part) => yards.flatMap((y) => y[part])
   // the right edge is open where the village lies on it (its own trees close a part of that)
   const border = minus(outline(0, 0, W - 1, H - 1), rect(W - 1, 14, W - 1, 21))
   // the road: it runs on past the left edge, where only the editor shows it
-  const road = [...rect(-8, 17, W + 1, 18), ...rect(19, 1, 20, 34), ...rect(39, 1, 40, 34)]
+  const road = [...rect(-8, 17, W + 1, 18), ...rect(19, 1, 20, H - 2), ...rect(39, 1, 40, H - 2)]
   const sketches = [...at(rect(-10, 4, -3, 11), T.water), ...at(rect(-8, 6, -5, 9), T.sand), ...at(rect(-7, 7, -6, 8), T.grass), ...at(rect(22, -7, 32, -3), T.stone), ...at(rect(23, -6, 31, -4), T.water)]
   return {
     name: 'Tile Valley',
@@ -480,7 +558,7 @@ function valleyMap() {
         name: 'Stations',
         children: [
           sign('welcome', 4, 19, 'Tile Valley', [
-            'Six yards around one road. Above it: a garden, a meadow, cliffs. Below it: a studio for pictures and looks, trails, concrete works. Each sign says how its corner is made.',
+            'Six yards around one road. Above it: a garden, a meadow, cliffs. Below it: a studio for pictures and looks, trails, concrete works. South of them all: a wall to climb, ledges, bridges. Each sign says how its corner is made.',
             'The road goes on into the Scene Village on the right: another map, with no warp between them.',
           ]),
           sign('canvas', 2, 19, 'Off the map', [
@@ -496,10 +574,14 @@ function valleyMap() {
   }
 }
 
+const DATABASE = path.join(PROJECT, 'database.json')
+const db = JSON.parse(fs.readFileSync(DATABASE, 'utf8'))
 writeOutputs([
   ...gardenFiles,
   ...meadowFiles,
   ...cliffFiles,
+  ...crossingsFiles,
+  [DATABASE, json({ ...db, switches: db.switches.some((s) => s.id === GEAR.id) ? db.switches : [...db.switches, GEAR] })],
   [SETTINGS_FILE, settingsJson()],
   [path.join(PROJECT, 'scenes', `${FLOWER_SCENE}.json`), json(potScene)],
   levelOutput(MAP_ID, valleyMap()),

@@ -33,7 +33,7 @@ export interface MapGroupInspectorProps {
 export function MapGroupInspector(props: MapGroupInspectorProps) {
   const { picked } = props
   return (
-    <div className="flex w-64 shrink-0 flex-col gap-2 overflow-y-auto border-l border-sidebar-border p-2" data-testid="map-group-inspector">
+    <div className="flex w-64 shrink-0 flex-col gap-2 overflow-y-auto overscroll-contain border-l border-sidebar-border p-2" data-testid="map-group-inspector">
       <KeepScroll />
       {picked.length === 1 ? <MapCard {...props} level={picked[0]} /> : picked.length > 1 ? <ManyCard {...props} /> : <GroupCard {...props} />}
     </div>

@@ -200,6 +200,9 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **The editor can show what the game hides**: the canvas draws the scene tree in list order, the game by `z`. A new Node at the top of the
   map has z 0 and no YSort, a new map's ground layer z 1, so a picture placed there shows in the editor and lies under the ground in the
   game (seen with a truck on `test-2`). A warning on such a row, or a new Node starting above the layers below it, would catch it.
+- **Traversal, known limits** (docs/traversal-plan.md): pathfinding (Go to tile, AI) knows slopes, ledges, climbs and bridges only in part;
+  followers stop at ledges; the still maps of a group carry no tile movement or bridge levels; a climb that ends on a deck counts as on the
+  ground; a climbable wall's Needs is for the player only, and others always start a climb by walking into it.
 - **Texts that are not translated** (docs/dialogues.md "Limits"): lists of texts in plugin records, texts in scripts' code and props, map names in the
   game menu. Collecting them needs a kind for the field or a call (`game.text('…')`) the sync can find.
 - **The Translations page draws 150 rows at a time**: fine for thousands of texts, but every keystroke counts the status of all of them. With

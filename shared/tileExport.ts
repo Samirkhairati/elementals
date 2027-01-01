@@ -9,6 +9,7 @@
 //     (`kind=image`, property `tileset` + a crop) instead of a tile, its gid kept in the layer's `hiddenGids` for its data;
 //   * a TileMap of 16 or 8 px cells: a layer of its own size (property `cellSize`) whose tilesets are listed once more with
 //     tiles of that size (`name@16`, property `texture` = the real tileset), drawn by a tilemap of its own (world/fineMaps.ts);
+//   * movement (slopes, ledges, climbs): the layer's `moves` property, a value per cell the tile covers (shared/tileMovement.ts);
 //   * collision: `full` tiles join the `collision` tile layer, polygons become a `kind=collision` object group.
 // Pure; type-strippable.
 
@@ -26,6 +27,7 @@ import {
   type TileData,
   type TileDataValue,
 } from './tileset.ts'
+import { turnTileMovement, type TileMovement } from './tileMovement.ts'
 
 /** Tiled's gid flags. */
 export const FLIP_H = 0x80000000
@@ -103,6 +105,16 @@ export interface CellExport {
   /** Its collision: the whole cell, and / or polygons in map pixels. */
   solid: boolean
   polygons: { x: number; y: number }[][]
+  /** How it moves who walks there, and the cells of its layer it covers. */
+  movement?: { value: TileMovement; cells: { col: number; row: number }[] }
+}
+
+/** The cells (of `cell` px) whose middle a box in map pixels covers. */
+function cellsUnder(box: { x: number; y: number; w: number; h: number }, cell: number): { col: number; row: number }[] {
+  const out: { col: number; row: number }[] = []
+  const from = (v: number) => Math.ceil(v / cell - 0.5)
+  for (let row = from(box.y); (row + 0.5) * cell < box.y + box.h; row++) for (let col = from(box.x); (col + 0.5) * cell < box.x + box.w; col++) out.push({ col, row })
+  return out
 }
 
 /** The object of a tile drawn as a picture (game/src/world/imageLayers.ts reads `tileset` + the crop). */
@@ -162,7 +174,11 @@ export function exportCell(
     const tint = alt?.modulate ?? data?.modulate
     if (tint) out.tint = tint
   }
-  const c = opts.collision ? data?.collision : undefined
+  // A layer whose Collision is off is only drawn: its tiles do not move anyone either.
+  const movement = opts.collision ? data?.movement : undefined
+  if (movement) out.movement = { value: turnTileMovement(movement, alt), cells: cellsUnder(tileDrawBox(data, col, row, cell), cell) }
+  // A ledge is solid by itself: only a hop gets over it.
+  const c = opts.collision ? (data?.collision ?? (movement?.kind === 'ledge' ? 'full' : undefined)) : undefined
   if (c === 'full') {
     // The whole tile: its cell, or the box it draws in when that is not the one cell.
     if (!big && !(origin && (origin.x || origin.y))) out.solid = true

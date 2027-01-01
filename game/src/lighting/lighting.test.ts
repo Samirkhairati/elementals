@@ -5,11 +5,12 @@ import { DEFAULT_SHADOW_BODY, shadowBox } from "@shared/engine/shadowBody.ts";
 import type { ShadowBodyProps } from "@shared/engine/types.ts";
 import { defaultGameSettings } from "@shared/gameSettings.ts";
 import { makeScriptRig, type ScriptRig } from "@/test/scriptRig";
+import { BridgeComponent } from "@/ecs/components/BridgeComponent";
 import { SpriteComponent } from "@/ecs/components/SpriteComponent";
 import { TransformComponent } from "@/ecs/components/TransformComponent";
 import { sameLight, type LightFrame } from "@shared/light/frame.ts";
 import { roomier, steadyArea, stillServes } from "@shared/light/renderer.ts";
-import { shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
+import { bridgeShadowsOf, shadowBoxesOf, shadowOvalsOf } from "./shadowBoxes";
 import { boxAround, castPlan, faceMesh, onGrid, pictureTurn, SOFT_MARGIN, solidMesh, VERTEX_FLOATS } from "@shared/light/mesh.ts";
 import { outlinesOf, type DrawnPicture } from "./shadowPictures";
 import { lampsOf, sunNodeOf } from "./lights";
@@ -41,6 +42,29 @@ describe("the bodies of the map", () => {
     rig.world.getComponent(tree, SpriteComponent)!.visible = false;
     expect(shadowBoxesOf(rig.world)).toEqual([]);
   });
+});
+
+it("what walks under a bridge throws no shadow on its deck; what stands on it does", () => {
+  rig = makeScriptRig();
+  const deck = rig.add({ id: "bridge", col: 2, row: 5, sprite: false, collider: false, components: { Bridge: { width: 128, height: 32, offsetX: 48 } } });
+  rig.world.getComponent(deck, BridgeComponent)!.deckDepth = 0;
+  rig.add({ id: "below", col: 3, row: 5, components: { ShadowBody: {} } });
+  expect(shadowBoxesOf(rig.world)).toHaveLength(0);
+  rig.add({ id: "above", col: 4, row: 5, parent: "bridge", components: { ShadowBody: {} } });
+  expect(shadowBoxesOf(rig.world)).toHaveLength(1);
+  // an outline stays, with the deck cut out of it: what still shows beside the bridge has its shadow
+  const half = rig.add({ id: "half", col: 3, row: 5, components: { ShadowBody: { shape: "outline" } } });
+  const image: DrawnPicture = { x: 112, y: 192, originX: 0.5, originY: 1, displayWidth: 32, displayHeight: 48, flipX: false, flipY: false, depth: 1, visible: true, frame: {} as DrawnPicture["frame"] };
+  const [under] = outlinesOf(rig.world, { pictures: [], spriteOf: (e) => (e === half ? image : undefined), characters: false });
+  expect(under.cut).toMatchObject({ out: [[expect.any(Number), 160, expect.any(Number), 192]], in: null });
+});
+
+it("a bridge throws a shadow once it has a deck, tapering at its Ends", () => {
+  rig = makeScriptRig();
+  const deck = rig.add({ id: "bridge", col: 2, row: 5, sprite: false, collider: false, components: { Bridge: { width: 128, height: 32, offsetX: 48 } } });
+  expect(bridgeShadowsOf(rig.world)).toEqual([]);
+  rig.world.getComponent(deck, BridgeComponent)!.deckDepth = 0;
+  expect(bridgeShadowsOf(rig.world)).toMatchObject([{ box: [64, 160, 192, 192], ends: ["left", "right"], on: null, out: [[64, 160, 192, 192]] }]);
 });
 
 describe("what the light passes draw", () => {
@@ -297,6 +321,11 @@ describe("light that is the same as in the last frame", () => {
     expect(sameLight(frame(), frame({ pictures: [picture, picture] }))).toBe(false);
     expect(sameLight(frame(), frame({ sun: { ...frame().sun, x: 1.1 } }))).toBe(false);
     expect(sameLight(frame(), frame({ sky: null }))).toBe(false);
+    // a bridge that moves, or the cut of who walks under it
+    const deck = (x: number) => ({ decks: [{ box: [x, 0, x + 64, 32] as const, ends: [], height: 16, on: null, out: [] }] });
+    expect(sameLight(frame(deck(0)), frame(deck(0)))).toBe(true);
+    expect(sameLight(frame(deck(0)), frame(deck(4)))).toBe(false);
+    expect(sameLight(frame(), frame({ pictures: [{ ...picture, cut: { out: [[0, 0, 9, 9]], in: null } }] }))).toBe(false);
   });
 });
 

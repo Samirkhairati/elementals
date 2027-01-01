@@ -264,7 +264,7 @@ export function hubOutput() {
 const GROUP = { id: 'demo-valley', name: 'Tile Valley and the Scene Village' }
 /** The two demo maps that touch (docs/maps.md "Map groups and connections"): their size and place in the group, in tiles. */
 export const NEIGHBOURS = {
-  'demo-tiles': { x: 0, y: 0, w: 60, h: 36 },
+  'demo-tiles': { x: 0, y: 0, w: 60, h: 52 },
   'demo-scenes': { x: 60, y: 7, w: 36, h: 22 },
 }
 /** The music of both (docs/audio.md "Music and ambience"): walking from one into the other, it plays on. */

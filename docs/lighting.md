@@ -47,6 +47,15 @@ ready to place.
 **Characters** throw their outline without a component when the light says so (off by default: most maps are indoors). A character with a
 Shadow Body anywhere inside it throws that one instead; the shape None = no shadow.
 
+At bridges the shadows keep to the level of who throws them (`ShadowCut`, worked out by `shadowCutOf` in `game/src/ecs/bridges.ts`, cut per
+picture in the shaders): what stands on the ground throws none onto a deck above it, and from a deck none falls past its rails.
+
+## Bridges
+
+A bridge with art of its own throws a shadow on the ground (or water) and on every lower bridge it crosses, `BRIDGE_HEIGHT` px higher per
+level: along its lower side, longer on the side away from the sun, and nothing at its Ends, where the deck is as high as the ground. It is
+as dark and soft as the sun's other shadows. `shared/light/bridgeShadow.ts` works out what it falls on, `DECK_FRAG` draws it into the light map.
+
 ## Lights
 
 **Add Child Node › Light** offers four ready ones (`LIGHT_NODES`: Sun, Indoor light, Lamp, Spotlight); any Node can take a **Light** from Add component. The fields are in

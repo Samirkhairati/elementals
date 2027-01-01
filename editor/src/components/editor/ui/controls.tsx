@@ -111,7 +111,7 @@ export function InfoTip({ children, label = 'More info', className, width = 260 
             <div
               ref={bubble}
               role="tooltip"
-              style={{ position: 'fixed', left: pos.left, top: pos.top, width: 260 }}
+              style={{ position: 'fixed', left: pos.left, top: pos.top, width }}
               className="z-[200] rounded-md border border-border bg-popover p-2 text-ed-label leading-4 text-popover-foreground shadow-lg"
             >
               {children}
@@ -564,6 +564,15 @@ export function useAnimationClock(running: boolean): number {
 /** Related values on one line: `W [32] × H [48]`. */
 export function FieldRow({ children, className }: { children: React.ReactNode; className?: string }) {
   return <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', className)}>{children}</div>
+}
+
+/** A field with two numbers side by side (width and height, x and y), each half of the control column: give them a `unit`. */
+export function PairField({ children, ...field }: Omit<FieldProps, 'stack'>) {
+  return (
+    <Field {...field}>
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-1.5">{children}</div>
+    </Field>
+  )
 }
 
 /** A slider and its number together (fps, speed, scale). */

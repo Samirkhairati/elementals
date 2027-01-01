@@ -12,7 +12,11 @@ import { platformCovers } from "./PlatformSystem";
 import { GAME_CONSTANTS } from "@/constants/game";
 import { CollisionSystem } from "@/world/CollisionSystem";
 import { WalkOnComponent } from "../components/WalkOnComponent";
-import { isUsableShape, pointInShape, shapeBlocksMove, translatePoints } from "@shared/collisionShapes.ts";
+import type { MovementAt, TileMovement } from "@shared/tileMovement.ts";
+import { ClimbWallComponent, LevelComponent } from "../components/BridgeComponent";
+import { GROUND, bridgeAround, deckBlocks, deckUnder, decksOf, edgeBlocks, footingAt, groundPart, meetsAt, type Body, type Deck, type Footing } from "../bridges";
+import { traversalBox } from "@shared/engine/traversal.ts";
+import { isUsableShape, pointInShape, pointsBounds, shapeBlocksMove, translatePoints } from "@shared/collisionShapes.ts";
 
 /** The world-space polygon of a solid polygon collider, or null for a box / an unusable shape. */
 export function worldShape(transform: TransformComponent, collider: ColliderComponent) {
@@ -69,6 +73,9 @@ export interface MoverBox {
   offsetY: number;
 }
 
+/** A mover that steps tile by tile: only its anchor counts at the edges of a bridge. */
+const ANCHOR_ONLY: MoverBox = { halfW: 0, height: 0, offsetX: 0, offsetY: 0 };
+
 /** A mover's box against walls: its Collider box, else the feet box. */
 export function moverBox(collider: Pick<ColliderComponent, "shape" | "width" | "height" | "offsetX" | "offsetY"> | undefined): MoverBox {
   if (collider && hasBodyBox(collider)) return { halfW: collider.width / 2, height: collider.height, offsetX: collider.offsetX, offsetY: collider.offsetY };
@@ -81,6 +88,29 @@ function spread(from: number, length: number, step = 16): number[] {
   return Array.from({ length: n + 1 }, (_, i) => from + (length * i) / n);
 }
 
+/** A solid body as the tests of a move need it, worked out once. */
+interface SolidBody {
+  entity: Entity;
+  transform: TransformComponent;
+  collider: ColliderComponent;
+  character: boolean;
+  /** Its Collider box (meaningless for a polygon). */
+  box: Box;
+  /** Its polygon on the map; null for a box. */
+  shape: ReturnType<typeof worldShape>;
+}
+
+/** What can be in the way inside an area of the map: the solid bodies, the climbable walls, and the map's bridges. */
+interface Surroundings {
+  world: World;
+  area: Box;
+  decks: readonly Deck[];
+  bodies: SolidBody[];
+  walls: { entity: Entity; box: Box }[];
+}
+
+const touches = (a: Box, b: Box) => a.left <= b.right && b.left <= a.right && a.top <= b.bottom && b.top <= a.bottom;
+const contains = (a: Box, b: Box) => a.left <= b.left && a.right >= b.right && a.top <= b.top && a.bottom >= b.bottom;
 const overlaps = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 /** How far apart two boxes' middles are (to let a character that already overlaps another walk away from it). */
 const gap = (a: Box, b: Box) => Math.hypot((a.left + a.right - b.left - b.right) / 2, (a.top + a.bottom - b.top - b.bottom) / 2);
@@ -103,7 +133,6 @@ export class SpatialSystem extends System {
     }
   }
 
-  /** Tells the kind of ground of each tile, so an entity that may walk on a kind (`WalkOnComponent`) can step onto it. */
   /**
    * Past a connected edge of the map (docs/map-connections-plan.md): `who` (the player) may step onto a point outside the
    * map where `walkable` says the neighbour's own collision lets it stand. Null = the map's edge stops everyone.
@@ -114,6 +143,15 @@ export class SpatialSystem extends System {
 
   private beyond: { who: Entity; walkable(x: number, y: number): boolean } | null = null;
 
+  /** How the ground moves who walks on it (slopes, ledges, climbs; world/tileMoves.ts); null = no tile of the map does. */
+  public tileMoves: MovementAt | null = null;
+
+  /** The movement of the ground at a point in map pixels (undefined = plain ground). */
+  public movementAt(x: number, y: number): TileMovement | undefined {
+    return this.tileMoves?.(x, y);
+  }
+
+  /** Tells the kind of ground of each tile, so an entity that may walk on a kind (`WalkOnComponent`) can step onto it. */
   public setTerrain(fn: ((col: number, row: number) => string) | null): void {
     this.terrainAt = fn;
   }
@@ -134,16 +172,110 @@ export class SpatialSystem extends System {
 
   public update(world: World, _delta: number): void {
     this.currentWorld = world;
+    this.bridgesOfBodies.clear();
   }
 
-  public isWalkable(x: number, y: number, ignoreEntityId?: Entity, worldOverride?: World): boolean {
+  // ── what is around a move ──
+
+  /** The surroundings kept while `near` runs. */
+  private held: Surroundings | null = null;
+
+  /**
+   * Runs `fn`, which tests many moves in `area` while nothing but the mover moves: what is there is looked up once. A test that
+   * reaches out of the area still sees everything.
+   */
+  public near<T>(world: World, area: Box, fn: () => T): T {
+    const was = this.held;
+    this.held = this.lookAround(world, area);
+    try {
+      return fn();
+    } finally {
+      this.held = was;
+    }
+  }
+
+  private around(world: World, area: Box): Surroundings {
+    return this.held?.world === world && contains(this.held.area, area) ? this.held : this.lookAround(world, area);
+  }
+
+  /** The map's bridges, the highest first. */
+  private decks(world: World): readonly Deck[] {
+    return this.held?.world === world ? this.held.decks : decksOf(world);
+  }
+
+  private lookAround(world: World, area: Box): Surroundings {
+    const bodies: SolidBody[] = [];
+    for (const [entity, transform, collider] of world.view(TransformComponent, ColliderComponent)) {
+      if (!collider.isSolid) continue;
+      const character = isCharacter(world, entity);
+      const shape = worldShape(transform, collider);
+      const box = colliderBox(transform, collider);
+      const reach = shape ? [pointsBounds(shape.points)] : [box];
+      if (character) reach.push(...this.characterBoxes(world, entity, transform, true));
+      if (reach.some((b) => touches(b, area))) bodies.push({ entity, transform, collider, character, box, shape });
+    }
+    const walls = world.view(TransformComponent, ClimbWallComponent).map(([entity, t, wall]) => ({ entity, box: traversalBox(wall.props, t) }));
+    return { world, area, decks: this.decks(world), bodies, walls: walls.filter((w) => touches(w.box, area)) };
+  }
+
+  // ── bridges (ecs/bridges.ts) ──
+
+  /** The bridge of each body that does not walk, looked up once a frame (null = the ground). */
+  private readonly bridgesOfBodies = new Map<Entity, Entity | null>();
+
+  /** The bridge a body is on; null on the ground. */
+  private bridgeOfBody(world: World, entity: Entity): Entity | null {
+    const level = world.getComponent(entity, LevelComponent);
+    if (level) return level.bridge;
+    let on = this.bridgesOfBodies.get(entity);
+    if (on === undefined) this.bridgesOfBodies.set(entity, (on = bridgeAround(world, entity)));
+    return on;
+  }
+
+  /** The bridge `mover` was on when that was last looked at, and where it stood then. */
+  private standing(world: World, mover: Entity): { on: Entity | null; at: { x: number; y: number } } | null {
+    const level = world.getComponent(mover, LevelComponent);
+    if (level) return { on: level.bridge, at: { x: level.lastX, y: level.lastY } };
+    const t = world.getComponent(mover, TransformComponent);
+    return t ? { on: this.bridgeOfBody(world, mover), at: t } : null;
+  }
+
+  /** What `mover` would stand on with its anchor at (x, y): the ground, or a bridge it walks onto or is on. */
+  private footing(world: World, decks: readonly Deck[], mover: Entity | undefined, x: number, y: number, body: Body = ANCHOR_ONLY): Footing {
+    const was = decks.length > 0 && mover !== undefined ? this.standing(world, mover) : null;
+    return was ? footingAt(decks, was.on, was.at, { x, y }, body) : GROUND;
+  }
+
+  /** Whether an edge of a bridge (a rail, or an End seen from under it) stops `mover` on its way between two anchors. */
+  public edgeStops(mover: Entity, fromX: number, fromY: number, toX: number, toY: number, worldOverride?: World, body: Body = ANCHOR_ONLY): boolean {
     const world = worldOverride ?? this.currentWorld;
+    const decks = world ? this.decks(world) : [];
+    const was = world && decks.length > 0 ? this.standing(world, mover) : null;
+    return was !== null && edgeBlocks(decks, was.on, { x: fromX, y: fromY }, { x: toX, y: toY }, body);
+  }
+
+  /** How the ground moves `entity`: nothing does on a bridge. */
+  public movesOf(world: World, entity: Entity): MovementAt | null {
+    if (!this.tileMoves || this.decks(world).length === 0) return this.tileMoves;
+    return this.bridgeOfBody(world, entity) === null ? this.tileMoves : null;
+  }
+
+  /**
+   * Whether something may stand at the point (x, y). `ignoreEntityId` = who asks, with its anchor there (or, for a point of its
+   * body, at `footing`'s place).
+   */
+  public isWalkable(x: number, y: number, ignoreEntityId?: Entity, worldOverride?: World, footing?: Footing): boolean {
+    const world = worldOverride ?? this.currentWorld;
+    const decks = world ? (footing?.decks ?? this.decks(world)) : [];
+    const at = footing ?? (world ? this.footing(world, decks, ignoreEntityId, x, y) : GROUND);
+    const deck = at.decks.length > 0 ? deckUnder(at, x, y) : undefined;
+    if (deck && deckBlocks(deck, x, y)) return false;
 
     // 0. Past a connected edge: the neighbour's collision decides (only for the player; nothing else of this map is there)
-    if (this.beyond && ignoreEntityId === this.beyond.who && this.collisionSystem.isOutside(x, y)) return this.beyond.walkable(x, y);
+    if (!deck && this.beyond && ignoreEntityId === this.beyond.who && this.collisionSystem.isOutside(x, y)) return this.beyond.walkable(x, y);
 
     // 1. Static tilemap collision (a platform standing still may open its tiles: a bridge over water)
-    if (!this.collisionSystem.isWalkable(x, y) && !(world && (this.platformFloor(world, x, y) || (this.mayWalkOn(world, ignoreEntityId, x, y) && this.collisionSystem.isWalkable(x, y, true))))) {
+    if (!deck && !this.collisionSystem.isWalkable(x, y) && !(world && (this.platformFloor(world, x, y) || (this.mayWalkOn(world, ignoreEntityId, x, y) && this.collisionSystem.isWalkable(x, y, true))))) {
       return false;
     }
 
@@ -151,23 +283,26 @@ export class SpatialSystem extends System {
 
     // 2. Dynamic entity collision (a character against another character: see `characterBlocks`)
     const moverIsCharacter = isCharacter(world, ignoreEntityId);
-    const dynamicColliders = world.view(TransformComponent, ColliderComponent);
-    for (const [entity, transform, collider] of dynamicColliders) {
-      if (entity === ignoreEntityId || !collider.isSolid) continue;
-      if (moverIsCharacter && isCharacter(world, entity)) continue;
+    const { bodies, walls, decks: all } = this.around(world, { left: x, right: x, top: y - 1, bottom: y });
+    const bridges = all.length > 0;
+    for (const { entity, collider, character, box, shape } of bodies) {
+      if (entity === ignoreEntityId || (moverIsCharacter && character)) continue;
+      if (bridges && this.bridgeOfBody(world, entity) !== (deck?.entity ?? null)) continue;
 
       if (collider.shape === "polygon") {
-        const shape = worldShape(transform, collider);
         if (shape && pointInShape(shape, x, y - 1)) return false;
         continue;
       }
 
-      const { left, right, top, bottom } = colliderBox(transform, collider);
-
       // The top edge is exclusive: a one-tile (32px) box must not block the bottom-centre of the tile above it.
-      if (x >= left && x <= right && y > top && y <= bottom) {
+      if (x >= box.left && x <= box.right && y > box.top && y <= box.bottom) {
         return false;
       }
+    }
+
+    // 3. A climbable wall is a wall (one climbs over it, see the MovementSystem)
+    for (const { entity, box } of walls) {
+      if (x >= box.left && x <= box.right && y > box.top && y <= box.bottom && (!bridges || this.bridgeOfBody(world, entity) === (deck?.entity ?? null))) return false;
     }
 
     return true;
@@ -201,14 +336,17 @@ export class SpatialSystem extends System {
     halfW: number = FEET_HALF_WIDTH,
     feetH: number = FEET_HEIGHT,
     ignoreEntityId?: Entity,
-    worldOverride?: World
+    worldOverride?: World,
+    footing?: Footing
   ): boolean {
+    const world = worldOverride ?? this.currentWorld;
+    const at = footing ?? (world ? this.footing(world, this.decks(world), ignoreEntityId, targetX, targetY, { halfW, height: feetH, offsetX: 0, offsetY: 0 }) : GROUND);
     // The box's corners and the middle of its bottom, and points along its edges when it is bigger than half a tile.
-    if (!this.isWalkable(targetX, targetY, ignoreEntityId, worldOverride)) return false;
+    if (!this.isWalkable(targetX, targetY, ignoreEntityId, worldOverride, at)) return false;
     for (const y of spread(targetY - feetH, feetH)) {
       const edge = y === targetY || y === targetY - feetH;
       for (const x of edge ? spread(targetX - halfW, halfW * 2) : [targetX - halfW, targetX + halfW]) {
-        if (!this.isWalkable(x, y, ignoreEntityId, worldOverride)) return false;
+        if (!this.isWalkable(x, y, ignoreEntityId, worldOverride, at)) return false;
       }
     }
     return true;
@@ -223,9 +361,11 @@ export class SpatialSystem extends System {
     const box = moverBox(world?.getComponent(mover, ColliderComponent));
     const ox = box.offsetX;
     const oy = box.offsetY;
+    const footing = world ? this.footing(world, this.decks(world), mover, toX, toY, box) : GROUND;
     return (
-      this.canMoveTo(toX + ox, toY + oy, box.halfW, box.height, mover, worldOverride) &&
-      !this.stepBlocked(fromX + ox, fromY + oy, toX + ox, toY + oy, mover, worldOverride, box.halfW, box.height) &&
+      !this.edgeStops(mover, fromX, fromY, toX, toY, worldOverride, box) &&
+      this.canMoveTo(toX + ox, toY + oy, box.halfW, box.height, mover, worldOverride, footing) &&
+      !this.stepBlocked(fromX + ox, fromY + oy, toX + ox, toY + oy, mover, worldOverride, box.halfW, box.height, footing) &&
       !this.characterBlocks(mover, toX, toY, worldOverride, fromX, fromY)
     );
   }
@@ -239,15 +379,23 @@ export class SpatialSystem extends System {
     ignoreEntityId?: Entity,
     worldOverride?: World,
     halfW: number = FEET_HALF_WIDTH,
-    feetH: number = FEET_HEIGHT
+    feetH: number = FEET_HEIGHT,
+    footing?: Footing
   ): boolean {
-    if (this.collisionSystem.shapesBlockMove(fromX, fromY, toX, toY, halfW, feetH)) return true;
     const world = worldOverride ?? this.currentWorld;
+    const at = footing ?? (world ? this.footing(world, this.decks(world), ignoreEntityId, toX, toY, { halfW, height: feetH, offsetX: 0, offsetY: 0 }) : GROUND);
+    // The map's shapes are on the ground: only what of the box is there meets them.
+    const ground = groundPart(at, { left: toX - halfW, right: toX + halfW, top: toY - feetH, bottom: toY });
+    if (ground) {
+      const [x, y] = [(ground.left + ground.right) / 2, ground.bottom];
+      if (this.collisionSystem.shapesBlockMove(x - (toX - fromX), y - (toY - fromY), x, y, (ground.right - ground.left) / 2, ground.bottom - ground.top)) return true;
+    }
     if (!world) return false;
-    for (const [entity, transform, collider] of world.view(TransformComponent, ColliderComponent)) {
-      if (entity === ignoreEntityId || !collider.isSolid) continue;
-      const shape = worldShape(transform, collider);
-      if (shape && shapeBlocksMove(shape, fromX, fromY, toX, toY, halfW, feetH)) return true;
+    const { bodies, decks } = this.around(world, { left: Math.min(fromX, toX) - halfW, right: Math.max(fromX, toX) + halfW, top: Math.min(fromY, toY) - feetH, bottom: Math.max(fromY, toY) });
+    for (const { entity, shape } of bodies) {
+      if (!shape || entity === ignoreEntityId) continue;
+      if (decks.length > 0 && !meetsAt(at, this.bridgeOfBody(world, entity))) continue;
+      if (shapeBlocksMove(shape, fromX, fromY, toX, toY, halfW, feetH)) return true;
     }
     return false;
   }
@@ -293,11 +441,14 @@ export class SpatialSystem extends System {
     const to = characterBox(moverCollider, toX, toY);
     const from = fromX !== undefined && fromY !== undefined ? characterBox(moverCollider, fromX, fromY) : null;
     const behindToo = !this.walksFreely(world, mover);
-    for (const [entity, transform, collider] of world.view(TransformComponent, ColliderComponent)) {
-      if (entity === mover || !collider.isSolid) continue;
+    const { bodies, decks } = this.around(world, to);
+    const footing = this.footing(world, decks, mover, toX, toY, moverBox(moverCollider));
+    for (const { entity, transform, collider, character, box: body } of bodies) {
+      if (entity === mover) continue;
+      if (decks.length > 0 && !meetsAt(footing, this.bridgeOfBody(world, entity))) continue;
       let boxes: Box[];
-      if (isCharacter(world, entity)) boxes = this.characterBoxes(world, entity, transform, behindToo);
-      else if (objects && collider.shape !== "polygon" && !world.hasComponent(entity, PlatformComponent)) boxes = [colliderBox(transform, collider)];
+      if (character) boxes = this.characterBoxes(world, entity, transform, behindToo);
+      else if (objects && collider.shape !== "polygon" && !world.hasComponent(entity, PlatformComponent)) boxes = [body];
       else continue;
       for (const box of boxes) {
         if (!overlaps(to, box)) continue;
@@ -320,6 +471,7 @@ export class SpatialSystem extends System {
     worldOverride?: World
   ): boolean {
     return (
+      !(ignoreEntityId !== undefined && this.edgeStops(ignoreEntityId, fromX, fromY, toX, toY, worldOverride)) &&
       this.canMoveTo(toX, toY, halfW, feetH, ignoreEntityId, worldOverride) &&
       !this.stepBlocked(fromX, fromY, toX, toY, ignoreEntityId, worldOverride, halfW, feetH) &&
       !(ignoreEntityId !== undefined && this.characterBlocks(ignoreEntityId, toX, toY, worldOverride, fromX, fromY))

@@ -34,6 +34,8 @@ export interface AttachedImagesOptions {
   spriteDepth?: (entity: Entity) => number | undefined;
   /** Depth of something at Transform `depth` standing at `y` among the characters (RenderBridgeSystem's y-sorting). */
   sortDepth?: (depth: number, y: number, box: DepthRect) => number;
+  /** The depth of a picture of an entity after the bridges it is under (ecs/bridges.ts). */
+  underBridges?: (entity: Entity, depth: number) => number;
 }
 
 /** The box a picture covers with its origin at (x, y). */
@@ -91,12 +93,13 @@ export class AttachedImagesSystem extends System {
       if ((a.image.angle ?? 0) !== deg) a.image.setAngle?.(deg);
       const shown = entityShown(world, parent);
       if (a.image.visible !== shown) a.image.setVisible?.(shown);
+      const under = (depth: number) => this.options.underBridges?.(parent, depth) ?? depth;
       const base = this.options.spriteDepth?.(parent);
       if (base !== undefined) {
-        const depth = base + DEPTH_STEP * (a.order + 1);
+        const depth = under(base + DEPTH_STEP * (a.order + 1));
         if (a.image.depth !== depth) a.image.setDepth(depth);
       } else if (a.def.ySort && this.options.sortDepth) {
-        const depth = this.options.sortDepth(t.depth, p.y, imageBox(a.image, a.def, p.x, p.y)) + DEPTH_STEP * a.order;
+        const depth = under(this.options.sortDepth(t.depth, p.y, imageBox(a.image, a.def, p.x, p.y)) + DEPTH_STEP * a.order);
         if (a.image.depth !== depth) a.image.setDepth(depth);
       }
     }

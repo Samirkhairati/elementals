@@ -1,5 +1,5 @@
 import { Scene } from "phaser";
-import { anchorToTile, isRecord, normalizeVarDecls, tileToAnchor, type EngineEntity } from "@shared/engine/index.ts";
+import { anchorToTile, commandsToGraph, createCommand, isRecord, normalizeVarDecls, tileToAnchor, type EngineEntity } from "@shared/engine/index.ts";
 import { GAME_CONSTANTS } from "@/constants/game";
 import { settingsStore } from "@/core/SettingsStore";
 import { gameState } from "@/core/GameState";
@@ -42,6 +42,7 @@ import {
   RouteSystem,
   AnimationSystem,
   RenderBridgeSystem,
+  spriteBox,
   hydrateMapEntities,
   spawnPlayer,
   type Entity,
@@ -66,6 +67,12 @@ import { dashes, entityColliderView, mapColliderView, rectCorners, type Collider
 import { ToolView } from "@/world/toolView";
 import { shadowPicturesOf } from "@/world/stillMap";
 import { GridMovementComponent } from "@/ecs/components/GridMovementComponent";
+import { HopComponent } from "@/ecs/components/HopComponent";
+import { BridgeComponent, LevelComponent } from "@/ecs/components/BridgeComponent";
+import { BridgeSystem } from "@/ecs/systems/BridgeSystem";
+import { standsIn } from "@shared/engine/traversal.ts";
+import { bridgeOf, decksOf, depthUnderBridges } from "@/ecs/bridges";
+import { layBridges } from "@/world/bridgeDecks";
 import { FreeMovementComponent } from "@/ecs/components/FreeMovementComponent";
 import { setEntityFacing } from "@/sprites/spriteState";
 import { EventRuntime } from "@/events/EventRuntime";
@@ -89,7 +96,7 @@ import { projectRegistry } from "@/scripting/projectScripts";
 import { resourceKey, sceneKey } from "@/data/gameData";
 import { SceneSpawner, readSceneFile } from "@/world/sceneSpawner";
 import { pickedPlayerScene, playerSceneCharacters } from "@/world/playerScene";
-import { GameSaves } from "@/core/saveGame";
+import { GameSaves, type SavedPlayer } from "@/core/saveGame";
 import { getEntityFacing } from "@/sprites/spriteState";
 
 const FADE_MS = 250;
@@ -281,6 +288,14 @@ export class Game extends Scene {
     this.triggerSystem.setSightWalls((x, y) => this.spatialSystem.isWall(x, y));
     this.triggerSystem.setTerrain((col, row) => this.mapSystem.terrain.kindAt(col, row));
     this.triggerSystem.attach();
+    // Climbable walls: the player's need a switch, or the action key.
+    this.triggerSystem.onUnusedAction = (world, player) => void this.movementSystem.climbByAction(world, player);
+    this.movementSystem.climbRules = {
+      allowed: ({ needs }) => needs === "" || this.runtime.flags.getSwitch(needs),
+      refused: (wall, player, { otherwise }) => {
+        if (otherwise.trim() !== "") void this.runtime.runGraph(commandsToGraph([createCommand("showText", { text: otherwise })]), wall, { other: player, blocking: true });
+      },
+    };
 
     this.world.addSystem(this.spatialSystem);
     this.world.addSystem(this.inputSystem);
@@ -292,6 +307,8 @@ export class Game extends Scene {
     this.world.addSystem(new PlatformSystem());
     // Entities and pictures inside an entity travel with it (moved after movement, drawn after the bridge).
     this.world.addSystem(new ParentFollowSystem());
+    // Who is on which bridge, once everyone has moved.
+    this.world.addSystem(new BridgeSystem());
     this.world.addSystem(this.triggerSystem);
     this.world.addSystem(this.animationSystem);
     this.world.addSystem(this.renderBridgeSystem);
@@ -303,7 +320,7 @@ export class Game extends Scene {
         }),
       ),
     );
-    this.world.addSystem(new AttachedImagesSystem({ items: () => this.imageLayers.items, spriteDepth: (e) => this.renderBridgeSystem.getSprite(e)?.depth, sortDepth: (d, y, box) => this.imageLayers.ySort.entityDepth(d, y, box) }));
+    this.world.addSystem(new AttachedImagesSystem({ items: () => this.imageLayers.items, spriteDepth: (e) => this.renderBridgeSystem.getSprite(e)?.depth, sortDepth: (d, y, box) => this.imageLayers.ySort.entityDepth(d, y, box), underBridges: (e, depth) => this.underBridges(e, depth) }));
 
     // Plugins: after the engine's systems and before the first map, so their handlers and systems see it load.
     this.gamePlugins = new PluginHost({ manifests: INSTALLED_PLUGINS, plugins: GAME_PLUGINS, bundle: this.cache.json.get(MANIFEST_KEYS.plugins), texts: gameTexts });
@@ -336,7 +353,12 @@ export class Game extends Scene {
       player: () => {
         const player = this.playerEntity;
         const t = player === undefined ? undefined : this.world.getComponent(player, TransformComponent);
-        return player === undefined || !t ? null : { x: t.x, y: t.y, facing: getEntityFacing(this.world, player) ?? "down" };
+        // In the air over a ledge: where it lands.
+        const hop = player === undefined ? undefined : this.world.getComponent(player, HopComponent);
+        const on = player === undefined || hop ? null : bridgeOf(this.world, player);
+        const level = on === null ? 0 : (this.world.getComponent(on, BridgeComponent)?.props.level ?? 0);
+        const onBridges = this.world.query(BridgeComponent).length > 0;
+        return player === undefined || !t ? null : { x: hop?.toX ?? t.x, y: hop?.toY ?? t.y, facing: getEntityFacing(this.world, player) ?? "down", ...(onBridges ? { level } : {}) };
       },
       flags: { toJSON: () => this.runtime.flags.toJSON(), reset: () => this.runtime.flags.reset(), load: (snap) => this.runtime.flags.load(snap) },
       inventory: this.runtime.inventory,
@@ -557,6 +579,7 @@ export class Game extends Scene {
     this.showLooks(map, rawMapData);
 
     this.spatialSystem.setMap(map);
+    this.spatialSystem.tileMoves = this.mapSystem.tileMoves;
 
     // Clear ECS world on map transition
     this.world.clear();
@@ -574,6 +597,7 @@ export class Game extends Scene {
       ...legacyInteractableEntities(rawMapData),
     ];
     hydrateMapEntities(this.world, entityDefs);
+    layBridges(this.world, rawMapData, { tileLayers: this.mapSystem.tileLayers, pictures: this.imageLayers.items });
     this.enterConnectedMaps(mapKey, mapProps?.playerZ);
     // The variables the map and its nodes declare start at their initial values (values already set keep theirs).
     this.declareVars(mapKey, { vars: rawMapData?.vars, entities: [...spawned.defs, ...entityDefs] });
@@ -809,14 +833,29 @@ export class Game extends Scene {
   }
 
   /** A loaded game's map: faded like a warp, the player on the saved pixel facing as saved. */
-  private async enterSavedMap(mapKey: string, at: { x: number; y: number; facing: string }): Promise<void> {
+  private async enterSavedMap(mapKey: string, at: SavedPlayer): Promise<void> {
     const never = new AbortController().signal;
     await this.cameraEffects.fade("out", FADE_MS, never);
     await this.characters.ensure(this.charactersOf(mapKey));
     const tileSize = GAME_CONSTANTS.TILE_SIZE;
     const facing = (["down", "up", "left", "right"] as const).find((f) => f === at.facing);
     this.switchMap(mapKey, { col: Math.floor(at.x / tileSize), row: Math.floor((at.y - 1) / tileSize), anchor: { x: at.x, y: at.y }, ...(facing ? { facing } : {}) });
+    this.putOnLevel(at.level);
     void this.cameraEffects.fade("in", FADE_MS, never);
+  }
+
+  /** The player as saved: on the ground or on the bridge of that height (a save from before bridges: on the one that is there). */
+  private putOnLevel(level: number | undefined): void {
+    const own = this.playerEntity === undefined ? undefined : this.world.getComponent(this.playerEntity, LevelComponent);
+    if (!own || level === undefined) return;
+    own.bridge = level === 0 ? null : (decksOf(this.world).find((d) => d.level === level && standsIn(d, own.lastX, own.lastY))?.entity ?? null);
+  }
+
+  /** The depth of a picture of `entity` once the bridges it is under are counted. */
+  private underBridges(entity: Entity, depth: number): number {
+    const t = this.world.getComponent(entity, TransformComponent);
+    const sprite = this.renderBridgeSystem.getSprite(entity);
+    return t ? depthUnderBridges(this.world, decksOf(this.world), entity, t, depth, sprite && spriteBox(sprite)) : depth;
   }
 
   /** Same-map warp: moves the player to a tile without reloading the map (NPCs keep their state). */
@@ -1029,7 +1068,7 @@ export class Game extends Scene {
       const c = this.mapSystem.collisions;
       this.mapColliders = { map: this.currentMapKey, view: mapColliderView({ tileSize: ts, grid: c.collisionGrid, isWall: (col, row) => c.collisionTileAt(col, row), shapes: c.staticShapes, bounds: c.bounds }) };
     }
-    const colours: Record<ColliderKind, number> = { wall: 0xef4444, edge: 0x9ca3af, body: 0xf97316, character: 0xe879f9, feet: 0xfacc15, area: 0x38bdf8 };
+    const colours: Record<ColliderKind, number> = { wall: 0xef4444, edge: 0x9ca3af, body: 0xf97316, character: 0xe879f9, feet: 0xfacc15, area: 0x38bdf8, climb: 0xa78bfa, "bridge-end": 0x22c55e, "bridge-rail": 0xef4444, "bridge-drop": 0xf97316 };
     const px = 1.5 / this.cameras.main.zoom; // about a screen pixel and a half at any zoom
     const draw = (view: ColliderView) => {
       for (const r of view.rects) {

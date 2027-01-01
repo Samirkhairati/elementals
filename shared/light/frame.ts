@@ -6,6 +6,7 @@ import type { SunSettings } from '../gameSettings.ts';
 import { RAY_HEIGHT_MIN } from '../engine/light.ts';
 import type { LightProps } from '../engine/types.ts';
 import type { ShadowBox, ShadowOval, ShadowPicture } from '../engine/shadowBody.ts';
+import type { DeckShadow } from './bridgeShadow.ts';
 import { deepEqual } from '../engine/util.ts';
 import type { SunLight } from '../sun.ts';
 import type { Rect } from './mesh.ts';
@@ -129,6 +130,8 @@ export interface LightFrame {
   pictures: readonly LightPicture[];
   /** Soft spots under things, whatever the light. */
   ovals: readonly ShadowOval[];
+  /** What the bridges throw (absent = there are none). */
+  decks?: readonly DeckShadow[];
   sun: SunLight;
   softness: number;
   /** null = no Light of the kind Sun: shadows only. */
@@ -301,6 +304,7 @@ export function sameLight(a: LightFrame, b: LightFrame): boolean {
     a.level.some((v) => v < 0.998) === b.level.some((v) => v < 0.998) &&
     deepEqual(a.lamps, b.lamps) &&
     deepEqual(a.boxes, b.boxes) &&
+    deepEqual(a.decks ?? [], b.decks ?? []) &&
     a.pictures.length === b.pictures.length &&
     // (two textures look alike to deepEqual)
     a.pictures.every((p, i) => p.texture === b.pictures[i].texture && deepEqual(p, b.pictures[i]))
@@ -308,10 +312,10 @@ export function sameLight(a: LightFrame, b: LightFrame): boolean {
 }
 
 /** Whether a frame draws anything at all. */
-export function lightsAnything(f: Pick<LightFrame, 'boxes' | 'pictures' | 'ovals' | 'sun' | 'sky' | 'rays' | 'lamps' | 'level'>, read = false): boolean {
+export function lightsAnything(f: Pick<LightFrame, 'boxes' | 'pictures' | 'ovals' | 'decks' | 'sun' | 'sky' | 'rays' | 'lamps' | 'level'>, read = false): boolean {
   const things = f.boxes.length > 0 || f.pictures.length > 0;
   // the light map holds the heights of things, whether anything shines or not
   if (read && things) return true;
-  if ((f.sun.strength > 0 && things) || f.ovals.length > 0 || f.rays !== null || f.lamps.length > 0 || f.level.some((v) => v < 0.998)) return true;
+  if ((f.sun.strength > 0 && (things || (f.decks?.length ?? 0) > 0)) || f.ovals.length > 0 || f.rays !== null || f.lamps.length > 0 || f.level.some((v) => v < 0.998)) return true;
   return f.sky !== null && (f.sky.clouds !== null || f.sky.mist !== null || f.sky.dust !== null || (f.sky.rim > 0 && things));
 }

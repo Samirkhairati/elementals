@@ -73,7 +73,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Tile Valley",
-                      "text": "Six yards around one road. Above it: a garden, a meadow, cliffs. Below it: a studio for pictures and looks, trails, concrete works. Each sign says how its corner is made."
+                      "text": "Six yards around one road. Above it: a garden, a meadow, cliffs. Below it: a studio for pictures and looks, trails, concrete works. South of them all: a wall to climb, ledges, bridges. Each sign says how its corner is made."
                     },
                     "out": {
                       "next": "6f10d4bc-fd09-44d5-9fa3-ef5b1f48fb3d"
@@ -3040,6 +3040,105 @@
       }
     },
     {
+      "id": "scene/59f47527-87e3-4792-9438-e0f04a00dc3e",
+      "name": "Sign: Sideways stairs",
+      "x": 1728,
+      "y": 832,
+      "components": {
+        "Transform": {
+          "x": 1728,
+          "y": 832,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "eeb059ae-d16e-4b85-bb19-05df164a1cf4",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "fee9118f-674e-4e3a-b829-9c0675b933e4",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "865f047d-d5ea-43d0-a3f2-e4688ce50f9f"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "865f047d-d5ea-43d0-a3f2-e4688ce50f9f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Sideways stairs",
+                      "text": "Walk sideways on the stairs: you go up or down with the steps. Their tiles have the Movement \"Slope\" (Database › Tilesets › Select), up to the left, 32 px for every tile."
+                    },
+                    "out": {
+                      "next": "3726581f-304b-44e3-ab33-3c8a24097a6c"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "3726581f-304b-44e3-ab33-3c8a24097a6c",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Sideways stairs",
+                      "text": "Stairs that go straight up the screen need none of that: they are only tiles that do not block."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "scene/1b7198f4-9650-4fd1-ac1a-f9d414d67721",
       "name": "Sign: Walkway",
       "x": 1632,
@@ -3122,6 +3221,1079 @@
               "appearance": {}
             }
           ]
+        }
+      }
+    },
+    {
+      "id": "scene/57cfa0fb-0fd8-484f-87ea-b3e3d0271256",
+      "name": "Sign: Ladder and vines",
+      "x": 704,
+      "y": 1312,
+      "components": {
+        "Transform": {
+          "x": 704,
+          "y": 1312,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e1810cc6-c52e-4634-9bb1-1cb3ed13a11a",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "7e6b9226-7762-49cd-bfd1-4e151c367b22",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "26387b27-3ccb-4f88-b77f-ebca7b407195"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "26387b27-3ccb-4f88-b77f-ebca7b407195",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Ladder and vines",
+                      "text": "The wall runs across the whole valley. The ladder and the vines are tiles whose Movement is \"Climb\": you face up on them, and the vines are slower."
+                    },
+                    "out": {
+                      "next": "b0bc680c-d9a0-4f4f-be4a-de74b8b50223"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "b0bc680c-d9a0-4f4f-be4a-de74b8b50223",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Ladder and vines",
+                      "text": "The roads go through it on stairs: tiles that do not block, nothing more."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/7af8a043-3bf9-4e6f-9a7f-09bc50e37f9b",
+      "name": "Climbable wall",
+      "x": 928,
+      "y": 1248,
+      "components": {
+        "Transform": {
+          "x": 928,
+          "y": 1248,
+          "depth": 20,
+          "free": true
+        },
+        "ClimbWall": {
+          "way": "both",
+          "start": "walk",
+          "clip": "",
+          "speed": 60,
+          "needs": "",
+          "otherwise": "",
+          "width": 64,
+          "height": 96,
+          "offsetX": 16,
+          "offsetY": 0
+        }
+      }
+    },
+    {
+      "id": "scene/19f2d2b9-5360-4224-a505-a7745b704977",
+      "name": "Sign: Climbable wall",
+      "x": 1024,
+      "y": 1312,
+      "components": {
+        "Transform": {
+          "x": 1024,
+          "y": 1312,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "757ff61c-b23e-44a5-8ee3-e90054a9c643",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "56ff33a9-e0e2-473c-b268-026fdff89ef3",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "3c5c88de-08ba-41ed-838c-98d9d6ce50c3"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "3c5c88de-08ba-41ed-838c-98d9d6ce50c3",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Climbable wall",
+                      "text": "Walk into the wall with the handholds: you climb it in one go. It is a node (Add Child Node › Climbable Wall) with a box over the part to climb; the art is whatever you put there."
+                    },
+                    "out": {
+                      "next": "16cc2c96-f131-4978-bf06-86765a057ce3"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "16cc2c96-f131-4978-bf06-86765a057ce3",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Climbable wall",
+                      "text": "Selected in the editor, it shows the way up and down and the tiles you get off on, red when something is in the way."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/3b4355a9-674b-4702-a306-65b4e3f6129c",
+      "name": "Climbable wall (needs gear)",
+      "x": 1504,
+      "y": 1248,
+      "components": {
+        "Transform": {
+          "x": 1504,
+          "y": 1248,
+          "depth": 20,
+          "free": true
+        },
+        "ClimbWall": {
+          "way": "both",
+          "start": "action",
+          "clip": "",
+          "speed": 45,
+          "needs": "climbing_gear",
+          "otherwise": "Too smooth to climb with bare hands.",
+          "width": 32,
+          "height": 96,
+          "offsetX": 0,
+          "offsetY": 0
+        }
+      }
+    },
+    {
+      "id": "scene/6d9b19d8-83ef-4e4d-9563-9d0840d6b248",
+      "name": "Climbing gear",
+      "x": 1408,
+      "y": 1312,
+      "components": {
+        "Transform": {
+          "x": 1408,
+          "y": 1312,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/item-ball",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b7d06204-e7b1-4450-a9a7-a69331c82aa5",
+              "name": "Take",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "a7bf81e9-5b38-4c64-b4d1-66a05518f739",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "28aae8e3-85c4-457d-920e-31dabc272b7e"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "28aae8e3-85c4-457d-920e-31dabc272b7e",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "You take the climbing gear."
+                    },
+                    "out": {
+                      "next": "e008f127-3fd3-4dbc-a951-da9b7c19842c"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "e008f127-3fd3-4dbc-a951-da9b7c19842c",
+                    "type": "setVar",
+                    "params": {
+                      "ref": {
+                        "scope": "game",
+                        "type": "bool",
+                        "name": "climbing_gear"
+                      },
+                      "op": "set",
+                      "operand": "const",
+                      "value": true,
+                      "source": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": ""
+                      },
+                      "min": 0,
+                      "max": 10,
+                      "index": 0
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            },
+            {
+              "id": "df17fab0-5536-4e55-90a1-27733afb958d",
+              "name": "Put back",
+              "conditions": [
+                {
+                  "kind": "var",
+                  "ref": {
+                    "scope": "game",
+                    "type": "bool",
+                    "name": "climbing_gear"
+                  },
+                  "op": "==",
+                  "value": true
+                }
+              ],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "eeeba79e-4088-420b-be32-c0ac6d89cf1a",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "fc2fd629-a84b-411a-b8bb-13e1fe2c80ff"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "fc2fd629-a84b-411a-b8bb-13e1fe2c80ff",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "You put the climbing gear back."
+                    },
+                    "out": {
+                      "next": "9a18c5b9-7acb-4b49-9a7d-7a1c8ad734e2"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "9a18c5b9-7acb-4b49-9a7d-7a1c8ad734e2",
+                    "type": "setVar",
+                    "params": {
+                      "ref": {
+                        "scope": "game",
+                        "type": "bool",
+                        "name": "climbing_gear"
+                      },
+                      "op": "set",
+                      "operand": "const",
+                      "value": false,
+                      "source": {
+                        "scope": "game",
+                        "type": "number",
+                        "name": ""
+                      },
+                      "min": 0,
+                      "max": 10,
+                      "index": 0
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/41b6cb5a-1a8b-4325-931b-d1b2963aa1da",
+      "name": "Sign: Only with the gear",
+      "x": 1568,
+      "y": 1312,
+      "components": {
+        "Transform": {
+          "x": 1568,
+          "y": 1312,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "2a6b7008-23b2-495b-87e1-c3e6b35b6f4b",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "ce3cf6e7-31af-425d-97ab-c2edb0af8258",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "e35c3402-0544-4507-9025-2b005b8f0f7f"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e35c3402-0544-4507-9025-2b005b8f0f7f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Only with the gear",
+                      "text": "This wall starts when you press action, and it needs the switch \"Tile Valley: climbing gear\". The ball on the left turns it on and off."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/5e890a40-2088-4b2c-96e7-dddaec5eb5a8",
+      "name": "Sign: Ledges",
+      "x": 64,
+      "y": 1312,
+      "components": {
+        "Transform": {
+          "x": 64,
+          "y": 1312,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e44e8dce-2f5b-41d4-850f-a41069178ccf",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "cd999f62-0d87-4c46-9825-a4feeaa3c638",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "ffb5864a-90c5-4329-9bd8-51c0de0fdffc"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "ffb5864a-90c5-4329-9bd8-51c0de0fdffc",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Ledges",
+                      "text": "Walk into a ledge the way it falls and you hop off it. From below it is a wall: go round. Its tiles have the Movement \"Ledge\", and need no collision."
+                    },
+                    "out": {
+                      "next": "1df56f69-b6ad-4f77-b315-bdbbc773a303"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "1df56f69-b6ad-4f77-b315-bdbbc773a303",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Ledges",
+                      "text": "The two upright ones below are one tile and its flipped copy: one is hopped to the right, the other to the left."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/f6bfe876-e778-4b64-a01a-3a58206ac203",
+      "name": "Sign: Bridges",
+      "x": 704,
+      "y": 1408,
+      "components": {
+        "Transform": {
+          "x": 704,
+          "y": 1408,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "e7564645-634f-403e-9d71-e748c419afd7",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "5450f8a4-eb1f-4d10-a1fc-52c69f3b690c",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "88c517a6-0ab3-4cad-8774-49c9fa417d95"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "88c517a6-0ab3-4cad-8774-49c9fa417d95",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Bridges",
+                      "text": "Walk onto the long bridge from its end and you are on it, over the stream. Walk under it from below and you are under it. Nobody sets that: it is where you came in."
+                    },
+                    "out": {
+                      "next": "0993bd6d-7927-4c02-9552-d1d1eb7646f2"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "0993bd6d-7927-4c02-9552-d1d1eb7646f2",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Bridges",
+                      "text": "Its two long sides are rails: nobody falls off. Something lies under the bridge."
+                    },
+                    "out": {
+                      "next": "db8d2745-2d0b-4d40-a03b-cb2270ce5803"
+                    },
+                    "x": 560,
+                    "y": 0
+                  },
+                  {
+                    "id": "db8d2745-2d0b-4d40-a03b-cb2270ce5803",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Bridges",
+                      "text": "A second bridge of height 2 runs over the first one. Each is a node (Add Child Node › Bridge) with the art of its deck inside."
+                    },
+                    "out": {},
+                    "x": 840,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/48799d04-c1c7-4999-942c-276f3fc3ae50",
+      "name": "Under the bridge",
+      "x": 960,
+      "y": 1440,
+      "components": {
+        "Transform": {
+          "x": 960,
+          "y": 1440,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/pokeball",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "2c0b4eb7-4f5b-4278-a5c9-64026af67cdd",
+              "name": "Find",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "8ed588fc-0cc0-43e6-900c-fea99ddbd69f",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "da887603-be9f-44b0-910e-f7280b9c51d1"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "da887603-be9f-44b0-910e-f7280b9c51d1",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "",
+                      "text": "You found the ball under the bridge. From up there nobody can reach it."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/ab382b4b-0dd9-4f09-a7f3-5551f21c118f",
+      "name": "Long bridge",
+      "x": 736,
+      "y": 1472,
+      "components": {
+        "Transform": {
+          "x": 736,
+          "y": 1472,
+          "depth": 20,
+          "free": true
+        },
+        "Bridge": {
+          "left": "end",
+          "right": "end",
+          "top": "rail",
+          "bottom": "rail",
+          "level": 1,
+          "width": 416,
+          "height": 64,
+          "offsetX": 192,
+          "offsetY": 0
+        }
+      }
+    },
+    {
+      "id": "scene/5ad832eb-3d2e-49ef-ac40-704d91d99d9d",
+      "name": "Angler",
+      "x": 864,
+      "y": 1440,
+      "components": {
+        "Transform": {
+          "x": 864,
+          "y": 1440,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "characters/npc-green",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b080389a-699f-4642-ac08-9c889460f5f3",
+              "name": "Talk",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "322ed5c1-2ab2-44f6-8f3f-499078e918d6",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": true,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "361b1dfa-4efd-4d2a-b3fa-c3c980a20ace"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "361b1dfa-4efd-4d2a-b3fa-c3c980a20ace",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Angler",
+                      "text": "I am inside the bridge's node, so I stand on the bridge. You reach me only from up here."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      },
+      "parent": "scene/ab382b4b-0dd9-4f09-a7f3-5551f21c118f"
+    },
+    {
+      "id": "scene/dce07c0c-538d-4bf4-8623-1e2213b867c4",
+      "name": "High bridge",
+      "x": 1024,
+      "y": 1568,
+      "components": {
+        "Transform": {
+          "x": 1024,
+          "y": 1568,
+          "depth": 20,
+          "free": true
+        },
+        "Bridge": {
+          "left": "rail",
+          "right": "rail",
+          "top": "end",
+          "bottom": "end",
+          "level": 2,
+          "width": 64,
+          "height": 224,
+          "offsetX": 16,
+          "offsetY": 0
+        }
+      }
+    },
+    {
+      "id": "scene/edaf7435-884f-4689-a6f4-0dd8ee728d91",
+      "name": "Sign: A bridge with an open side",
+      "x": 1376,
+      "y": 1408,
+      "components": {
+        "Transform": {
+          "x": 1376,
+          "y": 1408,
+          "depth": 20,
+          "free": true
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "50443db2-48c7-4835-9da8-9adfa0d7b461",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "584b39b9-a0ef-411b-9bad-275df7285e94",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "cb8dce1c-8887-48a5-9d54-927dc482d8eb"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "cb8dce1c-8887-48a5-9d54-927dc482d8eb",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "A bridge with an open side",
+                      "text": "The lower edge of this one is a drop, and has no rail: walk off it and you jump down. From below you walk under it."
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "scene/86f41a3f-a7ad-4716-84a6-b7158a46708b",
+      "name": "Open bridge",
+      "x": 1408,
+      "y": 1472,
+      "components": {
+        "Transform": {
+          "x": 1408,
+          "y": 1472,
+          "depth": 20,
+          "free": true
+        },
+        "Bridge": {
+          "left": "end",
+          "right": "end",
+          "top": "rail",
+          "bottom": "drop",
+          "level": 1,
+          "width": 224,
+          "height": 64,
+          "offsetX": 96,
+          "offsetY": 0
         }
       }
     },

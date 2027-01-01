@@ -87,11 +87,23 @@ drops what is out of range, so an old metadata file reads as defaults and nothin
 * **alternatives**: `{ id, flipH, flipV, transpose, modulate, z, data }`; transpose then the flips, so transpose + flip H is a
   90° turn clockwise (the Turn 90° button). A painted cell stores the id as `alt`.
 
+## Movement (stairs, ledges, ladders)
+
+A tile's `movement` (`shared/tileMovement.ts`) changes how a character moves on it: **slope** (`up` left / right, `rise` px per tile:
+walking sideways also goes up or down), **ledge** (`hop`: hopped off that way, solid from every other) and **climb** (`speed`: the
+character faces up and plays its `climb` bindings). Set it in Select › **Movement** or, for many tiles, the **Paint** tab; **View ›
+Movement** shows it on the map. Flipped alternatives flip it. It counts only while the TileMap's Collision is on; a ledge needs no
+collision of its own. Exported as the tile layer's `moves`, read by `game/src/world/tileMoves.ts` and the `MovementSystem`.
+**Walls along a slope**: give the stairs one on both sides, each a straight line along the slope (a triangle or a cut corner per tile, as in
+`ledgestairs`, made by `.claude/skills/autotiles/tilesets/ledgewall.mjs`); with none at the upper side one walks off it. Walls in steps work
+too: who walks there drifts off a corner that comes up (up to 20 px), and up or down held as well only brings them as near as the way on is clear.
+Stairs straight up the screen need nothing: tiles without collision. Demo: the south yard of Tile Valley.
+
 ## The TileSet editor (Database › Tilesets)
 
 Tabs **Setup** (atlas, merge / split big tiles, the custom data layers), **Select** (the clicked tile's inspector: Rendering,
 Probability, Physics with a polygon editor, Animation, Custom data, Alternatives), **Paint** (pick a property and a value, then
-click or drag over tiles) and **Terrains** (below). Changes save by themselves (debounced) and have their own Undo / Redo
+click or drag over tiles), **Terrains** (below) and **Used by** (the maps and scenes painted with it). Changes save by themselves (debounced) and have their own Undo / Redo
 (`database/TileSetEditor.tsx`, `saveTilesetMeta`).
 The texture origin is set on a small piece of the map (`database/TextureOriginField.tsx`, maths `lib/originView.ts`): the painted cell and
 its anchor (the cell's bottom-left corner, where the picture's goes at 0, 0), the map grid and the tile's own cells; drag or arrow keys.

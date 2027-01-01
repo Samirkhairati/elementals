@@ -59,6 +59,10 @@ export function componentSummary(type: ComponentType, props: PropBag): string {
       if (p.type === 'sun') return !p.shines ? 'no sun' : p.clock ? 'sun, by the clock' : `sun at ${hourLabel(p.hour)}`
       return `${p.type === 'cone' ? 'cone' : 'lamp'}, ${p.radius} px`
     }
+    case 'ClimbWall':
+      return `${props.way === 'up' ? 'up' : props.way === 'down' ? 'down' : 'up and down'}, ${props.start === 'action' ? 'by the action key' : 'by walking'}`
+    case 'Bridge':
+      return `height ${props.level ?? 1}`
     case 'Sound': {
       const p = normalizeProps('Sound', props) as SoundProps
       return p.sound ? `${leafOfId(p.sound)}, ${p.outer} tiles` : 'no sound'

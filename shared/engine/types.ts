@@ -14,7 +14,7 @@ import type { VarCondition, VarDecl } from './variables.ts';
 export type Facing = 'down' | 'up' | 'left' | 'right';
 
 /** Component names used in maps (`entity.components[<name>]`). */
-export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event' | 'Script' | 'Camera' | 'ShadowBody' | 'Light' | 'Sound' | 'SoundZone';
+export type ComponentType = 'Transform' | 'Sprite' | 'Collider' | 'Area' | 'Movement' | 'Sight' | 'Event' | 'Script' | 'Camera' | 'ShadowBody' | 'Light' | 'ClimbWall' | 'Bridge' | 'Sound' | 'SoundZone';
 
 /** Names that existed before schemaVersion 2; accepted on load and converted by `migrateEntity`. */
 export type LegacyComponentType =
@@ -194,6 +194,46 @@ export interface CameraProps {
   limitY: number;
   limitW: number;
   limitH: number;
+}
+
+/** ClimbWall: a wall climbed in one go (docs/traversal-plan.md, `shared/engine/traversal.ts`); its box is the climb. */
+export interface ClimbWallProps {
+  /** The box in px, bottom-centred on the anchor, then shifted. */
+  width: number;
+  height: number;
+  offsetX: number;
+  offsetY: number;
+  way: 'up' | 'down' | 'both';
+  /** What starts it: walking into it, or the action key in front of it. */
+  start: 'walk' | 'action';
+  /** The clip of the character that plays ('' = its `climb` bindings). */
+  clip: string;
+  /** px/s. */
+  speed: number;
+  /** A global switch that must be on ('' = none). */
+  needs: string;
+  /** What the player reads while it is off ('' = nothing). */
+  otherwise: string;
+}
+
+/** An edge of a bridge: one gets on and off there, a rail, or an open edge one drops off. */
+export type BridgeEdge = 'end' | 'rail' | 'drop';
+
+/** Bridge: a deck walked over and under (docs/traversal-plan.md, `shared/engine/traversal.ts`); what is inside its node is on it. */
+export interface BridgeProps {
+  /** The box of the deck in px, bottom-centred on the anchor, then shifted. */
+  width: number;
+  height: number;
+  offsetX: number;
+  offsetY: number;
+  left: BridgeEdge;
+  right: BridgeEdge;
+  top: BridgeEdge;
+  bottom: BridgeEdge;
+  /** Its height: 1, or more to pass over another bridge. */
+  level: number;
+  /** Written by the export: what the tiles painted inside the node block on the deck (closed polygons from the anchor). */
+  solids?: { x: number; y: number }[][];
 }
 
 /**
@@ -1051,6 +1091,8 @@ export interface EntityComponents {
   Camera?: CameraProps;
   ShadowBody?: ShadowBodyProps;
   Light?: LightProps;
+  ClimbWall?: ClimbWallProps;
+  Bridge?: BridgeProps;
   Sound?: SoundProps;
   SoundZone?: SoundZoneProps;
 }

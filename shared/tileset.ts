@@ -12,6 +12,7 @@
 
 import { CELL_SIZES, isCellSize, type CellSize } from './cellKeys.ts'
 import { isRecord } from './engine/util.ts'
+import { cleanTileMovement, type TileMovement } from './tileMovement.ts'
 
 /** The game's grid: every cell of a map is this many pixels. */
 export const CELL = 32
@@ -88,6 +89,8 @@ export interface TileData {
   /** How often the brush picks it among tiles that fit as well (random painting, terrains); default 1. */
   probability?: number
   collision?: TileCollision
+  /** How it moves who walks on it or into it: a slope, a ledge, a climb (shared/tileMovement.ts). */
+  movement?: TileMovement
   animation?: TileAnimation
   /** Values of the custom data layers (tileset-settings.json). */
   data?: Record<string, TileDataValue>
@@ -265,6 +268,8 @@ export function cleanTileData(raw: unknown): TileData | undefined {
   if (probability !== undefined && probability !== 1) out.probability = probability
   const collision = cleanCollision(raw.collision)
   if (collision) out.collision = collision
+  const movement = cleanTileMovement(raw.movement)
+  if (movement) out.movement = movement
   const animation = cleanAnimation(raw.animation)
   if (animation) out.animation = animation
   const data = cleanData(raw.data)

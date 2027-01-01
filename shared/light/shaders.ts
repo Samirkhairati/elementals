@@ -5,6 +5,10 @@
 //   casts   for one light, on the ground: how high the highest thing on the light ray that lands there is (red, 1 = `uTallest`). A
 //           point is in shadow when something higher than itself is on its ray, wherever that is.
 
+import { CUT_MAX } from '../engine/shadowBody.ts';
+import { BRIDGE_RISE } from './bridgeShadow.ts';
+
+/** The highest a face map holds. */
 export const HEIGHT_MAX = 2047;
 
 const HEADER = 'precision highp float;\n';
@@ -56,6 +60,25 @@ vec4 land (vec2 ground, float h) {
 }
 `;
 
+/** What the bridges leave of a thing (`ShadowCut`), by the map place of the texel: `uCut` 0 = all of it, `uTexel` = map pixels per texel. */
+const CUT = `
+uniform vec4 uRegion;
+uniform float uTexel;
+uniform float uCut;
+uniform vec4 uOut[${CUT_MAX}];
+uniform vec4 uIn;
+bool cutAway () {
+  if (uCut < 0.5) return false;
+  vec2 at = uRegion.xy + gl_FragCoord.xy * uTexel;
+  if (at.x < uIn.x || at.y < uIn.y || at.x > uIn.z || at.y > uIn.w) return true;
+  for (int i = 0; i < ${CUT_MAX}; i++) {
+    vec4 b = uOut[i];
+    if (at.x > b.x && at.y > b.y && at.x < b.z && at.y < b.w) return true;
+  }
+  return false;
+}
+`;
+
 /** Bodies: their faces as drawn (aBody = x, y, height, kind). */
 export const BODY_VERT = `${HEADER}
 attribute vec4 aBody;
@@ -96,7 +119,9 @@ void main () {
 export const SOLID_FRAG = `${HEADER}
 uniform float uTallest;
 varying float vHeight;
+${CUT}
 void main () {
+  if (cutAway()) discard;
   gl_FragColor = vec4(vHeight / uTallest, 0.0, 0.0, 1.0);
 }
 `;
@@ -124,7 +149,9 @@ uniform float uTallest;
 varying vec2 vUv;
 varying float vHeight;
 ${ENCODE}
+${CUT}
 void main () {
+  if (cutAway()) discard;
   // the soft spot painted under a thing's foot is not part of it
   if (texture2D(uPicture, vUv).a < 0.75 || (uCast > 0.5 && vHeight < 0.0)) discard;
   float h = max(vHeight, 0.0);
@@ -616,6 +643,36 @@ void main () {
   vec4 at = texture2D(uMap, vUv);
   // lamp light fills the sun's shadows: near a lamp nothing is left of them
   gl_FragColor = uColor * at.r * exp(-4.5 * at.a);
+}
+`;
+
+/**
+ * The shadow of a bridge's deck on one level, screened onto the red of the light map. The deck is drawn where one walks on it, so the
+ * ground below it is `height` further down the picture; a pixel `z` up is dark when the light to it comes through the deck.
+ */
+export const DECK_FRAG = `${HEADER}
+${FACE}
+uniform vec2 uSun;
+uniform float uSoftness;
+uniform vec4 uBox;
+// left, top, right, bottom: 1 = an End
+uniform vec4 uEnds;
+uniform float uHeight;
+uniform vec4 uOn;
+uniform vec4 uOut[${CUT_MAX}];
+bool within (vec2 p, vec4 b) { return p.x > b.x && p.y > b.y && p.x < b.z && p.y < b.w; }
+void main () {
+  readFace();
+  if (!within(foot, uOn)) discard;
+  for (int i = 0; i < ${CUT_MAX}; i++) if (within(foot, uOut[i])) discard;
+  vec4 from = mix(vec4(1.0), vec4(foot - uBox.xy, uBox.zw - foot) / ${BRIDGE_RISE}.0, uEnds);
+  float deck = uHeight * clamp(min(min(from.x, from.y), min(from.z, from.w)), 0.0, 1.0);
+  float up = deck - z;
+  if (up < 0.5) discard;
+  vec2 p = foot - vec2(0.0, deck) - uSun * up;
+  float soft = 0.75 + 0.12 * uSoftness * up;
+  vec4 inside = smoothstep(-soft, soft, vec4(p - uBox.xy, uBox.zw - p));
+  gl_FragColor = vec4(inside.x * inside.y * inside.z * inside.w, 0.0, 0.0, 0.0);
 }
 `;
 

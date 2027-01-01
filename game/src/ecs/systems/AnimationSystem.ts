@@ -54,6 +54,8 @@ export class AnimationSystem extends System {
         a.entitySpeed = free.isRunning ? free.speed * RUN_SPEED_MULTIPLIER : free.speed;
       }
 
+      if (a.groundFacing) a.facing = a.groundFacing;
+
       const activity: Activity = a.isMoving ? (a.movementType === MovementType.RUN ? "run" : "walk") : "idle";
       a.activity = activity;
       this.choose(a);
@@ -75,7 +77,7 @@ export class AnimationSystem extends System {
   /** Fills currentClip / currentAnimKey / flipX / timeScale from the animator's inputs. */
   private choose(a: AnimatorComponent): void {
     const def = a.def;
-    const mode = a.mode || DEFAULT_MODE;
+    const mode = a.groundMode ?? (a.mode || DEFAULT_MODE);
     const clipName = !def
       ? null
       : a.explicitClip !== null

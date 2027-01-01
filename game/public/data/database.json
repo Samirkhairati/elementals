@@ -12,6 +12,10 @@
     {
       "id": "gallery_light",
       "name": "Gallery: light switch"
+    },
+    {
+      "id": "climbing_gear",
+      "name": "Tile Valley: climbing gear"
     }
   ],
   "variables": [

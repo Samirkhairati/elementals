@@ -2,7 +2,8 @@
 // plain WebGL 1 calls on a context it is given, so the game (inside Phaser's) and the editor (its look canvas) draw the same.
 // `prepare` works out the maps, `composite` puts them over the picture; the light map stays for the looks' masks and shaders.
 // The caller keeps the context's own state: every call here may change programs, buffers, textures 0 to 3 and blending.
-import { shadowBoxTop } from '../engine/shadowBody.ts';
+import { deckShadowArea, type DeckShadow } from './bridgeShadow.ts';
+import { CUT_MAX, shadowBoxTop, type CutBox, type ShadowBox, type ShadowCut } from '../engine/shadowBody.ts';
 import { LIGHT_HEIGHT_MAX } from '../look/schema.ts';
 import { lampReaches, lowLight, sameLight, sameNode, type Lamp, type LightFrame, type LightPicture } from './frame.ts';
 import { castPlan, castTop, faceMesh, onGrid, pictureTurn, solidMesh, VERTEX_FLOATS, type CastPlan, type Rect } from './mesh.ts';
@@ -17,6 +18,7 @@ import {
   DRAW_HALO_FRAG,
   DRAW_AIR_FRAG,
   DRAW_LIGHT_FRAG,
+  DECK_FRAG,
   DRAW_OVAL_FRAG,
   DRAW_SHADOW_FRAG,
   DRAW_VERT,
@@ -74,6 +76,7 @@ const PROGRAMS = {
   solid: [SOLID_VERT, SOLID_FRAG],
   picture: [PICTURE_VERT, PICTURE_FRAG],
   shade: [QUAD_VERT, SHADE_FRAG],
+  deck: [QUAD_VERT, DECK_FRAG],
   beams: [QUAD_VERT, BEAMS_FRAG],
   lamp: [QUAD_VERT, LAMP_FRAG],
   rim: [QUAD_VERT, RIM_FRAG],
@@ -176,8 +179,9 @@ export class LightRenderer {
     const shines = sun.strength > 0;
     const sunRim = sky !== null && sky.rim > 0 && (frame.pictures.length > 0 || frame.boxes.length > 0);
     const air = sky !== null && (sky.clouds !== null || sky.mist !== null || sky.dust !== null);
+    const decks = shines ? (frame.decks ?? []) : [];
     const sunCasts = shines || sunRim ? castPlan(frame.pictures, frame.boxes, sun, area) : null;
-    const everywhere = whole || rays !== null || air || sunRim || frame.ovals.length > 0 || lamps.length > 0 || level || (sunCasts?.pictures.length ?? 0) > 0;
+    const everywhere = whole || rays !== null || air || sunRim || frame.ovals.length > 0 || decks.length > 0 || lamps.length > 0 || level || (sunCasts?.pictures.length ?? 0) > 0;
     const mesh = faceMesh(shines ? frame.boxes : frame.boxes.map((b) => ({ ...b, casts: false })), sun, area, everywhere);
     if (!mesh) return false;
 
@@ -197,6 +201,7 @@ export class LightRenderer {
     this.pictures(
       frame.pictures.filter((o) => o.left < shade.x + shade.width && o.right > shade.x && o.top < shade.y + shade.height && Math.min(o.bottom, o.foot) > shade.y),
       seen,
+      scale,
       0,
     );
 
@@ -328,6 +333,28 @@ export class LightRenderer {
     bind(gl, 2, (beams ?? faces).texture, p.uniform('uBeams'));
     bind(gl, 3, (lit ?? faces).texture, p.uniform('uLamps'));
     this.draw(FULL_QUAD);
+    for (const d of decks) {
+      const r = deckShadowArea(d, sun, tallest);
+      const x0 = Math.max(0, Math.floor((r.x - shade.x) / scale));
+      const y0 = Math.max(0, Math.floor((r.y - shade.y) / scale));
+      const x1 = Math.min(map.usedW, Math.ceil((r.x + r.width - shade.x) / scale));
+      const y1 = Math.min(map.usedH, Math.ceil((r.y + r.height - shade.y) / scale));
+      if (x1 <= x0 || y1 <= y0) continue;
+      p = receive('deck', null);
+      gl.uniform2f(p.uniform('uSun'), sun.x, sun.y);
+      gl.uniform1f(p.uniform('uSoftness'), frame.softness);
+      gl.uniform4f(p.uniform('uBox'), ...d.box);
+      gl.uniform4f(p.uniform('uEnds'), ...endsOf(d));
+      gl.uniform1f(p.uniform('uHeight'), d.height);
+      gl.uniform4f(p.uniform('uOn'), ...(d.on ?? EVERYWHERE));
+      gl.uniform4fv(p.uniform('uOut'), boxesOf(d.out));
+      // over the other shadows: what is dark already gets no darker
+      gl.enable(gl.BLEND);
+      gl.blendEquation(gl.FUNC_ADD);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
+      this.draw(quadOf(x0, y0, x1, y1, map.usedW, map.usedH));
+      gl.disable(gl.BLEND);
+    }
 
     this.prepared = { frame, area, whole, shade, scale, lamps, beams, lit, rims };
     this.map = { texture: map.texture, rect: [shade.x, shade.y, map.width * scale, map.height * scale] };
@@ -483,7 +510,7 @@ export class LightRenderer {
     const scale = scaleOf(plan.region, this.size);
     const target = this.target(name, plan.region.width / scale, plan.region.height / scale);
     const region: Rect = { ...plan.region, width: target.usedW * scale, height: target.usedH * scale };
-    this.cast(target, region, plan.pictures, solidMesh(plan.boxes), plan.top, [dir.x, dir.y], null);
+    this.cast(target, region, plan.pictures, plan.boxes, plan.top, [dir.x, dir.y], null);
     return { target, region, top: plan.top };
   }
 
@@ -498,11 +525,11 @@ export class LightRenderer {
     const scale = Math.max(1, (2 * r) / LAMP_TEXTURE_MAX);
     const target = this.target('lampCasts', (2 * r) / scale, (2 * r) / scale);
     const region: Rect = { x: l.x - r, y: l.y - r, width: target.usedW * scale, height: target.usedH * scale };
-    this.cast(target, region, pictures, solidMesh(boxes), top, [0, 0], l);
+    this.cast(target, region, pictures, boxes, top, [0, 0], l);
     return { target, region, top };
   }
 
-  private cast(target: Target, at: Rect, pictures: readonly LightPicture[], solids: Float32Array, top: number, dir: readonly [number, number], lamp: Lamp | null): void {
+  private cast(target: Target, at: Rect, pictures: readonly LightPicture[], boxes: readonly ShadowBox[], top: number, dir: readonly [number, number], lamp: Lamp | null): void {
     const { gl } = this;
     this.begin(target);
     if (this.max !== null) {
@@ -510,26 +537,31 @@ export class LightRenderer {
       gl.blendEquation(this.max);
       gl.blendFunc(gl.ONE, gl.ONE);
     }
-    if (solids.length > 0) {
+    for (const some of byCut(boxes)) {
+      const solids = solidMesh(some);
+      if (solids.length === 0) continue;
       const p = this.use('solid');
       region(gl, p, at);
       light(gl, p, dir, lamp);
       gl.uniform1f(p.uniform('uTallest'), top);
+      gl.uniform1f(p.uniform('uTexel'), at.width / target.usedW);
+      cut(gl, p, some[0].cut, true);
       this.draw(solids);
     }
-    this.pictures(pictures, at, top, dir, lamp);
+    this.pictures(pictures, at, at.width / target.usedW, top, dir, lamp);
     gl.blendEquation(gl.FUNC_ADD);
     gl.disable(gl.BLEND);
   }
 
-  /** Draws upright pictures into the bound target: with their heights where they are seen, or (`tallest` above 0) as shadows. */
-  private pictures(list: readonly LightPicture[], at: Rect, tallest: number, dir: readonly [number, number] = [0, 0], lamp: Lamp | null = null): void {
+  /** Draws upright pictures into the bound target: with their heights where they are seen, or (`tallest` above 0) as shadows. `texel`: map pixels per texel. */
+  private pictures(list: readonly LightPicture[], at: Rect, texel: number, tallest: number, dir: readonly [number, number] = [0, 0], lamp: Lamp | null = null): void {
     if (list.length === 0) return;
     const { gl } = this;
     const p = this.use('picture');
     region(gl, p, at);
     light(gl, p, dir, lamp);
     gl.uniform1f(p.uniform('uCast'), tallest > 0 ? 1 : 0);
+    gl.uniform1f(p.uniform('uTexel'), texel);
     gl.uniform1f(p.uniform('uTallest'), Math.max(1, tallest));
     // One draw for all that follow each other with the same texture. Of shadows the highest counts, whatever the order.
     const ordered = tallest > 0 && this.max !== null ? byTexture(list) : list;
@@ -540,7 +572,8 @@ export class LightRenderer {
     gl.vertexAttribPointer(p.body, 4, gl.FLOAT, false, stride, 0);
     gl.enableVertexAttribArray(stand);
     gl.vertexAttribPointer(stand, 4, gl.FLOAT, false, stride, 16);
-    for (const { texture, from, count } of runs) {
+    for (const { texture, from, count, cut: left } of runs) {
+      cut(gl, p, left, tallest > 0);
       bind(gl, 0, texture, p.uniform('uPicture'));
       gl.drawArrays(gl.TRIANGLES, from, count);
     }
@@ -602,6 +635,13 @@ export class LightRenderer {
 /** Floats per vertex of a picture: x, y, uv, its foot, its middle and the way its width runs over the ground (`pictureTurn`). */
 const PICTURE_FLOATS = 8;
 
+interface PictureRun {
+  texture: WebGLTexture;
+  from: number;
+  count: number;
+  cut?: ShadowCut;
+}
+
 function byTexture(list: readonly LightPicture[]): LightPicture[] {
   const groups = new Map<WebGLTexture, LightPicture[]>();
   for (const picture of list) {
@@ -612,15 +652,26 @@ function byTexture(list: readonly LightPicture[]): LightPicture[] {
   return [...groups.values()].flat();
 }
 
-/** The triangles of some pictures, and the runs of those with one texture (in vertices). */
-export function pictureVertices(list: readonly LightPicture[], lamp: Pick<Lamp, 'x' | 'y'> | null): { vertices: Float32Array; runs: { texture: WebGLTexture; from: number; count: number }[] } {
+/** The bodies that can be drawn at once: those with the same cut. */
+function byCut(boxes: readonly ShadowBox[]): ShadowBox[][] {
+  const groups = new Map<ShadowCut | undefined, ShadowBox[]>();
+  for (const box of boxes) {
+    const group = groups.get(box.cut);
+    if (group) group.push(box);
+    else groups.set(box.cut, [box]);
+  }
+  return [...groups.values()];
+}
+
+/** The triangles of some pictures, and the runs of those with one texture and one cut (in vertices). */
+export function pictureVertices(list: readonly LightPicture[], lamp: Pick<Lamp, 'x' | 'y'> | null): { vertices: Float32Array; runs: PictureRun[] } {
   const vertices = new Float32Array(list.length * 6 * PICTURE_FLOATS);
-  const runs: { texture: WebGLTexture; from: number; count: number }[] = [];
+  const runs: PictureRun[] = [];
   let at = 0;
-  for (const { texture, uv, left, right, top, bottom, foot } of list) {
+  for (const { texture, uv, left, right, top, bottom, foot, cut } of list) {
     const last = runs.at(-1);
-    if (last && last.texture === texture) last.count += 6;
-    else runs.push({ texture, from: at / PICTURE_FLOATS, count: 6 });
+    if (last && last.texture === texture && last.cut === cut) last.count += 6;
+    else runs.push({ texture, from: at / PICTURE_FLOATS, count: 6, ...(cut ? { cut } : {}) });
     const turn = lamp ? pictureTurn({ left, right, top, foot }, lamp) : { x: 1, y: 0 };
     const middle = (left + right) / 2;
     const vertex = (x: number, y: number, u: number, v: number) => {
@@ -683,6 +734,22 @@ function light(gl: WebGLRenderingContext, p: Program, dir: readonly [number, num
   gl.uniform2f(p.uniform('uSun'), dir[0], dir[1]);
   gl.uniform4f(p.uniform('uLamp'), lamp?.x ?? 0, lamp?.y ?? 0, lamp?.reach ?? 1, lamp ? (lamp.byHeight ? 1 : 2) : 0);
 }
+
+/** What the bridges leave of what is drawn next; the deck it stands on only bounds its shadow (`cast`), not itself. */
+function cut(gl: WebGLRenderingContext, p: Program, c: ShadowCut | undefined, cast: boolean): void {
+  gl.uniform1f(p.uniform('uCut'), c ? 1 : 0);
+  if (!c) return;
+  gl.uniform4f(p.uniform('uIn'), ...((cast && c.in) || EVERYWHERE));
+  gl.uniform4fv(p.uniform('uOut'), boxesOf(c.out));
+}
+/** Boxes for a `uOut[CUT_MAX]`; the unused ones are empty. */
+function boxesOf(boxes: readonly CutBox[]): Float32Array {
+  const out = new Float32Array(4 * CUT_MAX);
+  boxes.slice(0, CUT_MAX).forEach((box, i) => out.set(box, 4 * i));
+  return out;
+}
+const endsOf = ({ ends }: DeckShadow) => [+ends.includes('left'), +ends.includes('top'), +ends.includes('right'), +ends.includes('bottom')] as const;
+const EVERYWHERE = [-1e6, -1e6, 1e6, 1e6] as const;
 
 function bind(gl: WebGLRenderingContext, unit: number, texture: WebGLTexture, location: WebGLUniformLocation | null): void {
   gl.activeTexture(gl.TEXTURE0 + unit);

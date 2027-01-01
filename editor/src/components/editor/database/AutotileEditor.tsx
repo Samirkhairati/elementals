@@ -42,6 +42,7 @@ import { ColorField, Select } from '../ui/fields'
 import { Tree, TreeLeafRow, TreeRowButton } from '../ui/tree'
 import { TileSwatch } from '../ui/TileSwatch'
 import { ZoomPane } from '../ui/ZoomPane'
+import { DetailSplit } from './parts'
 
 const T = TILE_SIZE
 const SAVE_DELAY = 350
@@ -279,326 +280,327 @@ export function AutotileEditor({ tileset, width, height, onSave, onSaveTiles }: 
   const nameOf = (id: string) => set?.terrains.find((t) => t.id === id)?.name ?? id
   const colourOf = (id: string) => set?.terrains.find((t) => t.id === id)?.color ?? '#888'
   return (
-    // Three columns (sets and terrains, the picture, the patterns) that wrap under each other on a narrow page.
-    <div className="flex min-h-[460px] flex-[1_0_auto] flex-wrap gap-4" data-testid="autotile-editor">
-      {/* sets and terrains */}
-      <div className="flex w-56 shrink-0 flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <SectionTitle
-            info="A terrain set (Godot) is a group of tiles of this tileset that join each other: its terrains (Grass, Path, Water...) and, for each tile, the terrain on its corners, sides and middle (its peering bits). The map editor paints a set's terrains from the TileMap panel's Terrains tab."
-            actions={<IconButton title="New terrain set" aria-label="New terrain set" onClick={addSet}><Plus /></IconButton>}
-          >
-            Terrain sets
-          </SectionTitle>
-          {sets.length === 0 ? (
-            <span className="ed-hint">No terrain sets yet.</span>
-          ) : (
-            <Tree label="Terrain sets">
-              {sets.map((s) => (
-                <TreeLeafRow
-                  key={s.id}
-                  flat
-                  depth={0}
-                  name={s.name}
-                  sub={AUTOTILE_MODE_LABELS[s.mode]}
-                  selected={s.id === set?.id}
-                  onClick={() => pickSet(s.id)}
-                  actions={<TreeRowButton title={`Delete ${s.name}`} danger onClick={() => removeSet(s.id)}><Trash2 /></TreeRowButton>}
+    // Three columns (sets and terrains, the picture, the patterns); the patterns go under the sets on a narrow page.
+    <DetailSplit
+      data-testid="autotile-editor"
+      side={
+        <>
+          <div className="flex flex-col gap-1">
+            <SectionTitle
+              info="A terrain set (Godot) is a group of tiles of this tileset that join each other: its terrains (Grass, Path, Water...) and, for each tile, the terrain on its corners, sides and middle (its peering bits). The map editor paints a set's terrains from the TileMap panel's Terrains tab."
+              actions={<IconButton title="New terrain set" aria-label="New terrain set" onClick={addSet}><Plus /></IconButton>}
+            >
+              Terrain sets
+            </SectionTitle>
+            {sets.length === 0 ? (
+              <span className="ed-hint">No terrain sets yet.</span>
+            ) : (
+              <Tree label="Terrain sets">
+                {sets.map((s) => (
+                  <TreeLeafRow
+                    key={s.id}
+                    flat
+                    depth={0}
+                    name={s.name}
+                    sub={AUTOTILE_MODE_LABELS[s.mode]}
+                    selected={s.id === set?.id}
+                    onClick={() => pickSet(s.id)}
+                    actions={<TreeRowButton title={`Delete ${s.name}`} danger onClick={() => removeSet(s.id)}><Trash2 /></TreeRowButton>}
+                  />
+                ))}
+              </Tree>
+            )}
+          </div>
+
+          {set && (
+            <>
+              <Field label="Name" stack><TextField aria-label="Set name" value={set.name} onCommit={(name) => name.trim() && change(onSet(set.id, (s) => ({ ...s, name: name.trim() })))} /></Field>
+              <Field label="Mode" stack info={MODE_INFO}>
+                <Select<AutotileMode>
+                  aria-label="Terrain set mode"
+                  value={set.mode}
+                  options={AUTOTILE_MODES.map((m) => ({ value: m, label: AUTOTILE_MODE_LABELS[m] }))}
+                  onChange={(mode) => { setStamp(null); change(onSet(set.id, (s) => ({ ...s, mode }))) }}
                 />
-              ))}
-            </Tree>
+              </Field>
+
+              <div className="flex flex-col gap-1">
+                <SectionTitle
+                  info="Pick a terrain to label tiles with it. Every terrain gets a colour for the labels; the arrow moves a terrain up (in a Corners set the first one is the background a rim on empty cells blends into)."
+                  actions={<IconButton title="New terrain" aria-label="New terrain" onClick={newTerrain}><Plus /></IconButton>}
+                >
+                  Terrains
+                </SectionTitle>
+                {set.terrains.length === 0 ? (
+                  <span className="ed-hint">No terrains yet.</span>
+                ) : (
+                  <Tree label="Terrains">
+                    {set.terrains.map((t, i) => {
+                      const swatch = terrainSwatchTile(set, t.id)
+                      return (
+                        <TreeLeafRow
+                          key={t.id}
+                          flat
+                          depth={0}
+                          name={t.name}
+                          icon={
+                            <span className="flex items-center gap-1">
+                              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: t.color }} />
+                              <TileSwatch tileset={tileset} x={swatch?.x} y={swatch?.y} size={18} />
+                            </span>
+                          }
+                          badges={set.mode === 'corners' && i === 0 ? <Badge title="A rim drawn on empty cells blends into this terrain">background</Badge> : undefined}
+                          selected={t.id === terrain?.id}
+                          onClick={() => setTerrainId(t.id)}
+                          actions={
+                            <>
+                              {i > 0 && <TreeRowButton title={`Move ${t.name} up`} onClick={() => change(onSet(set.id, (s) => moveTerrain(s, t.id, i - 1)))}><ArrowUp /></TreeRowButton>}
+                              <TreeRowButton title={`Delete ${t.name} (its labels go too)`} danger onClick={() => change(onSet(set.id, (s) => removeTerrain(s, t.id)))}><Trash2 /></TreeRowButton>
+                            </>
+                          }
+                        />
+                      )
+                    })}
+                  </Tree>
+                )}
+              </div>
+
+              {terrain && (
+                <Field label="Terrain" stack info="Its name, and the colour of its labels on the picture (the map never shows it).">
+                  <div className="flex items-center gap-1">
+                    <ColorField aria-label="Terrain colour" value={terrain.color} onChange={(color) => change(onSet(set.id, (s) => updateTerrain(s, terrain.id, { color })))} />
+                    <TextField aria-label="Terrain name" value={terrain.name} onCommit={(name) => change(onSet(set.id, (s) => updateTerrain(s, terrain.id, { name })))} />
+                  </div>
+                </Field>
+              )}
+            </>
+          )}
+        </>
+      }
+      extra={
+        // every tile the set needs: what fits, what is missing
+        set && (
+          <div className="flex flex-col gap-2" data-testid="autotile-patterns">
+            <SectionTitle info="Every tile this set can ask for. A tile of yours that fits shows in its place (a number = that many variants); a red box is missing, and the brush makes do with the closest tile there. Pick one, then click a tile on the picture to label it as the pattern. Hovering one lights up its tiles on the picture.">
+              Patterns
+            </SectionTitle>
+            <div className="flex items-center gap-2">
+              <span className={cn('text-ed-body', missing > 0 ? 'text-amber-400' : 'text-emerald-400')} data-testid="patterns-summary">
+                {total === 0 ? 'Add a terrain first' : missing === 0 ? `All ${total} tiles there` : `${missing} of ${total} missing`}
+              </span>
+              <Segmented<'all' | 'missing'>
+                aria-label="Patterns shown"
+                className="ml-auto"
+                value={missingOnly ? 'missing' : 'all'}
+                onChange={(v) => setMissingOnly(v === 'missing')}
+                options={[
+                  { value: 'all', label: 'All', title: 'Every pattern' },
+                  { value: 'missing', label: 'Missing', title: 'Only the patterns no tile fits yet' },
+                ]}
+              />
+            </div>
+            <div className="flex flex-col gap-3" onMouseLeave={() => setPeekKey(null)}>
+              {patterns.map((g) => {
+                const shown = missingOnly ? g.patterns.filter((p) => p.tiles.length === 0) : g.patterns
+                return (
+                  <div key={g.key} className="flex flex-col gap-1" role="group" aria-label={g.terrains.map(nameOf).join(' and ')}>
+                    <div className="flex items-center gap-1 text-ed-label text-muted-foreground">
+                      {g.terrains.map((id, i) => (
+                        <span key={id} className="flex items-center gap-1">
+                          {i > 0 && <span>+</span>}
+                          <span className="h-2 w-2 rounded-full" style={{ background: colourOf(id) }} />
+                          {nameOf(id)}
+                        </span>
+                      ))}
+                      <span className={cn('ml-auto', g.missing ? 'text-amber-400' : 'text-emerald-400')}>{g.missing ? `${g.missing} missing` : 'complete'}</span>
+                    </div>
+                    {shown.length === 0 ? (
+                      <span className="ed-hint">Nothing missing.</span>
+                    ) : (
+                      <div className="flex flex-wrap gap-1">
+                        {shown.map((p) => {
+                          const fit = p.tiles[0]
+                          const picked = stamp?.key === p.key
+                          return (
+                            <button
+                              key={p.key}
+                              type="button"
+                              aria-pressed={picked}
+                              aria-label={fit ? `Pattern with ${p.tiles.length} tile${p.tiles.length === 1 ? '' : 's'}` : 'Missing pattern'}
+                              title={fit ? `${p.tiles.length} tile${p.tiles.length === 1 ? '' : 's'} fit${p.tiles.length === 1 ? 's' : ''}: click, then click a tile to label it this way too` : 'Missing: click, then click the tile on the picture that looks like this'}
+                              data-missing={fit ? undefined : 'true'}
+                              className={cn(
+                                'relative rounded-sm border p-px',
+                                picked ? 'border-primary ring-2 ring-primary' : fit ? 'border-sidebar-border hover:border-foreground/60' : 'border-dashed border-red-500/80 hover:border-red-400'
+                              )}
+                              onMouseEnter={() => setPeekKey(p.key)}
+                              onClick={() => { setStamp(picked ? null : p); setTool('label'); setSelection(null) }}
+                            >
+                              {fit ? <TileSwatch tileset={tileset} x={fit.x} y={fit.y} size={32} /> : <PatternIcon mode={set.mode} center={p.center} bits={p.bits} terrains={set.terrains} size={32} />}
+                              {p.tiles.length > 1 && <span className="absolute bottom-0 right-0 rounded-sm bg-black/70 px-0.5 font-mono text-[9px] leading-tight text-white">{p.tiles.length}</span>}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )
+      }
+    >
+      {/* the picture with the labels */}
+      {set ? (
+        <ZoomPane
+          width={shownW}
+          height={shownH}
+          hint={false}
+          toolbar={
+            <>
+              <Segmented<Tool>
+                aria-label="Autotile tool"
+                value={tool}
+                onChange={(t) => { setTool(t); setSelection(null); setStamp(null) }}
+                options={[
+                  { value: 'label', icon: <Paintbrush className="h-3.5 w-3.5" />, label: 'Label', title: 'Label the parts of tiles with the picked terrain' },
+                  { value: 'select', icon: <BoxSelect className="h-3.5 w-3.5" />, label: 'Select', title: 'Select tiles: fill them with the terrain, set their probability, take them out' },
+                ]}
+              />
+              <IconButton title="Undo" aria-label="Undo" disabled={history.current.past.length === 0} onClick={undo}><Undo2 /></IconButton>
+              <IconButton title="Redo" aria-label="Redo" disabled={history.current.future.length === 0} onClick={redo}><Redo2 /></IconButton>
+              <InfoTip label="How to label tiles" width={340}>{LABEL_GUIDE}</InfoTip>
+              {stamp ? (
+                <span className="flex items-center gap-1 rounded-md border border-primary/60 bg-primary/15 py-0.5 pl-1 pr-0.5 text-ed-body" data-testid="stamp-chip" title="Click tiles on the picture to label them as this pattern (Esc stops)">
+                  <Stamp className="h-3.5 w-3.5" />
+                  <PatternIcon mode={set.mode} center={stamp.center} bits={stamp.bits} terrains={set.terrains} size={16} />
+                  Click tiles
+                  <IconButton title="Stop (Esc)" aria-label="Stop labelling as the pattern" onClick={() => setStamp(null)}><X /></IconButton>
+                </span>
+              ) : (
+                tool === 'label' && terrain && (
+                  <span className="ed-hint flex items-center gap-1" data-testid="label-terrain">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: terrain.color }} />
+                    {terrain.name}
+                  </span>
+                )
+              )}
+            </>
+          }
+        >
+          {(zoom) => {
+            zoomRef.current = zoom
+            const S = T * zoom
+            const X = (x: number) => cellLeft(x) * zoom
+            const Y = (y: number) => cellTop(y) * zoom
+            return (
+              <div className="relative" style={{ width: shownW * zoom, height: shownH * zoom }}>
+                <img src={tileset.dataUrl} alt={tileset.name} width={shownW * zoom} height={shownH * zoom} draggable={false} style={{ imageRendering: 'pixelated' }} />
+                <svg className="pointer-events-none absolute inset-0" width={shownW * zoom} height={shownH * zoom} data-testid="autotile-labels" aria-hidden>
+                  {Array.from({ length: columns }, (_, i) => <line key={`c${i}`} x1={X(i) + 0.5} x2={X(i) + 0.5} y1={0} y2={shownH * zoom} stroke="rgba(0,0,0,.35)" />)}
+                  {Array.from({ length: rows }, (_, i) => <line key={`r${i}`} y1={Y(i) + 0.5} y2={Y(i) + 0.5} x1={0} x2={shownW * zoom} stroke="rgba(0,0,0,.35)" />)}
+                  {set.tiles.map((t) => (
+                    <g key={`${t.x},${t.y}`} data-tile={`${t.x},${t.y}`}>
+                      <rect x={X(t.x) + 1} y={Y(t.y) + 1} width={S - 2} height={S - 2} fill="none" stroke="rgba(255,255,255,.55)" strokeDasharray="3 2" />
+                      <PartShapes mode={set.mode} tile={t} terrains={set.terrains} x={X(t.x)} y={Y(t.y)} size={S} opacity={0.45} />
+                      {t.weight !== undefined && S >= 40 && (
+                        <text x={X(t.x) + S - 2} y={Y(t.y) + S - 2} textAnchor="end" fontSize={10} fill="white" stroke="black" strokeWidth={2.5} paintOrder="stroke" fontFamily="ui-monospace, monospace">×{t.weight}</text>
+                      )}
+                    </g>
+                  ))}
+                  {walls.map((key) => {
+                    const at = parseTileKey(key)
+                    return at && <rect key={`w${key}`} x={X(at.x) + 1} y={Y(at.y) + 1} width={S - 2} height={S * sizeOf(tileset.tiles?.[key]).h - 2} fill="none" stroke="#fbbf24" strokeWidth={2} data-testid="wall-outline" />
+                  })}
+                  {/* the tiles that fit the pattern under the pointer in the list */}
+                  {peek?.tiles.map((t) => <rect key={`p${t.x},${t.y}`} x={X(t.x) + 1} y={Y(t.y) + 1} width={S - 2} height={S - 2} fill="none" stroke="#22c55e" strokeWidth={3} data-testid="pattern-fit" />)}
+                  {/* the tile under the pointer: its parts come up (Godot's peering bits), the one you would label ringed */}
+                  {hover && tool === 'label' && (
+                    <g data-testid="hover-parts">
+                      <rect x={X(hover.x)} y={Y(hover.y)} width={S} height={S} fill="rgba(0,0,0,.2)" stroke="#facc15" />
+                      {stamp ? (
+                        <PartShapes mode={set.mode} tile={stamp} terrains={set.terrains} x={X(hover.x)} y={Y(hover.y)} size={S} all opacity={0.6} />
+                      ) : (
+                        <PartShapes mode={set.mode} tile={hoverTile ?? { bits: {} }} terrains={set.terrains} x={X(hover.x)} y={Y(hover.y)} size={S} all hot={hover.part} hotColor={terrain?.color} opacity={0.55} />
+                      )}
+                    </g>
+                  )}
+                  {selection && (
+                    <rect
+                      x={X(Math.min(selection.x0, selection.x1))}
+                      y={Y(Math.min(selection.y0, selection.y1))}
+                      width={X(Math.max(selection.x0, selection.x1)) + S - X(Math.min(selection.x0, selection.x1))}
+                      height={Y(Math.max(selection.y0, selection.y1)) + S - Y(Math.min(selection.y0, selection.y1))}
+                      fill="rgba(59,130,246,.18)"
+                      stroke="#3b82f6"
+                      strokeWidth={2}
+                    />
+                  )}
+                </svg>
+                <div
+                  ref={overlay}
+                  className={cn('absolute inset-0', stamp ? 'cursor-copy' : tool === 'label' ? 'cursor-crosshair' : 'cursor-cell')}
+                  data-testid="autotile-canvas"
+                  onMouseDown={onMouseDown}
+                  onMouseMove={(e) => setHover(at(e))}
+                  onMouseLeave={() => setHover(null)}
+                  onContextMenu={(e) => e.preventDefault()}
+                />
+              </div>
+            )
+          }}
+        </ZoomPane>
+      ) : (
+        <div className="ed-empty">Make a set with + to start.</div>
+      )}
+
+      {error && <p role="alert" className="text-destructive">{error}</p>}
+
+      {(walls.length > 0 || beforeHang) && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="walls-notice">
+          {walls.length > 0 ? (
+            <>
+              <span className="text-ed-body text-amber-400">
+                {walls.length} tall edge{walls.length === 1 ? '' : 's'} cover{walls.length === 1 ? 's' : ''} the row above when painted
+              </span>
+              <InfoTip label="About tall edges" width={300}>
+                A big tile draws up from the cell it is painted on. A cliff edge is the other way around: its top cell belongs on the painted cell and the wall below it, or the edges cover the tiles above and the inner corners no longer meet. Hanging them sets their texture origin (Select › Rendering) one cell down for every extra cell. They are ringed in amber on the picture.
+              </InfoTip>
+              <EdButton size="sm" onClick={() => { setBeforeHang(tileset.tiles ?? {}); saveTiles(hangWalls(tileset.tiles ?? {}, walls)) }}><ArrowDownToLine /> Hang them below</EdButton>
+            </>
+          ) : (
+            beforeHang && (
+              <>
+                <span className="text-ed-body text-emerald-400">The tall edges hang below their cell now</span>
+                <EdButton size="sm" onClick={() => { saveTiles(beforeHang); setBeforeHang(null) }}><Undo2 /> Put back</EdButton>
+              </>
+            )
           )}
         </div>
+      )}
 
-        {set && (
-          <>
-            <Field label="Name" stack><TextField aria-label="Set name" value={set.name} onCommit={(name) => name.trim() && change(onSet(set.id, (s) => ({ ...s, name: name.trim() })))} /></Field>
-            <Field label="Mode" stack info={MODE_INFO}>
-              <Select<AutotileMode>
-                aria-label="Terrain set mode"
-                value={set.mode}
-                options={AUTOTILE_MODES.map((m) => ({ value: m, label: AUTOTILE_MODE_LABELS[m] }))}
-                onChange={(mode) => { setStamp(null); change(onSet(set.id, (s) => ({ ...s, mode }))) }}
-              />
-            </Field>
-
-            <div className="flex flex-col gap-1">
-              <SectionTitle
-                info="Pick a terrain to label tiles with it. Every terrain gets a colour for the labels; the arrow moves a terrain up (in a Corners set the first one is the background a rim on empty cells blends into)."
-                actions={<IconButton title="New terrain" aria-label="New terrain" onClick={newTerrain}><Plus /></IconButton>}
-              >
-                Terrains
-              </SectionTitle>
-              {set.terrains.length === 0 ? (
-                <span className="ed-hint">No terrains yet.</span>
-              ) : (
-                <Tree label="Terrains">
-                  {set.terrains.map((t, i) => {
-                    const swatch = terrainSwatchTile(set, t.id)
-                    return (
-                      <TreeLeafRow
-                        key={t.id}
-                        flat
-                        depth={0}
-                        name={t.name}
-                        icon={
-                          <span className="flex items-center gap-1">
-                            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: t.color }} />
-                            <TileSwatch tileset={tileset} x={swatch?.x} y={swatch?.y} size={18} />
-                          </span>
-                        }
-                        badges={set.mode === 'corners' && i === 0 ? <Badge title="A rim drawn on empty cells blends into this terrain">background</Badge> : undefined}
-                        selected={t.id === terrain?.id}
-                        onClick={() => setTerrainId(t.id)}
-                        actions={
-                          <>
-                            {i > 0 && <TreeRowButton title={`Move ${t.name} up`} onClick={() => change(onSet(set.id, (s) => moveTerrain(s, t.id, i - 1)))}><ArrowUp /></TreeRowButton>}
-                            <TreeRowButton title={`Delete ${t.name} (its labels go too)`} danger onClick={() => change(onSet(set.id, (s) => removeTerrain(s, t.id)))}><Trash2 /></TreeRowButton>
-                          </>
-                        }
-                      />
-                    )
-                  })}
-                </Tree>
-              )}
-            </div>
-
-            {terrain && (
-              <Field label="Terrain" stack info="Its name, and the colour of its labels on the picture (the map never shows it).">
-                <div className="flex items-center gap-1">
-                  <ColorField aria-label="Terrain colour" value={terrain.color} onChange={(color) => change(onSet(set.id, (s) => updateTerrain(s, terrain.id, { color })))} />
-                  <TextField aria-label="Terrain name" value={terrain.name} onCommit={(name) => change(onSet(set.id, (s) => updateTerrain(s, terrain.id, { name })))} />
-                </div>
-              </Field>
-            )}
-          </>
-        )}
-      </div>
-
-      {/* the picture with the labels */}
-      <div className="flex min-h-[380px] min-w-[300px] flex-1 basis-[360px] flex-col gap-2">
-        {set ? (
-          <ZoomPane
-            width={shownW}
-            height={shownH}
-            hint={false}
-            toolbar={
-              <>
-                <Segmented<Tool>
-                  aria-label="Autotile tool"
-                  value={tool}
-                  onChange={(t) => { setTool(t); setSelection(null); setStamp(null) }}
-                  options={[
-                    { value: 'label', icon: <Paintbrush className="h-3.5 w-3.5" />, label: 'Label', title: 'Label the parts of tiles with the picked terrain' },
-                    { value: 'select', icon: <BoxSelect className="h-3.5 w-3.5" />, label: 'Select', title: 'Select tiles: fill them with the terrain, set their probability, take them out' },
-                  ]}
-                />
-                <IconButton title="Undo" aria-label="Undo" disabled={history.current.past.length === 0} onClick={undo}><Undo2 /></IconButton>
-                <IconButton title="Redo" aria-label="Redo" disabled={history.current.future.length === 0} onClick={redo}><Redo2 /></IconButton>
-                <InfoTip label="How to label tiles" width={340}>{LABEL_GUIDE}</InfoTip>
-                {stamp ? (
-                  <span className="flex items-center gap-1 rounded-md border border-primary/60 bg-primary/15 py-0.5 pl-1 pr-0.5 text-ed-body" data-testid="stamp-chip" title="Click tiles on the picture to label them as this pattern (Esc stops)">
-                    <Stamp className="h-3.5 w-3.5" />
-                    <PatternIcon mode={set.mode} center={stamp.center} bits={stamp.bits} terrains={set.terrains} size={16} />
-                    Click tiles
-                    <IconButton title="Stop (Esc)" aria-label="Stop labelling as the pattern" onClick={() => setStamp(null)}><X /></IconButton>
-                  </span>
-                ) : (
-                  tool === 'label' && terrain && (
-                    <span className="ed-hint flex items-center gap-1" data-testid="label-terrain">
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: terrain.color }} />
-                      {terrain.name}
-                    </span>
-                  )
-                )}
-              </>
-            }
-          >
-            {(zoom) => {
-              zoomRef.current = zoom
-              const S = T * zoom
-              const X = (x: number) => cellLeft(x) * zoom
-              const Y = (y: number) => cellTop(y) * zoom
-              return (
-                <div className="relative" style={{ width: shownW * zoom, height: shownH * zoom }}>
-                  <img src={tileset.dataUrl} alt={tileset.name} width={shownW * zoom} height={shownH * zoom} draggable={false} style={{ imageRendering: 'pixelated' }} />
-                  <svg className="pointer-events-none absolute inset-0" width={shownW * zoom} height={shownH * zoom} data-testid="autotile-labels" aria-hidden>
-                    {Array.from({ length: columns }, (_, i) => <line key={`c${i}`} x1={X(i) + 0.5} x2={X(i) + 0.5} y1={0} y2={shownH * zoom} stroke="rgba(0,0,0,.35)" />)}
-                    {Array.from({ length: rows }, (_, i) => <line key={`r${i}`} y1={Y(i) + 0.5} y2={Y(i) + 0.5} x1={0} x2={shownW * zoom} stroke="rgba(0,0,0,.35)" />)}
-                    {set.tiles.map((t) => (
-                      <g key={`${t.x},${t.y}`} data-tile={`${t.x},${t.y}`}>
-                        <rect x={X(t.x) + 1} y={Y(t.y) + 1} width={S - 2} height={S - 2} fill="none" stroke="rgba(255,255,255,.55)" strokeDasharray="3 2" />
-                        <PartShapes mode={set.mode} tile={t} terrains={set.terrains} x={X(t.x)} y={Y(t.y)} size={S} opacity={0.45} />
-                        {t.weight !== undefined && S >= 40 && (
-                          <text x={X(t.x) + S - 2} y={Y(t.y) + S - 2} textAnchor="end" fontSize={10} fill="white" stroke="black" strokeWidth={2.5} paintOrder="stroke" fontFamily="ui-monospace, monospace">×{t.weight}</text>
-                        )}
-                      </g>
-                    ))}
-                    {walls.map((key) => {
-                      const at = parseTileKey(key)
-                      return at && <rect key={`w${key}`} x={X(at.x) + 1} y={Y(at.y) + 1} width={S - 2} height={S * sizeOf(tileset.tiles?.[key]).h - 2} fill="none" stroke="#fbbf24" strokeWidth={2} data-testid="wall-outline" />
-                    })}
-                    {/* the tiles that fit the pattern under the pointer in the list */}
-                    {peek?.tiles.map((t) => <rect key={`p${t.x},${t.y}`} x={X(t.x) + 1} y={Y(t.y) + 1} width={S - 2} height={S - 2} fill="none" stroke="#22c55e" strokeWidth={3} data-testid="pattern-fit" />)}
-                    {/* the tile under the pointer: its parts come up (Godot's peering bits), the one you would label ringed */}
-                    {hover && tool === 'label' && (
-                      <g data-testid="hover-parts">
-                        <rect x={X(hover.x)} y={Y(hover.y)} width={S} height={S} fill="rgba(0,0,0,.2)" stroke="#facc15" />
-                        {stamp ? (
-                          <PartShapes mode={set.mode} tile={stamp} terrains={set.terrains} x={X(hover.x)} y={Y(hover.y)} size={S} all opacity={0.6} />
-                        ) : (
-                          <PartShapes mode={set.mode} tile={hoverTile ?? { bits: {} }} terrains={set.terrains} x={X(hover.x)} y={Y(hover.y)} size={S} all hot={hover.part} hotColor={terrain?.color} opacity={0.55} />
-                        )}
-                      </g>
-                    )}
-                    {selection && (
-                      <rect
-                        x={X(Math.min(selection.x0, selection.x1))}
-                        y={Y(Math.min(selection.y0, selection.y1))}
-                        width={X(Math.max(selection.x0, selection.x1)) + S - X(Math.min(selection.x0, selection.x1))}
-                        height={Y(Math.max(selection.y0, selection.y1)) + S - Y(Math.min(selection.y0, selection.y1))}
-                        fill="rgba(59,130,246,.18)"
-                        stroke="#3b82f6"
-                        strokeWidth={2}
-                      />
-                    )}
-                  </svg>
-                  <div
-                    ref={overlay}
-                    className={cn('absolute inset-0', stamp ? 'cursor-copy' : tool === 'label' ? 'cursor-crosshair' : 'cursor-cell')}
-                    data-testid="autotile-canvas"
-                    onMouseDown={onMouseDown}
-                    onMouseMove={(e) => setHover(at(e))}
-                    onMouseLeave={() => setHover(null)}
-                    onContextMenu={(e) => e.preventDefault()}
-                  />
-                </div>
-              )
-            }}
-          </ZoomPane>
-        ) : (
-          <div className="ed-empty">Make a set with + to start.</div>
-        )}
-
-        {error && <p role="alert" className="text-destructive">{error}</p>}
-
-        {(walls.length > 0 || beforeHang) && (
-          <div className="flex flex-wrap items-center gap-2" data-testid="walls-notice">
-            {walls.length > 0 ? (
-              <>
-                <span className="text-ed-body text-amber-400">
-                  {walls.length} tall edge{walls.length === 1 ? '' : 's'} cover{walls.length === 1 ? 's' : ''} the row above when painted
-                </span>
-                <InfoTip label="About tall edges" width={300}>
-                  A big tile draws up from the cell it is painted on. A cliff edge is the other way around: its top cell belongs on the painted cell and the wall below it, or the edges cover the tiles above and the inner corners no longer meet. Hanging them sets their texture origin (Select › Rendering) one cell down for every extra cell. They are ringed in amber on the picture.
-                </InfoTip>
-                <EdButton size="sm" onClick={() => { setBeforeHang(tileset.tiles ?? {}); saveTiles(hangWalls(tileset.tiles ?? {}, walls)) }}><ArrowDownToLine /> Hang them below</EdButton>
-              </>
-            ) : (
-              beforeHang && (
-                <>
-                  <span className="text-ed-body text-emerald-400">The tall edges hang below their cell now</span>
-                  <EdButton size="sm" onClick={() => { saveTiles(beforeHang); setBeforeHang(null) }}><Undo2 /> Put back</EdButton>
-                </>
-              )
-            )}
-          </div>
-        )}
-
-        {set && tool === 'select' && selected.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2" data-testid="autotile-selection">
-            <span className="ed-hint">
-              {selected.length} tile{selected.length === 1 ? '' : 's'} selected, {selectedInSet.length} in the set
-            </span>
-            <EdButton size="sm" disabled={!terrain} onClick={() => change(onSet(set.id, (s) => selected.reduce((acc, c) => partsOfMode(s.mode).reduce((a, p) => labelTile(a, c.x, c.y, p, terrain?.id ?? null), acc), s)))} title={terrain ? `Label every part of these tiles ${terrain.name} (full tiles and their variants)` : 'Pick a terrain first'}>
-              <PaintBucket /> Fill with {terrain?.name ?? 'terrain'}
-            </EdButton>
-            {selectedInSet.length > 0 && (
-              <>
-                <label className="ed-hint flex items-center gap-1" title="How often these tiles are picked among the tiles that fit equally well (1 = as often as the others, 0 = only when nothing else fits)">
-                  Probability
-                  <NumberField aria-label="Tile probability" size="xs" min={0} max={1000} step={0.5} value={weights.length === 1 ? weights[0] : 1} onCommit={(w) => change(onSet(set.id, (s) => setTileWeight(s, selectedInSet, w)))} />
-                </label>
-                <EdButton size="sm" variant="danger" onClick={() => change(onSet(set.id, (s) => removeTiles(s, selectedInSet)))}>
-                  <X /> Remove from set
-                </EdButton>
-              </>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* every tile the set needs: what fits, what is missing */}
-      {set && (
-        <div className="flex max-h-[720px] w-64 shrink-0 flex-col gap-2" data-testid="autotile-patterns">
-          <SectionTitle info="Every tile this set can ask for. A tile of yours that fits shows in its place (a number = that many variants); a red box is missing, and the brush makes do with the closest tile there. Pick one, then click a tile on the picture to label it as the pattern. Hovering one lights up its tiles on the picture.">
-            Patterns
-          </SectionTitle>
-          <div className="flex items-center gap-2">
-            <span className={cn('text-ed-body', missing > 0 ? 'text-amber-400' : 'text-emerald-400')} data-testid="patterns-summary">
-              {total === 0 ? 'Add a terrain first' : missing === 0 ? `All ${total} tiles there` : `${missing} of ${total} missing`}
-            </span>
-            <Segmented<'all' | 'missing'>
-              aria-label="Patterns shown"
-              className="ml-auto"
-              value={missingOnly ? 'missing' : 'all'}
-              onChange={(v) => setMissingOnly(v === 'missing')}
-              options={[
-                { value: 'all', label: 'All', title: 'Every pattern' },
-                { value: 'missing', label: 'Missing', title: 'Only the patterns no tile fits yet' },
-              ]}
-            />
-          </div>
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pr-1" onMouseLeave={() => setPeekKey(null)}>
-            {patterns.map((g) => {
-              const shown = missingOnly ? g.patterns.filter((p) => p.tiles.length === 0) : g.patterns
-              return (
-                <div key={g.key} className="flex flex-col gap-1" role="group" aria-label={g.terrains.map(nameOf).join(' and ')}>
-                  <div className="flex items-center gap-1 text-ed-label text-muted-foreground">
-                    {g.terrains.map((id, i) => (
-                      <span key={id} className="flex items-center gap-1">
-                        {i > 0 && <span>+</span>}
-                        <span className="h-2 w-2 rounded-full" style={{ background: colourOf(id) }} />
-                        {nameOf(id)}
-                      </span>
-                    ))}
-                    <span className={cn('ml-auto', g.missing ? 'text-amber-400' : 'text-emerald-400')}>{g.missing ? `${g.missing} missing` : 'complete'}</span>
-                  </div>
-                  {shown.length === 0 ? (
-                    <span className="ed-hint">Nothing missing.</span>
-                  ) : (
-                    <div className="flex flex-wrap gap-1">
-                      {shown.map((p) => {
-                        const fit = p.tiles[0]
-                        const picked = stamp?.key === p.key
-                        return (
-                          <button
-                            key={p.key}
-                            type="button"
-                            aria-pressed={picked}
-                            aria-label={fit ? `Pattern with ${p.tiles.length} tile${p.tiles.length === 1 ? '' : 's'}` : 'Missing pattern'}
-                            title={fit ? `${p.tiles.length} tile${p.tiles.length === 1 ? '' : 's'} fit${p.tiles.length === 1 ? 's' : ''}: click, then click a tile to label it this way too` : 'Missing: click, then click the tile on the picture that looks like this'}
-                            data-missing={fit ? undefined : 'true'}
-                            className={cn(
-                              'relative rounded-sm border p-px',
-                              picked ? 'border-primary ring-2 ring-primary' : fit ? 'border-sidebar-border hover:border-foreground/60' : 'border-dashed border-red-500/80 hover:border-red-400'
-                            )}
-                            onMouseEnter={() => setPeekKey(p.key)}
-                            onClick={() => { setStamp(picked ? null : p); setTool('label'); setSelection(null) }}
-                          >
-                            {fit ? <TileSwatch tileset={tileset} x={fit.x} y={fit.y} size={32} /> : <PatternIcon mode={set.mode} center={p.center} bits={p.bits} terrains={set.terrains} size={32} />}
-                            {p.tiles.length > 1 && <span className="absolute bottom-0 right-0 rounded-sm bg-black/70 px-0.5 font-mono text-[9px] leading-tight text-white">{p.tiles.length}</span>}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-          </div>
+      {set && tool === 'select' && selected.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="autotile-selection">
+          <span className="ed-hint">
+            {selected.length} tile{selected.length === 1 ? '' : 's'} selected, {selectedInSet.length} in the set
+          </span>
+          <EdButton size="sm" disabled={!terrain} onClick={() => change(onSet(set.id, (s) => selected.reduce((acc, c) => partsOfMode(s.mode).reduce((a, p) => labelTile(a, c.x, c.y, p, terrain?.id ?? null), acc), s)))} title={terrain ? `Label every part of these tiles ${terrain.name} (full tiles and their variants)` : 'Pick a terrain first'}>
+            <PaintBucket /> Fill with {terrain?.name ?? 'terrain'}
+          </EdButton>
+          {selectedInSet.length > 0 && (
+            <>
+              <label className="ed-hint flex items-center gap-1" title="How often these tiles are picked among the tiles that fit equally well (1 = as often as the others, 0 = only when nothing else fits)">
+                Probability
+                <NumberField aria-label="Tile probability" size="xs" min={0} max={1000} step={0.5} value={weights.length === 1 ? weights[0] : 1} onCommit={(w) => change(onSet(set.id, (s) => setTileWeight(s, selectedInSet, w)))} />
+              </label>
+              <EdButton size="sm" variant="danger" onClick={() => change(onSet(set.id, (s) => removeTiles(s, selectedInSet)))}>
+                <X /> Remove from set
+              </EdButton>
+            </>
+          )}
         </div>
       )}
-    </div>
+    </DetailSplit>
   )
 }

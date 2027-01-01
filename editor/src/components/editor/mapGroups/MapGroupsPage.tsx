@@ -389,7 +389,7 @@ export function MapGroupsPage() {
             </InlineConfirm>
           </div>
         )}
-        <div className="min-h-0 flex-1 overflow-y-auto p-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
           {!lib.loaded && <p className="ed-hint p-1">Loading…</p>}
           {lib.loaded && groups.length === 0 && !q && <p className="ed-hint p-1">No map groups yet.</p>}
           {lib.loaded && q && shownGroups.length === 0 && shownUngrouped.length === 0 && <p className="ed-hint p-1">No map matches.</p>}

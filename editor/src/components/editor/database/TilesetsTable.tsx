@@ -16,7 +16,7 @@ import { StatusLine } from './StatusLine'
 import { FOLDER_NAME, type Outcome } from './libraryActions'
 import { folderOfTileset, stemOf, tilesetActions, type TilesetActions } from './tilesetActions'
 import type { DatabaseData } from './useDatabaseData'
-import { DetailHeader, DetailPage, EmptyDetail } from './parts'
+import { DetailColumn, DetailHeader, DetailPage, EmptyDetail } from './parts'
 import type { LibraryControls, TableProps } from './shared'
 
 const FILE_STEM = /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/
@@ -139,9 +139,9 @@ function DeleteTilesetFolder({ folder, actions, onDone, onClose }: { folder: str
   )
 }
 
-/** Godot's TileSet editor modes (Setup / Select / Paint) and the terrains (its Paint › Terrains). */
-type TilesetTab = TileSetMode | 'terrains'
-const tabOf = (tab?: string): TilesetTab => (tab === 'autotiles' || tab === 'terrains' ? 'terrains' : tab === 'select' || tab === 'paint' ? tab : 'setup')
+/** Godot's TileSet editor modes (Setup / Select / Paint), the terrains (its Paint › Terrains) and the maps that use it. */
+type TilesetTab = TileSetMode | 'terrains' | 'used-by'
+const tabOf = (tab?: string): TilesetTab => (tab === 'autotiles' || tab === 'terrains' ? 'terrains' : tab === 'select' || tab === 'paint' || tab === 'used-by' ? tab : 'setup')
 
 export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData; id: string; tab?: string; onSelect?: (id: string) => void }) {
   const tileset = data.tilesets.find((t) => t.fileName === id)
@@ -159,7 +159,7 @@ export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData;
   const grid = size ? atlasGrid(atlas, size.w, size.h) : null
 
   return (
-    <DetailPage page={view} data-testid="tileset-detail">
+    <DetailPage fixed data-testid="tileset-detail">
       <DetailHeader
         title={tileset.name}
         badges={refs.length === 0 && <Badge title="No map paints with this tileset">unused</Badge>}
@@ -180,7 +180,7 @@ export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData;
 
       <Segmented<TilesetTab>
         aria-label="Tileset view"
-        className="self-start"
+        className="shrink-0 self-start"
         value={view}
         onChange={setView}
         options={[
@@ -188,18 +188,21 @@ export function TilesetDetail({ data, id, tab, onSelect }: { data: DatabaseData;
           { value: 'select', label: 'Select', title: "Click a tile to edit its data: rendering, probability, collision, animation, custom data, alternatives (Godot: Select)" },
           { value: 'paint', label: 'Paint', title: 'Paint one property onto many tiles (Godot: Paint)' },
           { value: 'terrains', label: `Terrains${tileset.autotiles?.length ? ` (${tileset.autotiles.length})` : ''}`, title: 'Terrain sets the map editor paints with: which tiles join which (Godot: Paint › Terrains)' },
+          { value: 'used-by', label: `Used by${refs.length ? ` (${refs.length})` : ''}`, title: 'The maps and scenes painted with this tileset' },
         ]}
       />
 
-      {view !== 'terrains' ? (
+      {view === 'used-by' ? (
+        <DetailColumn className="max-w-2xl flex-1">
+          <ReferencesSection title="Used by" refs={refs} empty="No map paints with this tileset. It is safe to rename, move or delete." />
+        </DetailColumn>
+      ) : view !== 'terrains' ? (
         size ? <TileSetEditor key={id} tileset={tileset} width={size.w} height={size.h} mode={view} onSave={(patch) => data.saveTilesetMeta(tileset, patch)} /> : <p className="ed-hint">Loading…</p>
       ) : size ? (
         <AutotileEditor key={id} tileset={tileset} width={size.w} height={size.h} onSave={(sets) => data.saveAutotiles(tileset, sets)} onSaveTiles={(tiles) => data.saveTilesetMeta(tileset, { tiles })} />
       ) : (
         <p className="ed-hint">Loading…</p>
       )}
-
-      <ReferencesSection title="Used by maps" refs={refs} empty="No map paints with this tileset. It is safe to rename, move or delete." />
 
       {dialog === 'edit' && <EditTileset tileset={tileset} actions={actions} onDone={(o, next) => { setOutcome(o); if (o.ok) onSelect?.(next) }} onClose={() => setDialog(null)} />}
       {dialog === 'delete' && (

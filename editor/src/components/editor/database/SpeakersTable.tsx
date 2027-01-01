@@ -12,10 +12,10 @@ import { ColorField } from '../ui/fields'
 import { InlineConfirm } from '../ui/InlineConfirm'
 import { ImageThumb } from './browse'
 import { GraphicField } from './characters/GraphicField'
-import { TextProblems, rowsOfUses } from './DialoguesTable'
+import { TextProblems } from './DialoguesTable'
 import { FolderedTree, NewRecordForm } from './FolderedTree'
 import { DetailPage, DetailSection, EmptyDetail } from './parts'
-import { UsesSection } from './ReferencesSection'
+import { TextUsesSection } from './ReferencesSection'
 import type { TableProps } from './shared'
 import type { DatabaseData } from './useDatabaseData'
 
@@ -104,7 +104,7 @@ export function SpeakerDetail({ data, id, onSelect }: { data: DatabaseData; id: 
             ))}
           </DetailSection>
         )}
-        <UsesSection rows={rowsOfUses(used)} empty="Nothing names it yet." />
+        <TextUsesSection uses={used} empty="Nothing names it yet." />
       </div>
     </DetailPage>
   )

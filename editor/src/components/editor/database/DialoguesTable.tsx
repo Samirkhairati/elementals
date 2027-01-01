@@ -2,19 +2,16 @@ import { useMemo, useState } from 'react'
 import { Copy, MessageSquareText, Trash2 } from 'lucide-react'
 import { speakerName } from '../../../../../shared/text/dialogues'
 import { addDialogue, editDialogue, removeDialogue, useTexts } from '@/lib/textProject'
-import { dialogueUses, useTextDocuments, type TextUse } from '@/lib/textUses'
+import { dialogueUses, useTextDocuments } from '@/lib/textUses'
 import { DialogueEditor } from '../text/DialogueEditor'
 import { DraftText, IconButton } from '../events/primitives'
 import { Field } from '../ui/controls'
 import { InlineConfirm } from '../ui/InlineConfirm'
 import { DetailPage, EmptyDetail } from './parts'
 import { FolderedTree, NewRecordForm } from './FolderedTree'
-import { UsesSection, type UseRow } from './ReferencesSection'
+import { TextUsesSection } from './ReferencesSection'
 import type { TableProps } from './shared'
 import type { DatabaseData } from './useDatabaseData'
-
-export const rowsOfUses = (uses: readonly TextUse[] | undefined): UseRow[] =>
-  (uses ?? []).map((u) => ({ key: u.label, label: u.label, ...(u.dialogue ? { kind: 'dialogue' as const, id: u.dialogue } : u.scene ? { kind: 'map' as const, id: u.scene } : { kind: 'other' as const }) }))
 
 /** What a list of the text tables says before and beside its records: a failed save, files that could not be read. */
 export function TextProblems() {
@@ -100,7 +97,7 @@ export function DialogueDetail({ data, id, onSelect }: { data: DatabaseData; id:
           <DraftText key={id} id="dialogue-folder" value={dialogue.folder ?? ''} placeholder="None" suggestions={folders} onCommit={(folder) => editDialogue(id, (d) => ({ ...d, folder: folder.split('/').map((p) => p.trim()).filter(Boolean).join('/') || undefined }))} />
         </Field>
         <DialogueEditor key={id} dialogue={dialogue} images={data.sprites.images} />
-        <UsesSection rows={rowsOfUses(used)} empty="No event plays it yet. Add a Show Dialogue node to one." />
+        <TextUsesSection uses={used} empty="No event plays it yet. Add a Show Dialogue node to one." />
       </div>
     </DetailPage>
   )

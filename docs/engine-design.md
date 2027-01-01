@@ -76,7 +76,9 @@ shaped component node or, in the Properties panel, Movement, Sight or an Event; 
   character mid-step holds the box at the tile it steps from and the one it steps to. A character without a box (none,
   or a polygon) is a whole tile against bodies and its 16 × 4 feet box against walls. Continuous movement goes up to what
   is in the way (no frame's step short of it), and a body in the way is bumped on its own tile (On Bump fires even
-  off-axis).
+  off-axis). A walker that is stopped tests many moves in one frame, so what is around it is looked up once
+  (`SpatialSystem.near`) and the map's shapes are found by place (`world/shapeIndex.ts`): new tests of a move go through
+  those, never through every body or shape of the map (a frame that takes too long shows as a stall and then a jump).
 * **Footprints** (`game/src/events/footprint.ts`: the tiles a box blocks for bumps and triggers for Areas): a box must
   reach more than a quarter tile into a tile for it to count, so a box drawn off the grid (a door to the pixel) does not
   bump or trigger from the tile beside it; a box smaller than that covers the tile of its middle.
@@ -331,6 +333,28 @@ A release is one history step through `updateComponentProps(id, 'Sight', patch)`
 ## Shadow Body (`shared/engine/shadowBody.ts`)
 
 An invisible block on a node (also an empty one) that throws a shadow by the hour of the day: docs/lighting.md.
+
+## Climbable walls
+
+The **ClimbWall** component (Add Child Node › Climbable Wall): a box over the climbable part of a wall, climbed in one go from one edge
+to past the other by the `MovementSystem`. Climb up / down / both, start by walking into it or by the action key, an animation, a speed,
+a switch it **needs** (the player only) and what is said without it. The map shows the landing tiles, red when blocked.
+
+## Bridges
+
+The **Bridge** component (Add Child Node › Bridge): a box over the deck; what is inside the node (art, people, StaticBodies) is on it.
+The `BridgeSystem` keeps each character's level (`LevelComponent`: 0 = the ground, else the bridge's height); nobody sets it by hand.
+Entering through an **End** gets on, through any other edge passes under, leaving the box is level 0.
+
+| Edge | On the bridge | Under it |
+|---|---|---|
+| **End** (green) | get on and off | blocked |
+| **Rail** (red) | blocked | open |
+| **Drop** (orange) | a hop down to the tile past the edge, refused when that is blocked | open |
+
+On a bridge the ground's collision does not count, and bodies, Areas and sight count only at one's own level. An End takes you on from
+the ground only. Who is under a deck is drawn below it, and a shadow falls on the level of who throws it only (not on a deck above, nor from a deck past its rails); a character as soon as any of its sprite reaches there (not before an End, where the ground is as high as the deck). With the bridge selected, a click on an edge's badge
+on the map changes it. The rules are `game/src/ecs/bridges.ts`, the marks `editor/src/lib/traversalMarks.ts`.
 
 ## Camera (`shared/engine/camera.ts`)
 

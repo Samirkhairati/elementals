@@ -152,7 +152,7 @@ export function PluginScriptView({ id }: { id: string }) {
             <p className="p-3 text-muted-foreground">The source of this plugin&apos;s scripts is not available.</p>
           )}
         </div>
-        <div className="flex w-[320px] shrink-0 flex-col gap-3 overflow-y-auto">
+        <div className="flex w-[320px] shrink-0 flex-col gap-3 overflow-y-auto overscroll-contain">
           <KeepScroll />
           {info?.error ? <ErrorView error={info.error} /> : null}
           {info?.meta && <MetaView meta={info.meta} />}

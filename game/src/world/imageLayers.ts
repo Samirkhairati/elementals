@@ -44,6 +44,8 @@ export interface ImageObjectDef {
   ySort: boolean;
   /** Editor id of the entity it sits in: it moves, turns and hides with it (world/attachedImages.ts). */
   parent?: string;
+  /** Editor id of the bridge it is the art of (world/bridgeDecks.ts). */
+  bridge?: string;
   /** The picture's own look and its layer's (docs/looks.md). */
   look?: LookSet;
   layerLook?: LookSet;
@@ -98,6 +100,7 @@ export function readImageObjects(raw: unknown): ImageObjectDef[] {
         opacity: Math.min(1, Math.max(0, num(p.opacity, 1))),
         ySort: p.ySort === true,
         ...(typeof p.parent === "string" && p.parent !== "" ? { parent: p.parent } : {}),
+        ...(typeof layerProps.bridge === "string" ? { bridge: layerProps.bridge } : {}),
         ...lookFields(parseLookProp(p.look), layerLook),
         ...(layerProps.mapLook === false ? { mapLook: false as const } : {}),
       });

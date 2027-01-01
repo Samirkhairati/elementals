@@ -23,6 +23,8 @@ export interface CanvasViewSettings {
   areas: boolean
   /** A mark on every Node with a Light. */
   lightNodes: boolean
+  /** Which way the painted slopes, ledges and climbs go (a tile's Movement). */
+  movement: boolean
   /** A mark on every Node with a Sound or a Sound Zone. */
   soundNodes: boolean
   /** The anchor of every entity. */
@@ -49,6 +51,7 @@ export const DEFAULT_CANVAS_VIEW: CanvasViewSettings = {
   collision: true,
   areas: true,
   lightNodes: true,
+  movement: true,
   soundNodes: true,
   anchors: true,
   labels: true,

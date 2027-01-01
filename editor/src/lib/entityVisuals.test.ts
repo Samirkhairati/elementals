@@ -219,6 +219,8 @@ describe('entity summaries', () => {
     const npc = { components: { Collider: { width: 32, height: 16 }, Area: { width: 96, height: 96 } } }
     expect(resizedComponent(npc.components)).toBe('Collider')
     expect(entityAreaLocal(npc)).toEqual({ x: -16, y: -16, w: 32, h: 16 })
+    expect(resizedComponent({ ClimbWall: {} })).toBe('ClimbWall')
+    expect(resizedComponent({ Bridge: {}, Area: {} })).toBe('Area')
     expect(resizedComponent({ Sprite: {} })).toBeUndefined()
     expect(entityAreaLocal({ components: {} })).toEqual({ x: -16, y: -32, w: 32, h: 32 })
   })
