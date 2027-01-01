@@ -111,7 +111,7 @@ export function InfoTip({ children, label = 'More info', className, width = 260 
             <div
               ref={bubble}
               role="tooltip"
-              style={{ position: 'fixed', left: pos.left, top: pos.top, width: 260 }}
+              style={{ position: 'fixed', left: pos.left, top: pos.top, width }}
               className="z-[200] rounded-md border border-border bg-popover p-2 text-ed-label leading-4 text-popover-foreground shadow-lg"
             >
               {children}
