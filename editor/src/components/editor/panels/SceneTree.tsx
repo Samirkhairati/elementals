@@ -359,6 +359,49 @@ interface RowHandlers {
 
 const rowStyle = (depth: number): React.CSSProperties => ({ paddingLeft: PAD + depth * INDENT })
 
+/** Rows this deep stay at the top while what they hold is scrolled through (deeper ones would leave no room for the list). */
+const STICKY_DEPTH = 5
+/** Where the row of a depth stays: under the search field and the rows above it in the tree. */
+const stickyTop = (depth: number) => `calc(var(--control-h) + 6px + ${depth} * var(--row-h))`
+/** A row that is scrolled to ends up below the rows that stay above it. */
+const scrollMargin = (depth: number) => stickyTop(Math.min(depth, STICKY_DEPTH + 1))
+
+/**
+ * A row that stays in view while its children are scrolled through, and leaves with the last of them: it is `sticky` inside a box
+ * that holds just it and them.
+ */
+function StickyRow({ depth, children }: { depth: number; children: React.ReactNode }) {
+  return (
+    <div className="sticky bg-sidebar" style={{ top: stickyTop(depth), zIndex: 30 - depth }} data-sticky-row={depth}>
+      {children}
+    </div>
+  )
+}
+
+/** The flat rows as boxes inside each other: a node with children is a box of its row and theirs. */
+function nestRows(rows: readonly RowInfo[], draw: (info: RowInfo) => React.ReactNode): React.ReactNode[] {
+  const out: React.ReactNode[] = []
+  for (let i = 0; i < rows.length; ) {
+    const info = rows[i]
+    let end = i + 1
+    while (end < rows.length && rows[end].depth > info.depth) end++
+    // (also while it is closed, so opening it does not make its row anew)
+    if (isContainer(info.node) && info.node.children.length > 0 && info.depth <= STICKY_DEPTH) {
+      out.push(
+        <div key={info.node.id}>
+          <StickyRow depth={info.depth}>{draw(info)}</StickyRow>
+          {nestRows(rows.slice(i + 1, end), draw)}
+        </div>
+      )
+    } else {
+      out.push(draw(info))
+      for (let k = i + 1; k < end; k++) out.push(draw(rows[k]))
+    }
+    i = end
+  }
+  return out
+}
+
 const SceneRow = memo(function SceneRow({ info, selected, multi, editing, dragging, drop, picked, open: openProp, handlers }: RowProps) {
   const { node, depth, instance } = info
   const container = isContainer(node)
@@ -384,7 +427,7 @@ const SceneRow = memo(function SceneRow({ info, selected, multi, editing, draggi
         <div
           ref={rowRef}
           className="ed-row ed-row-fit group gap-1.5"
-          style={rowStyle(depth)}
+          style={{ ...rowStyle(depth), scrollMarginTop: scrollMargin(depth) }}
           data-testid={`scene-row-${node.id}`}
           data-node-type={node.type}
           data-selected={selected || picked ? 'true' : undefined}
@@ -1225,6 +1268,7 @@ export function SceneTree() {
               }}
             />
           </div>
+          <StickyRow depth={0}>
           <RootRow
             nodes={nodes}
             name={ctx.mapName}
@@ -1253,8 +1297,9 @@ export function SceneTree() {
               endDrag()
             }}
           />
+          </StickyRow>
           {rootOpen &&
-            rows.map((info) => (
+            nestRows(rows, (info) => (
               <SceneRow
                 key={info.node.id}
                 info={info}
