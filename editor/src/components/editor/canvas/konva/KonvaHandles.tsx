@@ -10,10 +10,18 @@ const PICKED = '#38bdf8'
 /** Handle size on screen, whatever the zoom (px); the grab area is a little bigger. */
 const HANDLE_PX = 9
 const HANDLE_HIT_PX = 16
+/** Closer than this on screen to what it yields to, a handle would take the clicks meant for it. */
+const YIELD_PX = 14
+
+/** Whether a handle at `at` would cover `to` at this zoom. */
+export const covers = (at: Point, to: Point, scale: number): boolean => Math.hypot(at.x - to.x, at.y - to.y) * scale < YIELD_PX
 
 /** A square, or a circle, drawn at the same screen size at any zoom. */
 const shapeOf = (round: boolean, px: number) => (context: Konva.Context, shape: Konva.Shape) => {
-  const half = px / 2 / (shape.getStage()?.scaleX() || 1)
+  const scale = shape.getStage()?.scaleX() || 1
+  const to = shape.getAttr('yieldsTo') as Point | undefined
+  if (to && covers(shape.position(), to, scale)) return
+  const half = px / 2 / scale
   context.beginPath()
   if (round) context.arc(0, 0, half, 0, Math.PI * 2)
   else context.rect(-half, -half, half * 2, half * 2)
@@ -29,6 +37,8 @@ export interface HandleSpec<H extends string> {
   /** A circle in this colour instead of a white square. */
   round?: string
   cursor: string
+  /** The node's anchor, for a handle that starts out near it: zoomed out, where it would cover it, it is not there. */
+  yieldsTo?: Point
 }
 
 /**
@@ -59,13 +69,14 @@ export function KonvaHandles<H extends string, P extends object, Patch extends P
 }) {
   const start = useRef<P | null>(null)
   const last = useRef<Patch | null>(null)
-  return handles.map(({ handle, at, round, cursor }) => (
+  return handles.map(({ handle, at, round, cursor, yieldsTo }) => (
     <Shape
       key={handle}
       name={`${name}-${handle}`}
       x={at.x}
       y={at.y}
       draggable
+      yieldsTo={yieldsTo}
       fill={handle === picked ? PICKED : (round ?? '#ffffff')}
       stroke="rgba(15,23,42,0.9)"
       strokeWidth={1.5}

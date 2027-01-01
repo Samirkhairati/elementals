@@ -134,7 +134,7 @@ export function KonvaSounds({
         props={committed}
         handles={SOUND_HANDLES.flatMap((handle) => {
           const at = places[handle]
-          return at ? [{ handle, at, cursor: soundHandleCursor(handle), ...(handle === 'point' ? { round: `rgb(${SOUND_RGB})` } : {}) }] : []
+          return at ? [{ handle, at, cursor: soundHandleCursor(handle), ...(handle === 'point' ? { round: `rgb(${SOUND_RGB})`, yieldsTo: anchor } : {}) }] : []
         })}
         picked={pickedPart}
         pickKey={keyOf}
