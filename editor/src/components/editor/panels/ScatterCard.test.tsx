@@ -66,6 +66,14 @@ describe('ScatterCard', () => {
     expect(screen.getByLabelText('Wind strength')).toBeInTheDocument()
   })
 
+  it('moves in pixels at first, and smoothly when picked', () => {
+    const onEdit = show({ plants, wind: { style: 'wave' } })
+    const movement = screen.getByRole('radiogroup', { name: 'Movement' })
+    expect(within(movement).getByRole('radio', { name: 'Pixels' })).toBeChecked()
+    fireEvent.click(within(movement).getByRole('radio', { name: 'Smooth' }))
+    expect(onEdit.mock.lastCall![0].wind.pixels).toBe(false)
+  })
+
   it('names the ground once, when the field is left', () => {
     const onEdit = show()
     const field = screen.getByLabelText('Ground kind')

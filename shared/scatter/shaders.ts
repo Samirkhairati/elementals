@@ -1,6 +1,7 @@
 // The shaders of the plants (docs/scatter.md "How it is drawn"), the same in the game and the editor. The vertex shader finds how
 // far a plant's top goes to the side (the wind, motion.ts `windShift`, and who walks through) and makes its box that much wider; the
-// fragment shader moves every row of the picture by its share, more the higher up, by whole pixels of the picture when asked to.
+// fragment shader moves the picture by its share, more the higher up: row by row in whole pixels of the picture, or smoothly, the edges
+// of its pixels blended into each other over one pixel of the screen (anti-aliased).
 
 import { PUSHES_MAX } from './motion.ts'
 
@@ -67,20 +68,50 @@ precision mediump float;
 uniform sampler2D uPicture;
 uniform vec2 uPictureSize;
 uniform float uAlpha;
-/** 1 = by whole pixels of the picture. */
+/** 1 = by whole pixels of the picture, 0 = smoothly (the texture is read with linear filtering then). */
 uniform float uPixels;
+/** Screen pixels per map pixel. */
+uniform float uScale;
 varying vec2 vAt;
 varying vec3 vPlant;
 varying vec4 vRect;
 varying vec2 vStill;
 
+/** The picture at p (its own pixels, from its upper left): flat inside a pixel, blended across its edge. The part is clear all around. */
+vec4 soft(vec2 p, float sharp) {
+  vec2 edge = floor(p + 0.5);
+  vec2 at = edge + clamp((p - edge) * sharp, -0.5, 0.5);
+  return texture2D(uPicture, (vRect.xy + clamp(at, vec2(-0.5), vRect.zw + 0.5)) / uPictureSize);
+}
+
+void smoothly() {
+  float up = vAt.y / vPlant.y;
+  float part = clamp((up - vStill.x) / (1.0 - vStill.x), 0.0, 1.0);
+  float x = (vAt.x - vPlant.z * part * part) / vPlant.x;
+  vec2 p = vec2(mix(x, 1.0 - x, vStill.y), 1.0 - up) * vRect.zw;
+  // Screen pixels per pixel of the picture.
+  float sharp = uScale * vPlant.x / vRect.z;
+  vec4 c;
+  if (sharp < 1.0) {
+    // Drawn smaller than it is: several of its pixels fall on one of the screen.
+    float d = 0.25 / sharp;
+    c = 0.25 * (soft(p + vec2(-d, -d), 1.0) + soft(p + vec2(d, -d), 1.0) + soft(p + vec2(-d, d), 1.0) + soft(p + vec2(d, d), 1.0));
+  } else c = soft(p, sharp);
+  if (c.a < 0.004) discard;
+  gl_FragColor = c * uAlpha;
+}
+
 void main() {
+  if (uPixels < 0.5) {
+    smoothly();
+    return;
+  }
   float row = clamp(floor(vAt.y / vPlant.y * vRect.w), 0.0, vRect.w - 1.0);
-  float up = mix(vAt.y / vPlant.y, (row + 0.5) / vRect.w, uPixels);
+  float up = (row + 0.5) / vRect.w;
   float part = clamp((up - vStill.x) / (1.0 - vStill.x), 0.0, 1.0);
   float shift = vPlant.z * part * part;
   float pixel = vPlant.x / vRect.z;
-  shift = mix(shift, floor(shift / pixel + 0.5) * pixel, uPixels);
+  shift = floor(shift / pixel + 0.5) * pixel;
   float col = floor((vAt.x - shift) / pixel);
   if (col < 0.0 || col >= vRect.z) discard;
   col = mix(col, vRect.z - 1.0 - col, vStill.y);

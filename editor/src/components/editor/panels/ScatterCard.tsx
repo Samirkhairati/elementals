@@ -46,6 +46,10 @@ const LAYOUTS: { value: ScatterLayout; label: string; title: string }[] = [
   { value: 'shifted', label: 'Shifted', title: 'Every second row half a step to the side, like bricks' },
   { value: 'random', label: 'Random', title: 'Each plant somewhere near its spot' },
 ]
+const MOVEMENTS: { value: 'pixels' | 'smooth'; label: string }[] = [
+  { value: 'pixels', label: 'Pixels' },
+  { value: 'smooth', label: 'Smooth' },
+]
 const WINDS: { value: WindStyle; label: string }[] = [
   { value: 'none', label: 'None, they stand still' },
   { value: 'sync', label: 'All in sync' },
@@ -229,8 +233,8 @@ export function ScatterCard({ node, tilesets, graphics, graphicImages, grounds, 
                 <Amount label="Wind delay" value={recipe.wind.delay} min={0} max={0.5} limit={1} step={0.01} percent disabled={disabled} onEdit={(delay, done) => wind({ delay }, done)} />
               </Field>
             )}
-            <Field label="Whole pixels" info="Moves by whole pixels of the picture, so pixel art stays sharp. Off is smoother.">
-              <Toggle aria-label="Whole pixels" checked={recipe.wind.pixels} disabled={disabled} onChange={(pixels) => wind({ pixels })} />
+            <Field label="Movement" info="Pixels: every row of the picture moves in whole pixels, like hand-drawn pixel animation. Good for grass and other small plants. Smooth: the plant leans as a whole and its edges are blended (anti-aliased), without steps. Good for trees and big plants.">
+              <Segmented aria-label="Movement" value={recipe.wind.pixels ? 'pixels' : 'smooth'} options={MOVEMENTS} onChange={(v) => !disabled && wind({ pixels: v === 'pixels' })} />
             </Field>
           </>
         )}

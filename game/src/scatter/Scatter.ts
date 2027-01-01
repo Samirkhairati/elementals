@@ -275,7 +275,7 @@ export class Scatter {
         for (const { meadow, first, last } of waiting) {
           const mesh = this.meshOf(meadow, false);
           if (!mesh || !this.drawer) continue;
-          this.drawer.draw(mesh, first, last, { toClip, time: this.scene.time.now / 1000, pushes: this.pushes, offset: meadow.offset, origin: this.origin, alpha: meadow.def.opacity * camera.alpha });
+          this.drawer.draw(mesh, first, last, { toClip, scale: Math.hypot(m.a, m.b), time: this.scene.time.now / 1000, pushes: this.pushes, offset: meadow.offset, origin: this.origin, alpha: meadow.def.opacity * camera.alpha });
         }
       });
     } catch (err) {

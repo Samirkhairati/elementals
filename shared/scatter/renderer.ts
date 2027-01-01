@@ -11,7 +11,7 @@ import { PLANT_FRAG, PLANT_VERT } from './shaders.ts'
 /** Plants per draw call: their corners are counted with 16 bits. */
 const QUADS_MAX = 16383
 const ATTRIBUTES = ['aFoot', 'aSize', 'aRect', 'aPlant'] as const
-const UNIFORMS = ['uX', 'uY', 'uWind', 'uOwn', 'uPush[0]', 'uPushes', 'uBend', 'uPicture', 'uPictureSize', 'uAlpha', 'uPixels'] as const
+const UNIFORMS = ['uX', 'uY', 'uWind', 'uOwn', 'uPush[0]', 'uPushes', 'uBend', 'uPicture', 'uPictureSize', 'uAlpha', 'uPixels', 'uScale'] as const
 
 /** The plants of one node on the graphics card. */
 export interface ScatterMesh {
@@ -24,6 +24,8 @@ export interface ScatterMesh {
 export interface ScatterView {
   /** Map pixels to clip space: x = a*x + b*y + c. */
   toClip: { x: readonly [number, number, number]; y: readonly [number, number, number] }
+  /** Pixels of the canvas per map pixel: what a smooth sway blends over. */
+  scale: number
   /** Seconds. */
   time: number
   /** The wind is off (the editor's View menu). */
@@ -72,8 +74,7 @@ export class ScatterRenderer {
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+    filter(gl, gl.NEAREST)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
     const mesh: ScatterMesh = { field, atlas, texture, buffers: new Map() }
@@ -109,11 +110,14 @@ export class ScatterRenderer {
     gl.uniform1i(uniform.uPushes, count)
     gl.uniform2f(uniform.uBend, recipe.contact.bend, recipe.contact.reach)
     gl.uniform1f(uniform.uAlpha, view.alpha ?? 1)
-    gl.uniform1f(uniform.uPixels, recipe.wind.pixels ? 1 : 0)
+    const smooth = !recipe.wind.pixels
+    gl.uniform1f(uniform.uPixels, smooth ? 0 : 1)
+    gl.uniform1f(uniform.uScale, view.scale)
     gl.uniform2f(uniform.uPictureSize, mesh.atlas.width, mesh.atlas.height)
     gl.uniform1i(uniform.uPicture, 0)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, mesh.texture)
+    if (smooth) filter(gl, gl.LINEAR)
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.corners)
     for (const name of ATTRIBUTES) gl.enableVertexAttribArray(at[name])
     let drawn = 0
@@ -140,6 +144,8 @@ export class ScatterRenderer {
       drawn += end - start
     }
     for (const name of ATTRIBUTES) gl.disableVertexAttribArray(at[name])
+    // (the shadows read the same texture, and theirs are of whole pixels)
+    if (smooth) filter(gl, gl.NEAREST)
     return drawn
   }
 
@@ -166,6 +172,12 @@ export class ScatterRenderer {
     this.gl.deleteBuffer(this.corners)
     this.gl.deleteProgram(this.program)
   }
+}
+
+/** How the bound texture is read between its pixels. */
+function filter(gl: WebGLRenderingContext, how: number): void {
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, how)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, how)
 }
 
 function made<T>(thing: T | null, what: string): T {

@@ -43,7 +43,7 @@ export interface ScatterWind {
   speed: number
   /** `rows`, `wave`: how much later the next tile swings, in swings. */
   delay: number
-  /** Moves by whole pixels of the picture, so pixel art keeps its pixels. */
+  /** Moves by whole pixels of the picture, so pixel art keeps its pixels (small plants); off = smoothly, with soft edges (trees). */
   pixels: boolean
 }
 

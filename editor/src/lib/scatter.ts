@@ -234,7 +234,7 @@ function drawSheet({ canvas, gl, renderer }: Surface, id: string, m: DOMMatrix, 
     gl.viewport(x, y, part.w, part.h)
     gl.scissor(x, y, part.w, part.h)
     const toClip = { x: [(2 * m.a) / part.w, 0, (2 * (m.e - part.x)) / part.w - 1], y: [0, (-2 * m.d) / part.h, 1 - (2 * (m.f - part.y)) / part.h] } as const
-    renderer.draw(plants.mesh, part.first, part.last, { toClip, time: at ?? 0, still: at === null, pushes: [], offset })
+    renderer.draw(plants.mesh, part.first, part.last, { toClip, scale: m.a, time: at ?? 0, still: at === null, pushes: [], offset })
   }
 }
 
