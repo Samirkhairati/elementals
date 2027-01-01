@@ -98,8 +98,8 @@ const plant = (name, weight = 10, extra = {}) => ({ id: name, graphicId: `plants
 const pine = (name, extra) => ({ id: name, graphicId: `forest/${name}.png`, still: 0.3, solid: { width: 18, height: 10 }, shadow: 'outline', ...extra })
 const MEADOW_RECIPE = {
   plants: [plant('grass-tall', 34), plant('grass-wide', 34), plant('grass-short', 26), plant('grass-dry', 14), plant('flower-red', 4), plant('flower-blue', 4)],
-  spacingX: 18,
-  spacingY: 10,
+  spacingX: 20,
+  spacingY: 11,
   contact: { cover: 0.1, bend: 0.7, reach: 22, leaves: '#8fa36c' },
   ground: 'tall grass',
 }
@@ -492,7 +492,7 @@ function fieldsYard() {
       sign('layouts', 27, 42, 'Layouts and wind', [
         'The same tuft three times. Left: aligned, and all sway in sync. Middle: every second row shifted by half a step, and the wind goes from row to row. Right: random places, each swaying on its own.',
       ]),
-      grow('flowers', 'Flower bed', [], { plants: [plant('flower-red', 8), plant('flower-blue', 8), plant('grass-short', 8)], spacingX: 18, spacingY: 11, contact: { cover: 0.1 } }, { shapes: [blob] }),
+      grow('flowers', 'Flower bed', [], { plants: [plant('flower-red', 8), plant('flower-blue', 8), plant('grass-short', 8)], spacingX: 20, spacingY: 12, contact: { cover: 0.1 } }, { shapes: [blob] }),
       sign('shape', 30, 46, 'A drawn area', ['The flowers grow inside a shape drawn with the Pen: an area need not follow the tiles.']),
       grow('wood', 'Pine wood', [...round(42, 39, 57, 44), ...rect(48, 45, 57, 47)], PINE_RECIPE),
       sign('wood', 43, 47, 'Trees', [

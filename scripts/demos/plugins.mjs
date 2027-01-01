@@ -101,8 +101,8 @@ function glade() {
   return [
     scatterNode('glade', 'Glade', rect(10, 14, 13, 17), W, {
       plants: [plant('grass-tall', 30), plant('grass-wide', 40), plant('grass-short', 30)],
-      spacingX: 18,
-      spacingY: 10,
+      spacingX: 20,
+      spacingY: 11,
       contact: { cover: 0.1, bend: 0.7, reach: 22, leaves: '#8fa36c' },
       ground: GROVE_GRASS,
     }),

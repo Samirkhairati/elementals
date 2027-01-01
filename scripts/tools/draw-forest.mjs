@@ -17,8 +17,8 @@ const i = process.argv.indexOf('--out')
 const out = i > 0 ? path.resolve(process.argv[i + 1]) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../project/graphics/forest')
 
 // from dark to light: the blades', then the pale tips
-const STRAW = ramp('#2c2814', '#383017', '#453b1c', '#544722', '#67572a', '#857038')
-const OLIVE = ramp('#232b15', '#2b3419', '#353f1e', '#414b24', '#50592b', '#6c7339')
+const STRAW = ramp('#3a331a', '#463c1e', '#544823', '#65552a', '#7a6732', '#97814a')
+const OLIVE = ramp('#2f391c', '#384322', '#434f28', '#515d2e', '#636e37', '#838a4c')
 const { ground, water } = paintGround()
 const pictures = {
   'pine-tall': pine(136, 206, 1),
@@ -30,8 +30,8 @@ const pictures = {
   bush: bush(54, 42, 6),
   'bush-small': bush(44, 36, 7),
   'bush-berries': bush(50, 40, 16, undefined, [[150, 34, 30], [226, 84, 58]]),
-  'grass-dry': tallGrass(36, 46, 3, STRAW),
-  'grass-tall': tallGrass(40, 42, 10, OLIVE),
+  'grass-dry': tallGrass(19, 20, 3, STRAW),
+  'grass-tall': tallGrass(21, 18, 10, OLIVE),
   reeds: reeds(40, 50, 9),
   fern: fern(46, 36, 10),
   'flowers-white': flowers(52, 28, 11, ramp('#8f8a78', '#cfc8ae', '#f4efd8')),
