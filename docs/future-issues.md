@@ -195,5 +195,3 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **Traversal, known limits** (docs/traversal-plan.md): pathfinding (Go to tile, AI) knows slopes, ledges, climbs and bridges only in part;
   followers stop at ledges; the still maps of a group carry no tile movement or bridge levels; a climb that ends on a deck counts as on the
   ground; a climbable wall's Needs is for the player only, and others always start a climb by walking into it.
-- **A new ready-made node starts at 0, 0**: a Bridge, Climbable Wall or Light from Add Child Node lands on the map's corner, often out of
-  view. It should start in the middle of what is on screen (`viewStore` of `useCanvasViewport`, not reachable from `createNode`).

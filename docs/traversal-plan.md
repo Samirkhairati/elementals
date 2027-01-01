@@ -83,5 +83,4 @@ bridge (**Leads to**), slopes on a deck.
 - [x] 2 Climb
 - [x] 3 Climbable Wall
 - [x] 4 Bridge
-- [x] Demo stations (Tile Valley's south yard), docs (tilesets, engine-design, demo-maps)
-- [ ] A step in `tilesets-tutorial.md`
+- [x] Demo stations (Tile Valley's south yard), docs (tilesets, its tutorial's lesson 12, engine-design, demo-maps)
