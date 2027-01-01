@@ -1,5 +1,6 @@
 import { GAME_CONSTANTS } from "@/constants/game";
 import { pointInShape, shapeBlocksMove, type CollisionShape } from "@shared/collisionShapes.ts";
+import { ShapeIndex } from "./shapeIndex";
 
 export class CollisionSystem {
   private map: Phaser.Tilemaps.Tilemap | null = null;
@@ -9,6 +10,8 @@ export class CollisionSystem {
 
   /** Polygon / polyline collision shapes of the map, in world pixels. */
   private shapes: CollisionShape[] = [];
+  /** The same by place: a map has hundreds, and a blocked walker asks many times a frame. */
+  private index = new ShapeIndex([]);
 
   /**
    * Updates the current map context for collision checks.
@@ -20,12 +23,13 @@ export class CollisionSystem {
     const same = map === this.map;
     this.map = map;
     this.size = size ?? (same ? this.size : null);
-    if (!same) this.shapes = [];
+    if (!same) this.setShapes([]);
   }
 
   /** The map's static collision shapes (closed areas and open walls). */
   public setShapes(shapes: CollisionShape[]) {
     this.shapes = shapes;
+    this.index = new ShapeIndex(shapes);
   }
 
   /** The map's static collision shapes, in world pixels (what the debug collider view draws). */
@@ -53,8 +57,10 @@ export class CollisionSystem {
 
   /** Would a mover whose feet go from (fromX, fromY) to (toX, toY) be stopped by a static shape? */
   public shapesBlockMove(fromX: number, fromY: number, toX: number, toY: number, halfW: number, feetH: number): boolean {
-    for (const shape of this.shapes) if (shapeBlocksMove(shape, fromX, fromY, toX, toY, halfW, feetH)) return true;
-    return false;
+    return this.index.some(
+      Math.min(fromX, toX) - halfW, Math.min(fromY, toY) - feetH, Math.max(fromX, toX) + halfW, Math.max(fromY, toY),
+      (shape) => shapeBlocksMove(shape, fromX, fromY, toX, toY, halfW, feetH)
+    );
   }
 
   /** Whether a point (an anchor: bottom-centre) is past the map's edge, where `isWalkable` stops everything. */
@@ -83,7 +89,7 @@ export class CollisionSystem {
     }
 
     // 2. Closed polygons (a point on the bottom edge counts as the tile above, like the tile query)
-    for (const shape of this.shapes) if (pointInShape(shape, x, y - 1)) return false;
+    if (this.index.some(x, y - 1, x, y - 1, (shape) => pointInShape(shape, x, y - 1))) return false;
 
     if (ignoreTiles) return true;
 

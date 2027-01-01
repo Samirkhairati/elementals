@@ -184,6 +184,48 @@ describe('sideways stairs', () => {
     });
   });
 
+  describe('with the walls of a staircase in the way of a diagonal walk', () => {
+    const solid = (id: string, points: [number, number][]): CollisionShape => ({ id, points: points.map(([x, y]) => ({ x, y })), closed: true });
+    // the stairs of Tile Valley: a platform with a rail on the left, a triangle per tile along the upper side
+    const cells = Object.fromEntries([2, 3, 4, 5].flatMap((c) => [[`${c},${c}`, LEFT_HIGH], [`${c},${c + 1}`, LEFT_HIGH], [`${c},${c + 2}`, LEFT_HIGH]]));
+    const shapes = [
+      solid('rail', [[0, 64], [64, 64], [64, 71], [0, 71]]),
+      ...[0, 1, 2, 3].map((i) => solid(`upper ${i}`, [[65 + i * 32, 64 + i * 32], [96 + i * 32, 64 + i * 32], [96 + i * 32, 95 + i * 32]])),
+      solid('front', [[0, 120], [64, 120], [74, 128], [0, 128]]),
+      ...[0, 1, 2, 3].map((i) => solid(`lower ${i}`, [[64 + i * 32, 128 + i * 32], [74 + i * 32, 128 + i * 32], [96 + i * 32, 150 + i * 32], [96 + i * 32, 160 + i * 32], [64 + i * 32, 160 + i * 32]])),
+    ];
+    const starts: { at: string; from: [number, number]; vx: number; vy: number }[] = [
+      { at: 'from the platform, up against its rail', from: [19, 93], vx: 1, vy: -1 },
+      { at: 'from the platform, down against its front', from: [19, 93], vx: 1, vy: 1 },
+      { at: 'from outside, into the upper wall', from: [147, 29], vx: -1, vy: 1 },
+      { at: 'from outside, over the top of the upper wall', from: [51, 61], vx: 1, vy: 1 },
+      { at: 'up from the foot', from: [230, 262], vx: -1, vy: -1 },
+    ];
+    it.each(starts)('does not shake ($at)', ({ from, vx, vy }) => {
+      const p = makeMap(cells, [], true, shapes).walker(1, 2);
+      const body = p.world.getComponent(p.e, ColliderComponent)!;
+      [body.width, body.height, body.offsetY] = [16, 8, -2];
+      [p.t.x, p.t.y] = from;
+      [p.free!.vx, p.free!.vy] = [vx, vy];
+      p.free!.direction = vx > 0 ? Direction.RIGHT : Direction.LEFT;
+      const last = { x: 0, y: 0 };
+      const turns = { x: 0, y: 0 };
+      for (let i = 0; i < 90; i++) {
+        const was = { x: p.t.x, y: p.t.y };
+        p.world.update(11);
+        for (const axis of ['x', 'y'] as const) {
+          const way = p.t[axis] - was[axis];
+          if (Math.abs(way) < 0.3) continue; // less than shows
+          if (Math.sign(way) === -last[axis]) turns[axis]++;
+          last[axis] = Math.sign(way);
+        }
+      }
+      // at most off a wall's corner once and then the way of the stairs, never to and fro
+      expect(turns.x).toBe(0);
+      expect(turns.y).toBeLessThanOrEqual(3);
+    });
+  });
+
   it('are walked at the speed of flat ground, along the slope; the tile\'s speed slows it', () => {
     const along = (speed?: number) => {
       const p = makeMap({ '3,3': { ...LEFT_HIGH, ...(speed ? { speed } : {}) }, '4,4': LEFT_HIGH }).walker(1, 2);

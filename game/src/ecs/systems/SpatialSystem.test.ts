@@ -170,3 +170,37 @@ describe('SpatialSystem.setMap', () => {
     expect(collision.isWalkable(150, 50)).toBe(false);
   });
 });
+
+describe('SpatialSystem.near', () => {
+  it('answers every move as without it, also one that reaches out of the area', () => {
+    const w = new World();
+    const mover = addBox(w, 200, 200, { width: 16, height: 8 });
+    for (let i = 0; i < 40; i++) addBox(w, 20 + ((i * 97) % 360), 20 + ((i * 61) % 360), { width: 10 + (i % 5) * 12, height: 8 + (i % 3) * 12, isSolid: i % 7 !== 0 });
+    const wedge = w.getComponent(addBox(w, 230, 230, { width: 16, height: 8 }), ColliderComponent)!;
+    wedge.shape = 'polygon';
+    wedge.points = [{ x: -40, y: -40 }, { x: 40, y: 0 }, { x: -40, y: 0 }];
+    const s = new SpatialSystem(stubCollision().collision);
+    const all = () => {
+      const answers: boolean[] = [];
+      for (let y = 10; y < 400; y += 9) for (let x = 10; x < 400; x += 9) answers.push(s.canMoveBody(mover, x, y, x + 3, y - 2, w), s.isWalkable(x, y, mover, w), s.characterBlocks(mover, x, y, w, x, y));
+      return answers;
+    };
+    const plain = all();
+    expect(plain.filter((a) => !a).length).toBeGreaterThan(100);
+    expect(s.near(w, { left: 120, right: 280, top: 120, bottom: 280 }, all)).toEqual(plain);
+  });
+
+  it('looks at the bodies once for all the moves tested in it, and afresh after it', () => {
+    const w = new World();
+    const mover = addBox(w, 100, 100, { width: 16, height: 8 });
+    const wall = addBox(w, 140, 100, { width: 16, height: 16 });
+    const s = new SpatialSystem(stubCollision().collision);
+    const view = vi.spyOn(w, 'view');
+    s.near(w, { left: 0, right: 300, top: 0, bottom: 300 }, () => {
+      for (let i = 0; i < 50; i++) expect(s.canMoveBody(mover, 120, 100, 126, 100, w)).toBe(false);
+    });
+    expect(view.mock.calls.length).toBeLessThan(5);
+    w.getComponent(wall, TransformComponent)!.x = 250;
+    expect(s.canMoveBody(mover, 120, 100, 126, 100, w)).toBe(true);
+  });
+});

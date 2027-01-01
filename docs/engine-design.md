@@ -76,7 +76,9 @@ shaped component node or, in the Properties panel, Movement, Sight or an Event; 
   character mid-step holds the box at the tile it steps from and the one it steps to. A character without a box (none,
   or a polygon) is a whole tile against bodies and its 16 × 4 feet box against walls. Continuous movement goes up to what
   is in the way (no frame's step short of it), and a body in the way is bumped on its own tile (On Bump fires even
-  off-axis).
+  off-axis). A walker that is stopped tests many moves in one frame, so what is around it is looked up once
+  (`SpatialSystem.near`) and the map's shapes are found by place (`world/shapeIndex.ts`): new tests of a move go through
+  those, never through every body or shape of the map (a frame that takes too long shows as a stall and then a jump).
 * **Footprints** (`game/src/events/footprint.ts`: the tiles a box blocks for bumps and triggers for Areas): a box must
   reach more than a quarter tile into a tile for it to count, so a box drawn off the grid (a door to the pixel) does not
   bump or trigger from the tile beside it; a box smaller than that covers the tile of its middle.

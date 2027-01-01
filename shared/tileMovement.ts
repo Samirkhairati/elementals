@@ -147,13 +147,15 @@ export function slopeAt(at: MovementAt, x: number, y: number): SlopeMovement | n
 
 /**
  * How high feet stand after walking sideways from (x, y) to `toX`: down or up every slope on the way. The way is cut where cells
- * end, so walking back ends exactly where it began, whatever the length of a frame's step.
+ * end, so walking back ends exactly where it began, whatever the length of a frame's step. Without a slope on the way it is
+ * `y` itself, to the last digit: a different height means there is one.
  */
 export function slopeY(at: MovementAt, x: number, y: number, toX: number): number {
   const sign = Math.sign(toX - x)
   if (sign === 0) return y
   let cx = x
   let cy = y
+  let sloped = false
   for (let i = 0; i < 256 && (toX - cx) * sign > 1e-9; i++) {
     let nx = next(cx, sign)
     if ((nx - toX) * sign > 0) nx = toX
@@ -163,6 +165,7 @@ export function slopeY(at: MovementAt, x: number, y: number, toX: number): numbe
       cx = nx
       continue
     }
+    sloped = true
     // up the screen (y shrinks) when walking toward its high side
     const perPx = (slope.up === 'right' ? -sign : sign) * (slope.rise / 32)
     let ny = cy + perPx * Math.abs(nx - cx)
@@ -175,5 +178,5 @@ export function slopeY(at: MovementAt, x: number, y: number, toX: number): numbe
     cx = nx
     cy = ny
   }
-  return Math.round(cy * 1e4) / 1e4
+  return sloped ? Math.round(cy * 1e4) / 1e4 : y
 }
