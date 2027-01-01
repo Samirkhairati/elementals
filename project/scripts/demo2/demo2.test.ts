@@ -75,3 +75,14 @@ describe('demo2/breeder', () => {
     expect(world.texts).toEqual(['Breeder: The Creatures plugin is off: switch it on on the Plugins page.'])
   })
 })
+
+describe('demo2/quickmenu', () => {
+  it('the hotbar opens and goes away again', async () => {
+    const world = await scriptTest({ nodes: [{ id: 'juke', col: 2, row: 2, script: 'demo2/quickmenu' }] })
+    await world.call('juke', 'hotbar')
+    expect(world.stateOf('juke')).not.toMatchObject({ bar: null })
+    await world.call('juke', 'hotbar')
+    expect(world.stateOf('juke')).toMatchObject({ bar: null })
+    expect(world.errors).toEqual([])
+  })
+})

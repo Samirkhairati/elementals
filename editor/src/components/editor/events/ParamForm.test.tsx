@@ -5,6 +5,7 @@ import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import type { Command, FieldKind } from '../../../../../shared/engine/types'
 import { COMMAND_CATALOG } from '../../../../../shared/engine/commands'
 import { ParamForm } from './ParamForm'
+import { resetTexts } from '@/lib/textProject'
 import { chooseOption } from '@/test/helpers'
 import { cmd, makeEnv, renderWithEnv } from './eventTestUtils'
 
@@ -20,7 +21,7 @@ describe('ParamForm: every FieldKind has a real control', () => {
   it('covers every kind used by the catalog', () => {
     const kinds = new Set<FieldKind>()
     for (const def of Object.values(COMMAND_CATALOG)) for (const f of def.params) kinds.add(f.kind)
-    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'signalSender', 'area', 'group', 'terrain', 'record', 'list', 'varRef', 'varValue', 'scriptValues', 'scene', 'anyValue', 'listValue', 'functionArgs', 'flags', 'inputAction']
+    const covered: FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'color', 'sprite', 'character', 'clip', 'facing', 'map', 'commonEvent', 'switch', 'variable', 'stage', 'stageValue', 'target', 'position', 'sound', 'item', 'route', 'choices', 'conditions', 'lookProfile', 'signal', 'signalSender', 'area', 'group', 'terrain', 'record', 'list', 'varRef', 'varValue', 'scriptValues', 'scene', 'anyValue', 'listValue', 'functionArgs', 'flags', 'inputAction', 'dialogue', 'speaker']
     expect([...kinds].filter((k) => !covered.includes(k))).toEqual([])
     // and no command renders raw JSON or crashes with its defaults
     for (const def of Object.values(COMMAND_CATALOG)) {
@@ -241,6 +242,27 @@ describe('ParamForm: every FieldKind has a real control', () => {
   it('commonEvent: a missing id is shown as missing', () => {
     setup(cmd('c', 'callCommonEvent', { id: 'gone' }), makeEnv({ commonEvents: [] }))
     expect(within(field('Common event')).getByRole('button', { name: /Missing: gone/ })).toBeInTheDocument()
+  })
+
+  it('speaker: any name can be typed; the one of a speaker is stored as its id', () => {
+    resetTexts({ loaded: true, speakers: [{ id: 'oak', name: 'Prof. Oak' }] })
+    const { onPatch } = setup(cmd('t', 'showText', { speaker: 'oak', text: 'Hi' }))
+    const input = within(field('Speaker')).getByRole('combobox')
+    expect(input).toHaveValue('Prof. Oak')
+    fireEvent.change(input, { target: { value: 'May' } })
+    fireEvent.blur(input)
+    expect(onPatch).toHaveBeenLastCalledWith({ speaker: 'May' })
+    fireEvent.change(input, { target: { value: 'prof. oak' } })
+    fireEvent.blur(input)
+    expect(onPatch).toHaveBeenLastCalledWith({ speaker: 'oak' })
+    resetTexts()
+  })
+
+  it('dialogue: a missing id is shown as missing', () => {
+    resetTexts({ loaded: true })
+    setup(cmd('d', 'showDialogue', { dialogue: 'gone' }))
+    expect(within(field('Dialogue')).getByRole('button', { name: /Missing: gone/ })).toBeInTheDocument()
+    resetTexts()
   })
 
   it('scene: picks a scene of the library by name and flags an unknown one', () => {
@@ -529,7 +551,7 @@ describe('ParamForm: every FieldKind has a real control', () => {
     expect(within(field('Text')).getByTitle('Required')).toBeInTheDocument()
     setup(cmd('s', 'setSwitch', { id: 'met' }))
     expect(screen.queryByText('On when checked.')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /^About / }))
+    fireEvent.click(within(field('Value')).getByRole('button', { name: /^About / }))
     expect(screen.getByRole('tooltip')).toHaveTextContent('On when checked.')
   })
 

@@ -24,6 +24,11 @@
       "id": "steps_taken",
       "name": "Steps taken",
       "initial": 0
+    },
+    {
+      "id": "lab_stories",
+      "name": "Event Lab: stories told",
+      "initial": 0
     }
   ],
   "stages": [

@@ -50,6 +50,8 @@ export interface CollectionDef {
    * boolean, select (with `multiple`), color, character, sprite, record (with `multiple`) and list.
    */
   fields: FieldDef[];
+  /** false: a record's name is for the author only (it gets no row on the Translations page). */
+  namesShown?: boolean;
   /** Values a new record starts with. */
   defaults: Record<string, unknown>;
 }
@@ -228,6 +230,11 @@ export interface PluginManifest {
   prefabs?: (kit: PrefabKit) => Prefab[];
   /** The plugin's settings (Plugins page), the same kinds of fields as the Game Settings. */
   settings?: SettingField[];
+  /**
+   * Texts of its own the player reads (battle messages), by id, in English and with `{name}` for the values it fills in. They get rows
+   * on the Translations page; the game part shows one with `ctx.text(id, values)`.
+   */
+  texts?: Record<string, string>;
   /** Hooks scripts can implement (see PluginHookDef). */
   hooks?: PluginHookDef[];
   /** Movement controllers it adds (see PluginControllerDef). */

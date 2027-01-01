@@ -24,6 +24,11 @@ describe('gameSettingsStore', () => {
     expect(getGameSettings(dir)).toEqual({ settings });
   });
 
+  it('keeps the list of languages', () => {
+    expect(validateGameSettings({ text: { languages: [{ id: 'en', name: 'English' }, { id: 'de', name: 'Deutsch' }] } })).toEqual([]);
+    expect(validateGameSettings({ text: { languages: [{ id: 'en' }] } })).toHaveLength(1);
+  });
+
   it('refuses anything that is not categories of numbers, switches, names and the Input Map', () => {
     expect(validateGameSettings({ a: { b: 1, c: true, d: 'player' } })).toEqual([]);
     expect(validateGameSettings({ controls: { actions: [{ name: 'jump', keys: ['J', 'SPACE'] }] } })).toEqual([]);

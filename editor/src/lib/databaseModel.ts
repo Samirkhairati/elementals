@@ -41,7 +41,9 @@ export const DATABASE_TABLES: readonly DatabaseTable[] = [
   { id: 'characters', label: 'Sprites', group: 'design', icon: 'PersonStanding', access: 'editable', status: 'ready', info: 'Anything drawn that can animate: a person, a flower, a chest, a door.' },
   { id: 'flags', label: 'Flags', group: 'design', icon: 'ToggleLeft', access: 'editable', status: 'ready', info: 'Switches, variables, stages and common events used by events.' },
   { id: 'maps', label: 'Maps', group: 'world', icon: 'Map', access: 'readonly', status: 'ready', info: 'A read-only overview. Open a map in the Map Editor to change it.' },
-  { id: 'text', label: 'Dialogue & strings', group: 'text', icon: 'MessageSquareText', access: 'editable', status: 'planned', info: 'Planned.' },
+  { id: 'dialogues', label: 'Dialogues', group: 'text', icon: 'MessageSquareText', access: 'editable', status: 'ready', info: 'Conversations by name. An event plays one with Show Dialogue, a script with game.dialogue(id); the same one can be used in many places.' },
+  { id: 'speakers', label: 'Speakers', group: 'text', icon: 'Speech', access: 'editable', status: 'ready', info: 'Who says something: the name, its colour and a portrait. Changing one here changes every line they say. A name typed into a line works without a speaker too.' },
+  { id: 'translations', label: 'Translations', group: 'text', icon: 'Languages', access: 'editable', status: 'ready', info: 'Every text of the game with its translations, gathered by itself: dialogues, texts and choices of events, speakers, plugin tables, the game menu. A text without one shows as you wrote it. The languages are in Game Settings.' },
   { id: 'items', label: 'Items', group: 'game', icon: 'Package', access: 'editable', status: 'planned', info: 'Planned.' },
 ]
 

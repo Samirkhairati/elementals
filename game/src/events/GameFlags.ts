@@ -1,4 +1,4 @@
-import { coerceVarValue, defaultVarValue, isVarPosition, sameVarValue, varItemOf, type GameDatabase, type SelfSwitchKey, type StageDef, type VarDecl, type VarRef, type VarValue } from "@shared/engine/index.ts";
+import { coerceVarValue, defaultVarValue, isVarPosition, sameVarValue, varItemOf, varValueText, type GameDatabase, type SelfSwitchKey, type StageDef, type VarDecl, type VarRef, type VarValue } from "@shared/engine/index.ts";
 import { EventBus, Events } from "@/utils/EventBus";
 
 export type FlagChange =
@@ -25,6 +25,8 @@ export interface GameFlagsSnapshot {
   mapVars?: Record<string, VarValue>;
   /** Game text variables, name -> value. */
   texts?: Record<string, string>;
+  /** How often each node played a dialogue that says another line each time, `<mapId>/<entityId>/<dialogueId>` -> times. */
+  dialogues?: Record<string, number>;
 }
 
 /** What GameFlags needs from the database. */
@@ -55,6 +57,7 @@ export class GameFlags {
   private nodeVars = new Map<string, VarValue>();
   private mapVars = new Map<string, VarValue>();
   private texts = new Map<string, string>();
+  private dialogues = new Map<string, number>();
   /** Declared initial values of node and map variables (`declare`), by key; they are not saved. */
   private initials = new Map<string, VarValue>();
   /** The values a declared enum variable may hold, by the same key. */
@@ -76,6 +79,7 @@ export class GameFlags {
     this.nodeVars.clear();
     this.mapVars.clear();
     this.texts.clear();
+    this.dialogues.clear();
     for (const t of this.database.texts ?? []) this.texts.set(t.id, t.initial);
     for (const s of this.database.switches) this.switches.set(s.id, false);
     for (const v of this.database.variables) this.variables.set(v.id, v.initial);
@@ -158,6 +162,31 @@ export class GameFlags {
 
   public hasVariable(id: string): boolean {
     return this.variables.has(id);
+  }
+
+  /**
+   * A game variable as a text code shows it (`{var:coins}`), by id or by its name in the database: a text, a number, the name of a
+   * stage's value, on / off. Undefined when there is none.
+   */
+  public textOf(name: string): string | undefined {
+    const db = this.database;
+    const wanted = name.toLowerCase();
+    const idIn = (list: readonly { id: string; name: string }[] | undefined) => (list?.find((d) => d.id === name) ?? list?.find((d) => d.name.toLowerCase() === wanted))?.id;
+    const text = this.texts.get(idIn(db.texts) ?? name);
+    if (text !== undefined) return text;
+    const variable = this.variables.get(idIn(db.variables) ?? name);
+    if (variable !== undefined) return varValueText(variable);
+    const stage = this.stageDef(idIn(db.stages) ?? name);
+    if (stage) return stage.values.find((v) => v.id === this.getStage(stage.id))?.name ?? "";
+    const flag = this.switches.get(idIn(db.switches) ?? name);
+    return flag === undefined ? undefined : varValueText(flag);
+  }
+
+  /** How often `key` played its dialogue before; with `count` this time is counted. */
+  public takeDialogueTurn(key: string, count: boolean): number {
+    const turn = this.dialogues.get(key) ?? 0;
+    if (count) this.dialogues.set(key, turn + 1);
+    return turn;
   }
 
   // ── self switches ─────────────────────────────────────────────────────────────────────────────
@@ -287,6 +316,7 @@ export class GameFlags {
       nodeVars: Object.fromEntries(this.nodeVars),
       mapVars: Object.fromEntries(this.mapVars),
       texts: Object.fromEntries(this.texts),
+      ...(this.dialogues.size > 0 ? { dialogues: Object.fromEntries(this.dialogues) } : {}),
     };
   }
 
@@ -302,6 +332,7 @@ export class GameFlags {
     for (const [k, v] of Object.entries(snapshot?.nodeVars ?? {})) if (value(v)) this.nodeVars.set(k, v);
     for (const [k, v] of Object.entries(snapshot?.mapVars ?? {})) if (value(v)) this.mapVars.set(k, v);
     for (const [k, v] of Object.entries(snapshot?.texts ?? {})) if (typeof v === "string") this.texts.set(k, v);
+    for (const [k, v] of Object.entries(snapshot?.dialogues ?? {})) if (typeof v === "number" && Number.isInteger(v) && v > 0) this.dialogues.set(k, v);
     this.emit({ kind: "reset", id: "" });
   }
 

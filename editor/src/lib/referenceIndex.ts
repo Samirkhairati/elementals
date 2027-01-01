@@ -3,6 +3,8 @@
 
 import { PREFABS, buildReferenceIndex, type RefMap, type Reference, type ReferenceIndex, type RefTarget } from '../../../shared/engine/index'
 import type { CharacterDef } from '../../../shared/engine/characters'
+import type { UiTheme } from '../../../shared/uiTheme'
+import type { Speaker } from '../../../shared/text/dialogues'
 import { scanDatabaseUsage, type DatabaseUsage, type UsageRef } from './databaseUsage'
 
 export type FlagTarget = { table: 'switch' | 'variable' | 'stage'; id: string }
@@ -21,8 +23,8 @@ const toReference = (target: FlagTarget, u: UsageRef): Reference => ({
   label: `${u.mapName} › ${u.entityName} › ${u.stateName || `State ${u.stateIndex + 1}`} › ${u.where === 'condition' ? 'condition' : u.commandType ?? 'node'}`,
 })
 
-export function buildProjectReferences(maps: readonly RefMap[], characters: readonly { id: string; def: CharacterDef }[]): ProjectReferences {
-  const index = buildReferenceIndex({ maps, characters, prefabs: PREFABS.map((p) => ({ id: p.id, entity: { components: p.components } })) })
+export function buildProjectReferences(maps: readonly RefMap[], characters: readonly { id: string; def: CharacterDef }[], speakers: readonly Speaker[] = [], uiThemes: readonly UiTheme[] = []): ProjectReferences {
+  const index = buildReferenceIndex({ maps, characters, speakers, uiThemes, prefabs: PREFABS.map((p) => ({ id: p.id, entity: { components: p.components } })) })
   const flags = scanDatabaseUsage(maps as never)
   const bucket = (t: FlagTarget) => (t.table === 'switch' ? flags.switches : t.table === 'variable' ? flags.variables : flags.stages)[t.id] ?? []
   return {

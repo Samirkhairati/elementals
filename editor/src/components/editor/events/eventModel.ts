@@ -2,6 +2,7 @@
 // problems. The graph itself is edited by `graphModel.ts`. No React in here, so everything is
 // unit-testable and every function returns new data (inputs are never mutated).
 
+import { findSpeaker } from '../../../../../shared/text/dialogues'
 import type {
   Command,
   Condition,
@@ -233,7 +234,7 @@ export function applyTemplate(states: EventState[], stateId: string, template: E
 
 // ── contexts ────────────────────────────────────────────────────────────────────────────────────
 
-export function buildSummaryContext(env: Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> & { stages?: EventEnv['stages']; commonEvents?: EventEnv['commonEvents']; plugins?: EventEnv['plugins'] }): SummaryContext {
+export function buildSummaryContext(env: Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> & { stages?: EventEnv['stages']; commonEvents?: EventEnv['commonEvents']; plugins?: EventEnv['plugins']; dialogues?: EventEnv['dialogues']; speakers?: EventEnv['speakers'] }): SummaryContext {
   const stages = env.stages ?? []
   const records = env.plugins?.records
   return {
@@ -246,11 +247,13 @@ export function buildSummaryContext(env: Pick<EventEnv, 'switches' | 'variables'
     spriteName: (id) => env.sprites.find((s) => s.id === id)?.name,
     entityName: (id) => env.entities.find((e) => e.id === id)?.name,
     commonEventName: (id) => env.commonEvents?.find((e) => e.id === id)?.name,
+    dialogueName: (id) => env.dialogues?.find((d) => d.id === id)?.name,
+    speakerName: (id) => findSpeaker(env.speakers ?? [], id)?.name,
   }
 }
 
 type ValidationEnv = Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> &
-  Partial<Pick<EventEnv, 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId' | 'plugins' | 'areas' | 'hasArea' | 'hasSight' | 'scriptIds' | 'scriptCalls' | 'entityScripts' | 'playerComponents' | 'inputActions' | 'soundIds'>>
+  Partial<Pick<EventEnv, 'dialogues' | 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId' | 'plugins' | 'areas' | 'hasArea' | 'hasSight' | 'scriptIds' | 'scriptCalls' | 'entityScripts' | 'playerComponents' | 'inputActions' | 'soundIds'>>
 
 /** `states`: the states of the event being checked; their appearances are sprites `self` can show. */
 export function buildValidationContext(env: ValidationEnv, states: readonly EventState[] = []): ValidationContext {
@@ -293,6 +296,8 @@ export function buildValidationContext(env: ValidationEnv, states: readonly Even
     ...(env.hasSight !== undefined ? { hasSight: env.hasSight } : {}),
     // Without a list (tests, hosts that have none) common event ids are not checked.
     ...(env.commonEvents ? { commonIds: env.commonEvents.map((e) => e.id), commonParams: Object.fromEntries(env.commonEvents.map((e) => [e.id, (e.params ?? []).map((p) => p.name)])) } : {}),
+    // Likewise dialogues.
+    ...(env.dialogues ? { dialogueIds: env.dialogues.map((d) => d.id) } : {}),
     // Likewise scripts: without their ids a script node is not checked.
     ...(env.scriptIds ? { scriptIds: env.scriptIds } : {}),
     // Call Script is checked against the called script's methods once they are known.

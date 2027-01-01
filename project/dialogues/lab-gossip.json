@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "lab-gossip",
+  "name": "Gossip",
+  "folder": "Event Lab",
+  "play": "next",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "Gossip",
+      "text": "I say something else each time you talk to me."
+    },
+    {
+      "id": "l2",
+      "speaker": "Gossip",
+      "text": "My lines are one dialogue that plays “The next one each time”."
+    },
+    {
+      "id": "l3",
+      "speaker": "Gossip",
+      "text": "That was all I know. I start over now!"
+    }
+  ],
+  "choices": []
+}

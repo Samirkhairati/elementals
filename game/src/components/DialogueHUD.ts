@@ -1,207 +1,152 @@
-import { Scene, GameObjects, Tweens } from "phaser";
 import { EventBus, Events } from "@/utils/EventBus";
-import {
-  breakLongWords,
-  dialogueBoxMetrics,
-  normalizeDialogue,
-  paginateLines,
-  type DialoguePayload,
-} from "./dialogueText";
-import { DIALOGUE_COLORS, drawDialoguePanel } from "./dialoguePanel";
-import { UI_FONT } from "@/ui/font";
+import { dialogueStyleOf } from "@shared/text/layout.ts";
+import { dialogueBoxMetrics, dialogueTextArea, marksOfPages, normalizeDialogue, paginateLines, wrapWords, type DialogueContent, type DialoguePayload, type PageMarks } from "./dialogueText";
+import { uiWindow } from "@/ui/blocks";
+import { el, onUiChange, uiSize } from "@/ui/domLayer";
+import { textWidth } from "@/ui/font";
+import { PageReveal } from "@/ui/pageReveal";
+import { textRuns } from "@shared/text/runs.ts";
+import { uiTheme } from "@/ui/theme";
+import { pictureUrl } from "@/world/pictureUrl";
+
+/** A tap this soon after the box opened belongs to what opened it. */
+const TAP_AFTER_MS = 150;
 
 /**
- * Dialogue box with an optional speaker plate. Long text is word-wrapped to the box (bitmap font) and
+ * Dialogue box with an optional speaker plate (its name in the speaker's colour) and portrait. Long text is word-wrapped to the box and
  * split into pages; `advance()` shows the next page and returns false after the last one (the caller
  * then closes the box). Tapping the box does the same as the action key. A bobbing arrow at the bottom
- * right says there is more; a small square marks the last page. The box slides in when it opens.
+ * right says there is more; a small square marks the last page. A `{pause:500}` holds the rest of its page back, and a theme may
+ * type the letters one by one; the action key brings the whole page at once.
  */
 export class DialogueHUD {
-  private scene: Scene;
-  private container: GameObjects.Container;
-  private textObject: GameObjects.BitmapText;
-  private indicator: GameObjects.Graphics;
-  private indicatorTween?: Tweens.Tween;
-  private speakerText: GameObjects.BitmapText;
-  private background: GameObjects.Graphics;
-  private hitZone: GameObjects.Zone;
-  private openTimestamp: number = 0;
+  /** Fills the screen while the box is open: a tap anywhere advances the dialogue. */
+  private readonly root = el("div", "ui-dialogue");
+  private readonly box = uiWindow("dialogue", "ui-dialogue-box");
+  private readonly plate = uiWindow("plate", "ui-plate");
+  private readonly portrait = el("img", "ui-portrait");
+  private readonly text = el("div", "ui-dialogue-text");
+  private readonly more = el("i", "ui-more");
+  private readonly stopListening: () => void;
+  private openedAt = 0;
+  private content: DialogueContent = normalizeDialogue("");
   private pages: string[] = [""];
+  /** The pages as the text was folded last; null = not folded yet. */
+  private folded: string | null = null;
+  private marks: PageMarks[] = [{ colors: [], pauses: [] }];
   private pageIndex = 0;
-  private speaker = "";
-  private fullText = "";
-  private maxLines = 3;
-  /** Text size and line height, from the window's size (dialogueBoxMetrics). */
-  private line = 48;
-  private box = { x: 0, y: 0, w: 0, h: 0 };
+  private reveal = new PageReveal(0, [], 0);
 
   public isVisible: boolean = false;
 
-  constructor(scene: Scene) {
-    this.scene = scene;
-
-    this.container = this.scene.add.container(0, 0);
-    this.container.setScrollFactor(0);
-    this.container.setDepth(1000); // Very high depth so it sits above everything
-
-    // Full screen hit zone: a tap anywhere advances the dialogue (same as the action key).
-    this.hitZone = this.scene.add.zone(0, 0, this.scene.scale.width, this.scene.scale.height);
-    this.hitZone.setOrigin(0, 0);
-    this.hitZone.setInteractive();
-    this.hitZone.on("pointerdown", () => {
-      if (this.isVisible && Date.now() - this.openTimestamp > 150) {
-        EventBus.emit(Events.INPUT_ACTION);
-      }
+  constructor(layer: HTMLElement) {
+    this.root.hidden = true;
+    this.root.addEventListener("pointerdown", () => {
+      if (Date.now() - this.openedAt > TAP_AFTER_MS) EventBus.emit(Events.INPUT_ACTION);
     });
-    this.container.add(this.hitZone);
-
-    this.background = this.scene.add.graphics();
-    this.container.add(this.background);
-
-    this.textObject = this.scene.add.bitmapText(0, 0, UI_FONT, "", this.line);
-    this.container.add(this.textObject);
-
-    this.speakerText = this.scene.add.bitmapText(0, 0, UI_FONT, "", this.line);
-    this.container.add(this.speakerText);
-
-    this.indicator = this.scene.add.graphics();
-    this.container.add(this.indicator);
-
-    this.container.setVisible(false);
-    this.layout();
-
-    this.scene.scale.on("resize", this.onResize, this);
+    this.portrait.alt = "";
+    // A portrait the game does not have: the text takes its place.
+    this.portrait.addEventListener("error", () => {
+      if (!this.content.portrait) return;
+      this.content = { ...this.content, portrait: "" };
+      this.layout();
+    });
+    this.box.append(this.portrait, this.text, this.more, this.plate);
+    this.root.append(this.box);
+    layer.append(this.root);
+    this.stopListening = onUiChange(() => this.isVisible && this.layout());
   }
 
   public show(payload: DialoguePayload) {
-    const { speaker, text } = normalizeDialogue(payload);
-    this.openTimestamp = Date.now();
-    this.speaker = speaker;
-    this.fullText = text;
+    this.content = normalizeDialogue(payload);
+    this.openedAt = Date.now();
     this.isVisible = true;
-    this.container.setVisible(true);
+    this.pageIndex = 0;
+    this.folded = null;
+    this.root.hidden = true; // hidden and shown again: the box slides in anew
+    void this.root.offsetWidth;
+    this.root.hidden = false;
     this.layout();
     this.showPage(0);
-    this.playOpenAnimation();
   }
 
-  /** Shows the next page. Returns false when the last page was already showing (nothing changed). */
+  /** Shows the rest of the page, or the next one. Returns false when the last page was already showing (nothing changed). */
   public advance(): boolean {
+    if (!this.reveal.done) {
+      this.reveal.finish();
+      this.draw();
+      return true;
+    }
     if (this.pageIndex >= this.pages.length - 1) return false;
     this.showPage(this.pageIndex + 1);
     return true;
   }
 
+  public update(delta: number): void {
+    if (this.isVisible && this.reveal.update(delta)) this.draw();
+  }
+
   public hide() {
     this.isVisible = false;
-    this.scene.tweens.killTweensOf(this.container);
-    this.indicatorTween?.stop();
-    this.indicatorTween = undefined;
-    this.container.setVisible(false);
+    this.root.hidden = true;
   }
 
   public destroy() {
-    this.scene.scale.off("resize", this.onResize, this);
-    this.scene.tweens.killTweensOf(this.container);
-    this.indicatorTween?.stop();
-    this.container.destroy();
-  }
-
-  /** Slide up a few pixels while fading in; the hit zone stays put so a tap never misses. */
-  private playOpenAnimation() {
-    this.scene.tweens.killTweensOf(this.container);
-    this.container.setAlpha(0);
-    this.container.setY(18);
-    this.scene.tweens.add({ targets: this.container, alpha: 1, y: 0, duration: 140, ease: "Cubic.easeOut" });
-  }
-
-  private onResize() {
-    if (this.isVisible) this.layout();
-    else this.layout(false);
+    this.stopListening();
+    this.root.remove();
   }
 
   private showPage(index: number) {
-    this.pageIndex = Math.max(0, Math.min(index, this.pages.length - 1));
-    this.textObject.setText(this.pages[this.pageIndex]);
-    this.drawIndicator();
+    this.pageIndex = index;
+    this.reveal = new PageReveal(this.pages[index].length, this.marks[index].pauses, uiTheme.current.layout.letterMs);
+    this.draw();
     EventBus.emit(Events.UI_CUE, "text");
   }
 
-  /** Recomputes the box from the screen size and re-paginates the current text. */
-  private layout(paginate = true) {
-    const { width, height } = this.scene.scale;
-    this.hitZone.setSize(width, height);
-
-    const m = dialogueBoxMetrics(width, height);
-    this.maxLines = m.maxLines;
-    this.line = m.line;
-    const inset = Math.round(m.padding * 1.3);
-    this.textObject.setFontSize(m.line);
-    this.speakerText.setFontSize(m.line);
-    const { x: boxX, y: boxY, w: boxWidth, h: boxHeight } = m;
-    this.box = { x: boxX, y: boxY, w: boxWidth, h: boxHeight };
-
-    this.background.clear();
-    drawDialoguePanel(this.background, boxX, boxY, boxWidth, boxHeight, { radius: 18 });
-
-    if (this.speaker) {
-      this.speakerText.setText(this.speaker);
-      const plateW = this.speakerText.width + inset * 1.4;
-      const plateH = m.line + 12;
-      const plateY = boxY - plateH + 10;
-      drawDialoguePanel(this.background, boxX + 20, plateY, plateW, plateH, { radius: 12, fill: DIALOGUE_COLORS.plate, alpha: 1 });
-      this.speakerText.setPosition(boxX + 20 + inset * 0.7, plateY + 6);
-      this.speakerText.setVisible(true);
-    } else {
-      this.speakerText.setVisible(false);
-    }
-
-    this.textObject.setPosition(boxX + inset, boxY + m.padding);
-    // the last stretch of the line is the arrow's
-    const maxWidth = boxWidth - inset * 2 - m.line * 0.6;
-    this.textObject.setMaxWidth(maxWidth);
-
-    if (paginate) {
-      // words wider than the box (a path) are cut first: the bitmap font wraps only at spaces
-      this.textObject.setMaxWidth(0);
-      const text = breakLongWords(this.fullText, maxWidth, (s) => this.textObject.setText(s).width);
-      this.textObject.setMaxWidth(maxWidth);
-      this.textObject.setText(text);
-      const wrapped = this.textObject.getTextBounds().wrappedText;
-      this.pages = paginateLines(wrapped, this.maxLines);
-      this.pageIndex = Math.min(this.pageIndex, this.pages.length - 1);
-      this.textObject.setText(this.pages[this.pageIndex]);
-    }
-    this.drawIndicator();
+  private draw(): void {
+    this.text.replaceChildren(
+      ...textRuns(this.pages[this.pageIndex], this.marks[this.pageIndex].colors, this.reveal.shown).map((run) => {
+        const span = el("span", "", run.text);
+        if (run.color) span.style.color = run.color;
+        return span;
+      }),
+    );
+    this.more.hidden = !this.reveal.done;
+    this.more.classList.toggle("is-last", this.pageIndex >= this.pages.length - 1);
   }
 
-  /** The "more" arrow (bobbing) or the "last page" square, at the bottom right of the box. */
-  private drawIndicator() {
-    const { x, y, w, h } = this.box;
-    const more = this.pageIndex < this.pages.length - 1;
-    const s = this.line / 5;
-    const cx = x + w - this.line * 0.75;
-    const cy = y + h - this.line * 0.7;
+  /** Places the box for the window's size and the theme, and folds the text into it again; the page stays whole once it was read. */
+  private layout() {
+    const { width, height } = uiSize();
+    const m = dialogueBoxMetrics(width, height, dialogueStyleOf(uiTheme.current));
+    Object.assign(this.box.style, { left: `${m.x}px`, top: `${m.y}px`, width: `${m.w}px`, height: `${m.h}px` });
 
-    this.indicatorTween?.stop();
-    this.indicatorTween = undefined;
-    this.indicator.clear();
-    this.indicator.setPosition(0, 0);
-    this.indicator.fillStyle(DIALOGUE_COLORS.ink, 1);
-    if (more) {
-      this.indicator.fillTriangle(cx - s, cy - s * 0.65, cx + s, cy - s * 0.65, cx, cy + s * 0.7);
-      if (this.isVisible) {
-        this.indicatorTween = this.scene.tweens.add({
-          targets: this.indicator,
-          y: Math.round(s / 2),
-          duration: 420,
-          ease: "Sine.easeInOut",
-          yoyo: true,
-          repeat: -1,
-        });
-      }
-    } else {
-      this.indicator.fillRoundedRect(cx - s * 0.65, cy - s * 0.65, s * 1.3, s * 1.3, s * 0.3);
+    const { speaker, speakerColor, portrait } = this.content;
+    this.plate.hidden = !speaker;
+    this.plate.textContent = speaker;
+    this.plate.style.color = speakerColor;
+    // a plain plate is paper behind a coloured name
+    this.plate.style.setProperty("--fill", speakerColor ? "var(--paper)" : "");
+
+    const area = dialogueTextArea(m, portrait !== "");
+    this.portrait.hidden = area.portrait === null;
+    if (area.portrait) {
+      const { x, y, size } = area.portrait;
+      const src = pictureUrl(portrait);
+      if (this.portrait.getAttribute("src") !== src) this.portrait.src = src;
+      Object.assign(this.portrait.style, { left: `${x}px`, top: `${y}px`, width: `${size}px`, height: `${size}px` });
     }
+    Object.assign(this.text.style, { left: `${area.left}px`, top: `${area.top}px` });
+
+    const pages = paginateLines(wrapWords(this.content.text, area.width, (s) => textWidth(s, m.line)), m.maxLines);
+    const folded = pages.join("\f");
+    if (folded !== this.folded) {
+      this.folded = folded;
+      this.pages = pages;
+      this.marks = marksOfPages(pages, this.content.colors, this.content.pauses);
+      this.pageIndex = Math.min(this.pageIndex, pages.length - 1);
+      this.reveal = new PageReveal(pages[this.pageIndex].length, [], 0);
+    }
+    this.draw();
   }
 }

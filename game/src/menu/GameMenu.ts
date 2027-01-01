@@ -1,6 +1,7 @@
 // The one menu of the game: opens and closes it, and turns keys and clicks into moves of the MenuModel. What it lists comes
 // from the pages registered in menu/registry.ts.
 
+import { uiTheme } from "@/ui/theme";
 import { gameState } from "@/core/GameState";
 import { keyCapture } from "@/input/keyCapture";
 import { keyName, keysOf } from "@/input/keys";
@@ -18,6 +19,7 @@ export class GameMenu {
   private readonly model: MenuModel;
   private readonly view: MenuView;
   private opened = false;
+  private releaseKeys: () => void = () => {};
   private sinceRefresh = 0;
   /** Counts openings, so an action that finishes after the menu was closed says nothing in the next one. */
   private session = 0;
@@ -29,7 +31,12 @@ export class GameMenu {
     this.view = new MenuView(parent, {
       open: () => EventBus.emit(Events.MENU_TOGGLED),
       close: () => this.close(),
-      page: (id) => this.then(() => this.model.selectPage(id)),
+      page: (id) =>
+        this.then(() => {
+          this.model.selectPage(id);
+          // Where the menu is a list of its pages alone, a click opens the page as Enter does.
+          if (uiTheme.current.layout.menu === "side") this.model.confirm();
+        }),
       hover: (id) => this.then(() => this.model.selectItem(id)),
       use: (id) => {
         this.model.selectItem(id);
@@ -66,7 +73,7 @@ export class GameMenu {
     this.opened = true;
     this.session++;
     this.sinceRefresh = 0;
-    keyCapture.handler = this.onKey;
+    this.releaseKeys = keyCapture.push(this.onKey);
     gameState.setInputLocked(true, LOCK);
     this.view.setStatus("");
     this.model.open();
@@ -80,7 +87,7 @@ export class GameMenu {
   public close(): void {
     if (!this.opened) return;
     this.opened = false;
-    keyCapture.handler = null;
+    this.releaseKeys();
     gameState.setInputLocked(false, LOCK);
     this.view.setOpen(false);
     EventBus.emit(Events.UI_CUE, "close");

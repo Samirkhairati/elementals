@@ -14,6 +14,8 @@ import { gameState } from "@/core/GameState";
 import { EventBus, Events } from "@/utils/EventBus";
 import { AppearanceOverrides } from "./AppearanceOverrides";
 import { GameFlags } from "./GameFlags";
+import { gameTexts, type GameTexts } from "@/text/GameTexts";
+import type { TextScope } from "@/text/say";
 import { Inventory } from "./Inventory";
 import { GameClock } from "./GameClock";
 import { StateSelector } from "./StateSelector";
@@ -34,8 +36,10 @@ export interface EventRuntimeOptions {
   world: World;
   sprites: SpriteRegistry;
   ui: EventUI;
+  /** The dialogues, speakers and translations (default: the game's). */
+  texts?: GameTexts;
   maps: MapService;
-  database?: Pick<GameDatabase, "switches" | "variables"> & Partial<Pick<GameDatabase, "stages">>;
+  database?: Pick<GameDatabase, "switches" | "variables"> & Partial<Pick<GameDatabase, "stages" | "texts">>;
   /** Looks up a common event for `callCommonEvent`. */
   commonEvent?: (id: string) => CommonEvent | undefined;
   /** Locks player input for a reason; returns the release function. Default: `gameState.lockInput`. */
@@ -106,6 +110,7 @@ export class EventRuntime {
   public readonly ops: WorldEntityOps;
   public readonly states: StateSelector;
   public readonly ui: EventUI;
+  public readonly texts: GameTexts;
   public readonly maps: MapService;
   public mapId = "";
 
@@ -156,6 +161,7 @@ export class EventRuntime {
     this.options = options;
     this.world = options.world;
     this.ui = options.ui;
+    this.texts = options.texts ?? gameTexts;
     this.maps = options.maps;
     this.lockInput = options.lockInput ?? ((reason) => gameState.lockInput(reason));
     this.emitEvent = options.emit ?? ((event, payload) => void EventBus.emit(event, payload));
@@ -532,6 +538,11 @@ export class EventRuntime {
     });
   }
 
+  /** What a script says something with (`node.say`, `game.dialogue`); an event's commands have their context. */
+  public textScope(entityId: string): TextScope {
+    return { texts: this.texts, flags: this.flags, ui: this.ui, mapId: this.mapId, entityId, random: this.random };
+  }
+
   private createContext(entity: Entity, entityId: string, other?: Entity, data?: Readonly<Record<string, unknown>>, stateIndex?: number): EventContext {
     return {
       entity,
@@ -543,6 +554,7 @@ export class EventRuntime {
       flags: this.flags,
       inventory: this.inventory,
       ui: this.ui,
+      texts: this.texts,
       clock: this.clock,
       ops: this.ops,
       maps: this.maps,

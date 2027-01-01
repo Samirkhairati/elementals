@@ -28,6 +28,7 @@ import {
   MapPin,
   MessageCircleMore,
   MessageSquare,
+  MessagesSquare,
   Music,
   OctagonX,
   PackageMinus,
@@ -91,6 +92,7 @@ import type { CommandCategory } from '../../../../../shared/engine/types'
 /** Catalog icon names (`CommandDef.icon`, kebab-case lucide names) -> components. */
 const ICONS: Record<string, LucideIcon> = {
   'message-square': MessageSquare,
+  'messages-square': MessagesSquare,
   list: List,
   'git-branch': GitBranch,
   repeat: Repeat,

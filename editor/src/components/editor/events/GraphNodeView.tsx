@@ -11,6 +11,7 @@ import type { GraphFrame, GraphIssue, GraphNode, PinDef, PinType, SummaryContext
 import { getCommandDef, summarizeCommand } from '../../../../../shared/engine/commands'
 import { isParamSource } from '../../../../../shared/engine/paramSources'
 import { GRAPH_END, GRAPH_JUNCTION, GRAPH_START, getPortDefs } from '../../../../../shared/engine/graph'
+import { loadedDialogue } from '../../../../../shared/text/dialogues'
 import { cn } from '@/lib/utils'
 import { categoryStyle, CommandIcon, PlannedBadge } from './commandStyle'
 import { worstSeverity } from './eventModel'
@@ -111,10 +112,17 @@ const handleClass = '!h-2.5 !w-2.5 !border-2 !border-background !bg-muted-foregr
 export function nodeSummary(node: GraphNode, ctx: SummaryContext): string {
   if (node.type === 'showText') {
     // A speaker or a text from a wire, a variable or the signal's data is not known before the game runs.
-    const speaker = typeof node.params.speaker === 'string' ? node.params.speaker.trim() : isParamSource(node.params.speaker) ? '(wired)' : ''
+    const ref = typeof node.params.speaker === 'string' ? node.params.speaker.trim() : ''
+    const speaker = ref ? (ctx.speakerName?.(ref) ?? ref) : isParamSource(node.params.speaker) ? '(wired)' : ''
     const text = typeof node.params.text === 'string' ? node.params.text.trim() : isParamSource(node.params.text) ? '(from a wire or a variable)' : ''
     if (!text) return speaker ? `${speaker}: (empty)` : '(empty text)'
     return speaker ? `${speaker}: ${text}` : text
+  }
+  if (node.type === 'showDialogue') {
+    // the name, then what is said (as much as fits)
+    const dialogue = loadedDialogue(node.params.dialogue)
+    const said = dialogue?.lines.map((l) => l.text.trim()).filter(Boolean).join('\n')
+    if (dialogue && said) return `${dialogue.name}\n${said}`
   }
   return summarizeCommand(node, ctx)
 }

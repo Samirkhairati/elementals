@@ -8,6 +8,7 @@ import { ChoiceMenuHUD } from '@/components/ChoiceMenuHUD';
 import { ScreenTextHUD } from '@/components/ScreenTextHUD';
 import type { DialoguePayload } from '@/components/dialogueText';
 import { gameState } from '@/core/GameState';
+import { keyCapture } from '@/input/keyCapture';
 import { EventBus, Events } from '@/utils/EventBus';
 
 export interface ShowChoicesRequest {
@@ -26,6 +27,8 @@ export class HUDManager {
     /** game.ui: toasts and screen texts of the scripts. */
     private screenText!: ScreenTextHUD;
     private activeChoiceId: number | null = null;
+    /** Gives the keys back to the window that had them when the box opened over it; null = none had. */
+    private releaseKeys: (() => void) | null = null;
 
     constructor(scene: Scene) {
         this.scene = scene;
@@ -62,6 +65,8 @@ export class HUDManager {
         EventBus.off(Events.DIALOGUE_CLOSED, this.onHideDialogue);
         EventBus.off(Events.SHOW_CHOICES, this.onShowChoices);
         EventBus.off(Events.HIDE_CHOICES, this.onHideChoices);
+        this.dialogueHUD.destroy();
+        this.choiceMenuHUD.destroy();
         this.screenText.destroy();
         this.debugHUD.destroy();
         this.menu.destroy();
@@ -72,14 +77,15 @@ export class HUDManager {
         this.debugHUD = new DebugHUD(this.scene, layer);
         this.menu = new GameMenu(layer, gameMenu);
 
-        this.dialogueHUD = new DialogueHUD(this.scene);
-        this.choiceMenuHUD = new ChoiceMenuHUD(this.scene, (index) => this.onChoiceResult(index));
-        this.screenText = new ScreenTextHUD(this.scene);
+        this.dialogueHUD = new DialogueHUD(layer);
+        this.choiceMenuHUD = new ChoiceMenuHUD(layer, (index) => this.onChoiceResult(index));
+        this.screenText = new ScreenTextHUD(layer);
     }
 
     public update(delta: number) {
         this.debugHUD.update(delta);
         this.menu.update(delta);
+        this.dialogueHUD.update(delta);
     }
 
     private onMenuToggled() {
@@ -90,28 +96,52 @@ export class HUDManager {
 
     private onShowDialogue(payload: DialoguePayload) {
         this.dialogueHUD.show(payload);
+        this.takeKeys();
         gameState.setInputLocked(true, 'dialogue');
     }
 
     private onHideDialogue() {
         this.dialogueHUD.hide();
+        this.takeKeys();
         gameState.setInputLocked(false, 'dialogue');
     }
 
     private onShowChoices(request: ShowChoicesRequest) {
         this.activeChoiceId = request.id;
         this.choiceMenuHUD.show(request.options, request.allowCancel);
+        this.takeKeys();
     }
 
     private onHideChoices() {
         this.activeChoiceId = null;
         this.choiceMenuHUD.hide();
+        this.takeKeys();
     }
 
     private onChoiceResult(index: number) {
+        this.takeKeys();
         const id = this.activeChoiceId;
         this.activeChoiceId = null;
         if (id !== null) EventBus.emit(Events.CHOICE_SELECTED, id, index);
+    }
+
+    /** A box that opens over a window with the keys (a script's menu) gets them while it is open. */
+    private takeKeys() {
+        const open = this.dialogueHUD.isVisible || this.choiceMenuHUD.isVisible;
+        if (!open) {
+            this.releaseKeys?.();
+            this.releaseKeys = null;
+        } else if (!this.releaseKeys && keyCapture.handler) {
+            this.releaseKeys = keyCapture.push((_key, actions, event) => {
+                if (event.repeat) return;
+                event.preventDefault();
+                for (const action of actions) {
+                    if (action === 'action') EventBus.emit(Events.INPUT_ACTION);
+                    else if (action === 'cancel') EventBus.emit(Events.INPUT_CANCEL);
+                    else if (action === 'up' || action === 'down') EventBus.emit(Events.INPUT_UI_DIRECTION, action);
+                }
+            });
+        }
     }
 
     /** A key of the Input Map's up / down / left / right was pressed (the action's name). */

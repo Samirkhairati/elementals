@@ -22,7 +22,7 @@ export type ParamSource = { $var: VarRef } | { $signal: string } | PinSource;
  * The kinds of field whose value can come from a variable, the signal's data or a wire: single plain values, a node (`target`:
  * a Node value becomes `{ entity: id }`) and a place (`position`: a position value becomes the field's x / y in tiles).
  */
-export const BINDABLE_FIELD_KINDS: readonly FieldKind[] = ['number', 'text', 'textarea', 'boolean', 'select', 'varValue', 'facing', 'map', 'scene', 'group', 'terrain', 'character', 'sound', 'item', 'lookProfile', 'target', 'position', 'anyValue', 'listValue'];
+export const BINDABLE_FIELD_KINDS: readonly FieldKind[] = ['number', 'text', 'textarea', 'speaker', 'boolean', 'select', 'varValue', 'facing', 'map', 'scene', 'group', 'terrain', 'character', 'sound', 'item', 'lookProfile', 'target', 'position', 'anyValue', 'listValue'];
 
 /** Whether a field can take its value from a variable, the signal's data or a wire. */
 export function canBindField(field: Pick<FieldDef, 'kind' | 'multiple' | 'keys' | 'bindable'>): boolean {

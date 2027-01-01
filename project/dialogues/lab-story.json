@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "lab-story",
+  "name": "Story: the red gate",
+  "folder": "Event Lab",
+  "play": "all",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "storyteller",
+      "text": "Long ago a gate stood here,{pause:400} and nobody knew who had built it."
+    },
+    {
+      "id": "l2",
+      "speaker": "",
+      "text": "He looks at the wall behind you."
+    },
+    {
+      "id": "l3",
+      "speaker": "storyteller",
+      "text": "They painted it red so that it would be found again.{pause:400} It never was."
+    },
+    {
+      "id": "l4",
+      "speaker": "storyteller",
+      "text": "Stories told so far: {var:lab_stories}."
+    }
+  ],
+  "choices": []
+}

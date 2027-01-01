@@ -35,6 +35,8 @@ export class Boot extends Scene {
     this.load.json(MANIFEST_KEYS.mapGroups, MANIFEST_URLS.mapGroups);
     // Every sound and what the project says about it (audio/; the files load when they are needed)
     this.load.json(MANIFEST_KEYS.audio, MANIFEST_URLS.audio);
+    // The dialogues and speakers (the translations load with the language, text/language.ts)
+    this.load.json(MANIFEST_KEYS.texts, MANIFEST_URLS.texts);
     this.load.on("loaderror", (file: { key: string; url: string }) => {
       console.error(`[Boot] failed to load "${file.key}" (${file.url})`);
     });

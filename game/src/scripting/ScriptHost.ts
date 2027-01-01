@@ -24,6 +24,7 @@ import {
   type ScriptDef,
   type TileRef,
   type TweenProps,
+  type UiMenuItem,
 } from "@shared/script/index.ts";
 import type { World } from "@/ecs/World";
 import type { Entity } from "@/ecs/Entity";
@@ -59,6 +60,8 @@ import type { AutoloadEntry } from "./data";
 import { scriptErrors, scriptLogs, type ScriptErrors, type ScriptLogs } from "./errors";
 import { scriptTimings, type ScriptTimings } from "./timings";
 import type { GamePack } from "@shared/script/packs.ts";
+import { inlineText, playDialogue } from "@/text/say";
+import { DIALOGUE_CANCEL } from "@shared/text/dialogues.ts";
 import { NodeRefImpl, easing, scriptVarType, varsProxy, type NodeEnv } from "./nodeRef";
 import { withScripts, type ScriptRegistry, type ScriptSource } from "./registry";
 import { ScriptSystem } from "./ScriptSystem";
@@ -167,6 +170,8 @@ export class ScriptHost {
   private readonly world: World;
   private readonly runtime: EventRuntime;
   private readonly registry: ScriptSource;
+  /** The resource tables the scripts declare. */
+  private readonly tables: Pick<ScriptRegistry, "resources">;
   private readonly triggers?: Pick<TriggerSystem, "fire" | "sees">;
   private readonly random: RandomApi;
   private readonly terrainAt: (col: number, row: number) => string;
@@ -196,6 +201,7 @@ export class ScriptHost {
   constructor(options: ScriptHostOptions) {
     this.world = options.world;
     this.runtime = options.runtime;
+    this.tables = options.registry;
     this.registry = withScripts(options.registry, new Map(options.plugins?.scripts?.() ?? []));
     this.triggers = options.triggers;
     this.terrainAt = options.terrainAt ?? (() => "");
@@ -743,6 +749,7 @@ export class ScriptHost {
       const result = await runtime.runGraph(graph, self, { other, signal, blocking: options.blocking });
       return result === "completed";
     };
+    const scopeOf = (node: NodeRef | null = ref(owner?.entity ?? undefined)) => runtime.textScope(node?.id ?? "");
     const shownTexts = new Set<string>();
     return {
       get player() {
@@ -818,7 +825,7 @@ export class ScriptHost {
       },
       random: this.random,
       ui: {
-        toast: (text, ms = 2000) => EventBus.emit(Events.UI_TOAST, { text: String(text), ms: Math.max(0, Number(ms) || 0) }),
+        toast: (text, ms = 2000) => EventBus.emit(Events.UI_TOAST, { text: inlineText(scopeOf(), String(text)), ms: Math.max(0, Number(ms) || 0) }),
         text: (id, text, options = {}) => {
           const key = String(id);
           EventBus.emit(Events.UI_TEXT, { id: key, text: text === null ? null : String(text), options });
@@ -828,7 +835,30 @@ export class ScriptHost {
             env.own(() => EventBus.emit(Events.UI_TEXT, { id: key, text: null, options: {} }));
           }
         },
+        menu: (items, options = {}) => {
+          const rows = (list: readonly (string | UiMenuItem)[]) => list.map((i) => (typeof i === "string" ? { label: i } : i)).map((i) => ({ ...i, label: inlineText(scopeOf(), String(i.label)) }));
+          const told = (where: string, fn: ((index: number) => void) | undefined) => fn && ((index: number) => env.safe(where, () => fn(index)));
+          let done: (index: number | null) => void = () => {};
+          const result = new Promise<number | null>((resolve) => (done = resolve));
+          const menu = runtime.ui.openMenu({
+            items: rows(items),
+            options: { ...options, ...(options.title ? { title: inlineText(scopeOf(), String(options.title)) } : {}), onMove: told("menu onMove", options.onMove), onPick: told("menu onPick", options.onPick) },
+            onClose: (index) => done(index),
+          });
+          env.own(() => menu.close());
+          return {
+            result,
+            get selected() {
+              return menu.selected;
+            },
+            set: (next, selected) => menu.set(rows(next), selected),
+            select: (index) => menu.select(index),
+            pick: () => menu.pick(),
+            close: () => menu.close(),
+          };
+        },
       },
+      screen: this.screenApi(signal, env),
       spawn: async (scene, at) => {
         const spawner = runtime.scenes;
         if (!spawner) {
@@ -843,7 +873,28 @@ export class ScriptHost {
         const entity = (node as NodeRefImpl | null)?.entity ?? null;
         return entity === null || !world.isAlive(entity) ? null : runtime.ops.stepsToTile(entity, to);
       },
-      resources: (id) => this.resources.get(id) ?? this.plugins?.collection?.(id) ?? [],
+      get language() {
+        return runtime.texts.language;
+      },
+      dialogue: async (id, node) => {
+        const dialogue = runtime.texts.dialogue(String(id));
+        if (!dialogue) {
+          this.warnOnce(`dialogue:${id}`, `[Script] game.dialogue: there is no dialogue "${id}"`);
+          return null;
+        }
+        const release = env.lock();
+        try {
+          const choice = await playDialogue(scopeOf(node), dialogue, signal);
+          return choice === DIALOGUE_CANCEL ? null : choice;
+        } finally {
+          release();
+        }
+      },
+      resources: (id) => {
+        const own = this.resources.get(id);
+        const def = own && this.tables.resources().find((r) => r.id === id);
+        return (own && def ? runtime.texts.table(id, def.fields, own) : own) ?? this.plugins?.collection?.(id) ?? [];
+      },
       autoload: ((name: string) => this.autoload(name)) as GameApi["autoload"],
       pack: ((id: string) => {
         const p = this.packs.get(String(id));
@@ -873,6 +924,30 @@ export class ScriptHost {
   }
 
   /** `game.camera`: the runtime's camera (world/CameraController); shake and fade are the screen commands. */
+  /** `game.screen`: a cover the script left closed opens again when it ends. */
+  private screenApi(signal: AbortSignal, env: NodeEnv): GameApi["screen"] {
+    const { ui } = this.runtime;
+    const time = (ms: unknown, fallback: number) => Math.max(0, typeof ms === "number" && Number.isFinite(ms) ? ms : fallback);
+    let owned = false;
+    return {
+      get covered() {
+        return ui.effects.covered;
+      },
+      cover: (kind = "fade", ms, color = "#000000") => {
+        if (!owned) env.own(() => void (ui.effects.covered && ui.effects.wipe("in", "fade", 300, color)));
+        owned = true;
+        return ui.effects.wipe("out", kind, time(ms, 400), String(color), signal);
+      },
+      uncover: (kind = "fade", ms) => ui.effects.wipe("in", kind, time(ms, 400), "#000000", signal),
+      flash: (color = "#ffffff", ms) => ui.effects.flash(String(color), time(ms, 250), signal),
+      shake: (power = 3, ms) => {
+        const p = Math.min(10, Math.max(1, Number(power) || 3));
+        return Promise.all([ui.shakeScreen(p, time(ms, 500), signal), ui.effects.shake(p, time(ms, 500), signal)]).then(() => undefined);
+      },
+      burst: (options = {}) => ui.effects.burst(options),
+    };
+  }
+
   private cameraApi(ref: (entity: Entity | undefined) => NodeRef | null, run: GameApi["run"]): CameraApi {
     const runtime = this.runtime;
     const camera = () => {

@@ -5,6 +5,8 @@
 // Pure: no DOM or Node imports.
 
 import { isRecord } from './engine/util.ts'
+import { normalizeLanguages, type Language } from './text/languages.ts'
+import { CLASSIC_THEME, DEFAULT_UI, normalizeThemes, type UiSettings, type UiTheme } from './uiTheme.ts'
 import { defaultInputMap, normalizeInputMap, type InputAction } from './inputMap.ts'
 
 export interface DisplaySettings {
@@ -75,6 +77,8 @@ export interface SoundSettings {
 }
 
 export interface PlayerSettings {
+  /** What `{player}` is in texts, until the game variable `playerName` holds another. */
+  name: string
   /** The scene the player is made from (its id in project/scenes); '' or one the game does not have = the built-in player. */
   scene: string
 }
@@ -82,6 +86,11 @@ export interface PlayerSettings {
 export interface ControlsSettings {
   /** The Input Map: named actions and their keys (shared/inputMap.ts). */
   actions: InputAction[]
+}
+
+export interface TextSettings {
+  /** The languages of the game; the first is the one the author writes in (shared/text/languages.ts). */
+  languages: Language[]
 }
 
 export interface GameSettings {
@@ -92,6 +101,9 @@ export interface GameSettings {
   sun: SunSettings
   sound: SoundSettings
   controls: ControlsSettings
+  text: TextSettings
+  /** How the windows look: the theme and the project's own ones (shared/uiTheme.ts). */
+  ui: UiSettings
 }
 
 export type SettingCategoryId = keyof GameSettings
@@ -119,20 +131,28 @@ export interface ToggleSetting extends FieldBase {
 
 /**
  * A name picked from what the project has: a scene (`pick: 'scene'`, its id), a script (`pick: 'script'`, its id; only those
- * implementing `hook` are offered when it is given), a time profile (`pick: 'lookProfile'`, project/looks.json) or a sound
- * (`pick: 'sound'`, project/audio). '' = none.
+ * implementing `hook` are offered when it is given), a time profile (`pick: 'lookProfile'`, project/looks.json), a UI theme
+ * (`pick: 'uiTheme'`, the ones of these settings) or a sound (`pick: 'sound'`, project/audio). '' = none.
  */
 export interface PickSetting extends FieldBase {
   kind: 'pick'
   default: string
-  pick: 'scene' | 'script' | 'lookProfile' | 'sound'
+  pick: 'scene' | 'script' | 'lookProfile' | 'uiTheme' | 'sound'
   /** With `pick: 'script'`: the hook (`<pluginId>.<name>`) the script implements. */
   hook?: string
   /** What '' is called in the list (default "None"). */
   none?: string
 }
 
-export type SettingField = NumberSetting | ToggleSetting | PickSetting
+/** A short text typed in. */
+export interface TextSetting extends FieldBase {
+  kind: 'text'
+  default: string
+  maxLength: number
+  placeholder?: string
+}
+
+export type SettingField = NumberSetting | ToggleSetting | PickSetting | TextSetting
 
 /** A setting's value as stored. */
 export type SettingValue = number | boolean | string
@@ -142,11 +162,21 @@ export interface InputMapSetting extends FieldBase {
   kind: 'inputMap'
 }
 
-/** A row of the game settings: a plain setting or the Input Map. */
-export type GameSettingField = SettingField | InputMapSetting
+/** The game's languages (Game Settings only), cleaned by `normalizeLanguages`. */
+export interface LanguagesSetting extends FieldBase {
+  kind: 'languages'
+}
+
+/** The project's UI themes (Game Settings only), cleaned by `normalizeThemes`. */
+export interface UiThemesSetting extends FieldBase {
+  kind: 'uiThemes'
+}
+
+/** A row of the game settings: a plain setting, the Input Map, the languages or the UI themes. */
+export type GameSettingField = SettingField | InputMapSetting | LanguagesSetting | UiThemesSetting
 
 /** A game setting's value as stored. */
-export type GameSettingValue = SettingValue | InputAction[]
+export type GameSettingValue = SettingValue | InputAction[] | Language[] | UiTheme[]
 
 export interface SettingCategory {
   id: SettingCategoryId
@@ -261,6 +291,14 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
     label: 'Player',
     description: 'Who the player is.',
     fields: [
+      {
+        key: 'name',
+        kind: 'text',
+        label: 'Name',
+        info: 'What {player} in a text shows. A game that asks for a name sets the game variable playerName (a text): once it holds something, {player} shows that.',
+        default: 'Player',
+        maxLength: 24,
+      },
       {
         key: 'scene',
         kind: 'pick',
@@ -509,16 +547,67 @@ export const GAME_SETTINGS_SCHEMA: SettingCategory[] = [
       },
     ],
   },
+  {
+    id: 'text',
+    label: 'Languages',
+    description: 'The languages the player can pick in the game menu.',
+    fields: [
+      {
+        key: 'languages',
+        kind: 'languages',
+        label: 'Languages',
+        info: 'The first is the one you write in. Every other one gets a column in Database › Translations; a text without a translation shows as you wrote it. The game font has the letters of the European languages written in the Latin alphabet; others need another font.',
+      },
+    ],
+  },
+  {
+    id: 'ui',
+    label: 'Windows',
+    description: 'How the dialogue box, choices, the game menu and the windows of plugins look.',
+    fields: [
+      {
+        key: 'theme',
+        kind: 'pick',
+        pick: 'uiTheme',
+        label: 'Theme',
+        info: 'The colours, frames and layout of every window. Classic is drawn from colours; a theme can also use pictures cut in nine, whose corners keep their shape at any size.',
+        default: DEFAULT_UI.theme,
+        none: CLASSIC_THEME.name,
+      },
+      {
+        key: 'playerPicks',
+        kind: 'toggle',
+        label: 'The player can change it',
+        info: 'Lists the themes in the game menu under Settings. What the player picks is kept in the browser.',
+        default: DEFAULT_UI.playerPicks,
+      },
+      {
+        key: 'themes',
+        kind: 'uiThemes',
+        label: 'Themes',
+        info: 'The themes of this project beside Classic.',
+      },
+    ],
+  },
 ]
 
 type Bag = Record<string, unknown>
+
+/** A setting of any kind, cleaned; the whole category's bag comes along for the Input Map. */
+function cleanField(f: GameSettingField, bag: Bag): GameSettingValue {
+  // The Input Map reads the whole category: before it, `controls` held one key for action, menu and run.
+  if (f.kind === 'inputMap') return normalizeInputMap(bag)
+  if (f.kind === 'languages') return normalizeLanguages(bag[f.key])
+  if (f.kind === 'uiThemes') return normalizeThemes(bag[f.key])
+  return cleanSettingValue(bag[f.key], f)
+}
 
 /** The settings of a fresh project. */
 export function defaultGameSettings(): GameSettings {
   const out: Record<string, Bag> = {}
   for (const cat of GAME_SETTINGS_SCHEMA) {
     out[cat.id] = {}
-    for (const f of cat.fields) out[cat.id][f.key] = f.kind === 'inputMap' ? defaultInputMap() : f.default
+    for (const f of cat.fields) out[cat.id][f.key] = f.kind === 'inputMap' ? defaultInputMap() : cleanField(f, {})
   }
   return out as unknown as GameSettings
 }
@@ -526,6 +615,7 @@ export function defaultGameSettings(): GameSettings {
 /** One setting value from anything: a number clamped and put on its step grid, a switch as is; anything else is the default. */
 export function cleanSettingValue(value: unknown, f: SettingField): SettingValue {
   if (f.kind === 'number') return cleanNumber(value, f)
+  if (f.kind === 'text') return typeof value === 'string' ? value.trim().slice(0, f.maxLength) : f.default
   if (f.kind === 'pick') return typeof value === 'string' ? value.trim() : f.default
   return typeof value === 'boolean' ? value : f.default
 }
@@ -554,10 +644,7 @@ export function normalizeGameSettings(raw: unknown): GameSettings {
   for (const cat of GAME_SETTINGS_SCHEMA) {
     const bag = isRecord(src[cat.id]) ? (src[cat.id] as Bag) : {}
     out[cat.id] = {}
-    for (const f of cat.fields) {
-      // The Input Map reads the whole category: before it, `controls` held one key for action, menu and run.
-      out[cat.id][f.key] = f.kind === 'inputMap' ? normalizeInputMap(bag) : cleanSettingValue(bag[f.key], f)
-    }
+    for (const f of cat.fields) out[cat.id][f.key] = cleanField(f, bag)
   }
   return out as unknown as GameSettings
 }

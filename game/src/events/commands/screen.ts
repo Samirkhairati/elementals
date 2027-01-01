@@ -2,6 +2,7 @@ import { registerCommandHandler } from "./registry";
 import { bool, facing, num, str, target, type Params } from "./params";
 import type { CommandRuntime } from "../types";
 import { GAME_CONSTANTS } from "@/constants/game";
+import { SCREEN_COVERS } from "@shared/engine/commands.ts";
 import { lookState } from "@/look/lookState";
 import { CLOCK_PROFILE } from "@shared/timeProfiles.ts";
 
@@ -27,12 +28,19 @@ registerCommandHandler("warp", async (cmd, rt) => {
 
 registerCommandHandler("fadeScreen", async (cmd, rt) => {
   const mode = str(cmd.params, "mode", "out") === "in" ? "in" : "out";
-  await rt.guard(rt.ctx.ui.fadeScreen(mode, Math.max(0, num(cmd.params, "ms", 400)), rt.signal));
+  const ms = Math.max(0, num(cmd.params, "ms", 400));
+  const { ui } = rt.ctx;
+  const style = SCREEN_COVERS.find((c) => c === str(cmd.params, "style"));
+  // Without a style the map alone fades; coming back, the windows' cover goes too, whoever closed it.
+  const over = mode === "in" ? ui.effects.covered : style !== undefined;
+  await rt.guard(Promise.all([over ? ui.effects.wipe(mode, style ?? "fade", ms, "#000000", rt.signal) : undefined, over && style ? undefined : ui.fadeScreen(mode, ms, rt.signal)]).then(() => undefined));
 });
 
 registerCommandHandler("shakeScreen", async (cmd, rt) => {
   const power = Math.min(10, Math.max(1, num(cmd.params, "power", 3)));
-  await rt.guard(rt.ctx.ui.shakeScreen(power, Math.max(0, num(cmd.params, "ms", 500)), rt.signal));
+  const ms = Math.max(0, num(cmd.params, "ms", 500));
+  const { ui } = rt.ctx;
+  await rt.guard(Promise.all([ui.shakeScreen(power, ms, rt.signal), bool(cmd.params, "windows", false) ? ui.effects.shake(power, ms, rt.signal) : undefined]).then(() => undefined));
 });
 
 /** setLookProfile: every look and light follows the time profile (docs/looks.md), or the clock again; `wait` holds the event until the fade ends. */

@@ -18,7 +18,8 @@ import type { ExpandContext } from "@/ecs/expand";
 import { hydrateMapEntities } from "@/ecs/spawner";
 import { gameState } from "@/core/GameState";
 import { EventRuntime } from "@/events/EventRuntime";
-import type { ChoicesRequest, EventUI, MapService, WarpRequest } from "@/events/types";
+import { GameTexts } from "@/text/GameTexts";
+import type { ChoicesRequest, EventUI, MapService, MenuControl, MenuRequest, ScreenService, TextRequest, WarpRequest } from "@/events/types";
 import type { SpriteRegistry } from "@/data/spriteRegistry";
 import { testSprites } from "./helpers";
 import { CameraController, cameraWorldOf } from "@/world/CameraController";
@@ -29,7 +30,7 @@ export const flush = () => new Promise<void>((resolve) => setImmediate(resolve))
 
 /** Scripted UI: text waits for `dismiss()` unless `autoDismiss`; choices wait for `answer(i)` or use `choiceAnswers`. */
 export class FakeUI implements EventUI {
-  texts: { speaker: string; text: string }[] = [];
+  texts: TextRequest[] = [];
   choices: ChoicesRequest[] = [];
   fades: { mode: string; ms: number }[] = [];
   shakes: { power: number; ms: number }[] = [];
@@ -40,7 +41,7 @@ export class FakeUI implements EventUI {
   private textWaiters: Array<() => void> = [];
   private choiceWaiters: Array<(i: number) => void> = [];
 
-  showText(request: { speaker: string; text: string }, signal: AbortSignal): Promise<void> {
+  showText(request: TextRequest, signal: AbortSignal): Promise<void> {
     this.texts.push(request);
     if (this.autoDismiss) return Promise.resolve();
     return new Promise((resolve) => {
@@ -67,6 +68,70 @@ export class FakeUI implements EventUI {
   shakeScreen(power: number, ms: number): Promise<void> {
     this.shakes.push({ power, ms });
     return Promise.resolve();
+  }
+
+  /** What `game.screen` and the commands with a style asked for, in order. */
+  effectsSeen: unknown[][] = [];
+  readonly effects: ScreenService = (() => {
+    let covered = false;
+    const note = (...what: unknown[]) => {
+      this.effectsSeen.push(what);
+      return Promise.resolve();
+    };
+    return {
+      get covered() {
+        return covered;
+      },
+      wipe: (mode, kind, ms, color) => {
+        covered = mode === "out";
+        return note(mode, kind, ms, color);
+      },
+      flash: (color, ms) => note("flash", color, ms),
+      shake: (power, ms) => note("shake", power, ms),
+      burst: (burst) => void note("burst", burst),
+    };
+  })();
+
+  /** The menus that were opened; `choiceAnswers` and `autoCancel` answer them as they do choices. */
+  menus: (MenuRequest & { closed: boolean })[] = [];
+
+  openMenu(request: MenuRequest): MenuControl {
+    const menu = { ...request, closed: false };
+    this.menus.push(menu);
+    let selected = request.options.selected ?? 0;
+    const close = (index: number | null) => {
+      if (menu.closed) return;
+      menu.closed = true;
+      request.onClose(index);
+    };
+    const pick = () => {
+      if (menu.closed || menu.items[selected]?.off) return;
+      request.options.onPick?.(selected);
+      if (!request.options.stay) close(selected);
+    };
+    const control: MenuControl = {
+      get selected() {
+        return selected;
+      },
+      set: (items, at = 0) => {
+        menu.items = items.map((i) => (typeof i === "string" ? { label: i } : i));
+        selected = at;
+      },
+      select: (index) => {
+        selected = index;
+        request.options.onMove?.(index);
+      },
+      pick,
+      close: () => close(null),
+    };
+    queueMicrotask(() => {
+      const answer = this.choiceAnswers.shift();
+      if (answer === undefined) return this.autoCancel && request.options.keys !== false ? close(null) : undefined;
+      if (answer < 0) return close(null);
+      control.select(answer);
+      pick();
+    });
+    return control;
   }
 
   get waitingText(): boolean {
@@ -207,10 +272,12 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
   const emitted: Array<{ event: string; payload: unknown }> = [];
   const expandCtx: ExpandContext = { sprites, warn: (m) => warnings.push(m) };
   const common = new Map<string, CommonEvent>();
+  const texts = new GameTexts();
   const runtime = new EventRuntime({
     world,
     sprites,
     ui,
+    texts,
     maps,
     database: TEST_DB,
     commonEvent: (id) => common.get(id),
@@ -244,6 +311,8 @@ export function makeRig(options: { random?: () => number; sprites?: SpriteRegist
     world,
     sprites,
     ui,
+    /** The dialogues, speakers and translations of the rig (`texts.load({ dialogues, speakers })`). */
+    texts,
     maps,
     runtime,
     camera,

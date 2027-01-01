@@ -14,6 +14,7 @@ import { WalkOnComponent } from "@/ecs/components/WalkOnComponent";
 import { tileOfAnchor } from "@/ecs/systems/AIPathSystem";
 import { getEntityFacing } from "@/sprites/spriteState";
 import type { EventRuntime } from "@/events/EventRuntime";
+import { inlineText, textRequest } from "@/text/say";
 
 /** What a NodeRef needs from the script host: the one place the ECS, the runtime and the instance's lifetime meet. */
 export interface NodeEnv {
@@ -253,11 +254,16 @@ export class NodeRefImpl implements NodeRef {
     return this.alive ? this.env.tween(this.entity as Entity, props, ms, options) : Promise.resolve();
   }
 
+  private show(text: string): Promise<void> {
+    const scope = this.env.runtime.textScope(this.id);
+    return scope.ui.showText(textRequest(scope, this.name, scope.texts.inline(text)), this.env.signal);
+  }
+
   public async say(text: string): Promise<void> {
     if (!this.alive) return;
     const release = this.env.lock();
     try {
-      await this.env.runtime.ui.showText({ speaker: this.name, text }, this.env.signal);
+      await this.show(text);
     } finally {
       release();
     }
@@ -266,8 +272,9 @@ export class NodeRefImpl implements NodeRef {
   public async ask(question: string, options: readonly string[]): Promise<number> {
     const release = this.env.lock();
     try {
-      if (question) await this.env.runtime.ui.showText({ speaker: this.name, text: question }, this.env.signal);
-      return await this.env.runtime.ui.showChoices({ options: [...options], allowCancel: true }, this.env.signal);
+      if (question) await this.show(question);
+      const scope = this.env.runtime.textScope(this.id);
+      return await this.env.runtime.ui.showChoices({ options: options.map((o) => inlineText(scope, o)), allowCancel: true }, this.env.signal);
     } finally {
       release();
     }

@@ -20,7 +20,7 @@ import type { Command } from '../../../shared/engine/index'
 const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
   // Phase 5 (docs/phase5-plan.md): flow nodes and data nodes.
   forEach: 'implemented', repeat: 'implemented', sequence: 'implemented', parallel: 'implemented', returnValue: 'implemented', numberValue: 'implemented', textValue: 'implemented', boolValue: 'implemented', positionValue: 'implemented', getVar: 'implemented', math: 'implemented', round: 'implemented', compare: 'implemented', logic: 'implemented', random: 'implemented', nodePosition: 'implemented', tileData: 'implemented', makePosition: 'implemented', splitPosition: 'implemented', distance: 'implemented', formatText: 'implemented', listLength: 'implemented', listItem: 'implemented', listContains: 'implemented', groupNodes: 'implemented', fnInput: 'implemented',
-  showText: 'implemented', showChoices: 'implemented',
+  showText: 'implemented', showChoices: 'implemented', showDialogue: 'implemented',
   conditional: 'implemented', branchStage: 'implemented', loop: 'implemented', breakLoop: 'implemented', exitEvent: 'implemented', wait: 'implemented', comment: 'implemented', callCommonEvent: 'implemented', emitSignal: 'implemented',
   setVar: 'implemented', setSwitch: 'implemented', setVariable: 'implemented', setStage: 'implemented', setSelfSwitch: 'implemented', saveGame: 'implemented', loadGame: 'implemented',
   setFacing: 'implemented', moveRoute: 'implemented', setVisible: 'implemented', changeSprite: 'implemented', playAnimation: 'implemented', stopAnimation: 'implemented', setAnimationSpeed: 'implemented', setMoveSpeed: 'implemented', setMovementMode: 'implemented', faceTowards: 'implemented', approach: 'implemented', emote: 'implemented',
@@ -36,7 +36,7 @@ const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
 const DOC_CATEGORY: Record<string, string> = {
   forEach: 'flow', repeat: 'flow', sequence: 'flow', parallel: 'flow', returnValue: 'flow',
   numberValue: 'data', textValue: 'data', boolValue: 'data', positionValue: 'data', getVar: 'data', math: 'data', round: 'data', compare: 'data', logic: 'data', random: 'data', nodePosition: 'data', tileData: 'data', makePosition: 'data', splitPosition: 'data', distance: 'data', formatText: 'data', listLength: 'data', listItem: 'data', listContains: 'data', groupNodes: 'data', fnInput: 'data',
-  showText: 'dialogue', showChoices: 'dialogue', conditional: 'flow', branchStage: 'flow', loop: 'flow', breakLoop: 'flow', exitEvent: 'flow', wait: 'flow', comment: 'flow', callCommonEvent: 'flow', emitSignal: 'flow',
+  showText: 'dialogue', showChoices: 'dialogue', showDialogue: 'dialogue', conditional: 'flow', branchStage: 'flow', loop: 'flow', breakLoop: 'flow', exitEvent: 'flow', wait: 'flow', comment: 'flow', callCommonEvent: 'flow', emitSignal: 'flow',
   setVar: 'state', setSwitch: 'state', setVariable: 'state', setStage: 'state', setSelfSwitch: 'state', saveGame: 'state', loadGame: 'state',
   setFacing: 'character', moveRoute: 'character', setVisible: 'character', changeSprite: 'character', playAnimation: 'character', stopAnimation: 'character', setAnimationSpeed: 'character', setMoveSpeed: 'character', setMovementMode: 'character', faceTowards: 'character', approach: 'character', emote: 'character',
   warp: 'map', fadeScreen: 'map', shakeScreen: 'map', cameraFollow: 'map', cameraMakeCurrent: 'map', cameraPan: 'map', cameraZoom: 'map', cameraReset: 'map', setLookProfile: 'map', spawnScene: 'map', destroyNode: 'map', tintScreen: 'map', setWeather: 'map',
@@ -69,7 +69,8 @@ describe('COMMAND_CATALOG', () => {
       expect(d.description.length).toBeGreaterThan(8)
       expect(d.icon).toMatch(/^[a-z][a-z0-9-]*$/)
       // every non-compound param key has a default, visibleWhen refers to a default key
-      for (const f of d.params) {
+      // (the translation note is only stored once it is written)
+      for (const f of d.params.filter((p) => p.key !== 'context')) {
         const keys = f.kind === 'position' ? f.keys! : [f.key]
         for (const k of keys) expect(Object.keys(d.defaultParams), `${d.type}.${k}`).toContain(k)
         if (f.visibleWhen) expect(Object.keys(d.defaultParams)).toContain(f.visibleWhen.key)
@@ -83,7 +84,7 @@ describe('COMMAND_CATALOG', () => {
       const errors = validateCommands(inLoop ?? [cmd]).filter((i) => i.severity === 'error')
       expect(errors, d.type).toEqual([])
     }
-    expect(commandsInCategory('dialogue').map((d) => d.type)).toEqual(['showText', 'showChoices'])
+    expect(commandsInCategory('dialogue').map((d) => d.type)).toEqual(['showText', 'showDialogue', 'showChoices'])
   })
 
   it('static and param-derived branches', () => {

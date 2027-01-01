@@ -9,7 +9,7 @@ describe("the volume sliders", () => {
   function make() {
     const volumes: Record<string, number> = { master: 1, music: 0.5, sounds: 1, ambience: 1, voices: 1 };
     const registry = new MenuRegistry();
-    registry.register(settingsPage({ store: settingsStore, refreshView: () => {}, frameRate: { get: () => 60, set: () => {} }, volume: { get: (w) => volumes[w], set: (w, v) => (volumes[w] = v) }, fullscreen: null }));
+    registry.register(settingsPage({ store: settingsStore, refreshView: () => {}, frameRate: { get: () => 60, set: () => {} }, language: { list: [], get: () => "en", set: () => {} }, theme: { list: () => [], get: () => "classic", set: () => {} }, volume: { get: (w) => volumes[w], set: (w, v) => (volumes[w] = v) }, fullscreen: null }));
     const model = new MenuModel(registry);
     model.open();
     model.selectItem("volume-music");
@@ -37,7 +37,7 @@ describe("the volume sliders", () => {
   });
 
   it("are not there without sound", () => {
-    const page = settingsPage({ store: settingsStore, refreshView: () => {}, frameRate: { get: () => 60, set: () => {} }, volume: null, fullscreen: null });
+    const page = settingsPage({ store: settingsStore, refreshView: () => {}, frameRate: { get: () => 60, set: () => {} }, language: { list: [], get: () => "en", set: () => {} }, theme: { list: () => [], get: () => "classic", set: () => {} }, volume: null, fullscreen: null });
     expect(page.items().some((i) => i.id.includes("volume"))).toBe(false);
   });
 });

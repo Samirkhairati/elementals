@@ -1,6 +1,8 @@
 // The Graphics library's part of libraryActions: a renamed picture is rewritten in the sprites and maps that use it.
 
 import { applyAssetPlan, graphicDeleteGuard, planGraphicChanges, type AssetPlan } from '@/lib/assetOps'
+import { moveThemePictures } from '@/lib/gameView'
+import { movePortraits } from '@/lib/textProject'
 import { libraryActions } from './libraryActions'
 import type { DatabaseData } from './useDatabaseData'
 import { saveMapFile } from './mapIo'
@@ -14,7 +16,13 @@ export function graphicActions(data: DatabaseData) {
     ids,
     folders: s.graphicFolders,
     plan: (changes) => planGraphicChanges(data.refs, s.characters, data.documents, existing, changes),
-    apply: (plan, diskOp) => applyAssetPlan(plan, diskOp, { saveCharacter: (id, def) => s.saveCharacter(id, def), saveMap: saveMapFile }),
+    apply: async (plan, diskOp) => {
+      const r = await applyAssetPlan(plan, diskOp, { saveCharacter: (id, def) => s.saveCharacter(id, def), saveMap: saveMapFile })
+      if (!r.ok) return r
+      movePortraits(plan.changes)
+      const themes = await moveThemePictures(plan.changes)
+      return themes ? { ok: false, error: `The change was made but the themes of the game's windows could not be updated: ${themes}` } : r
+    },
     disk: {
       rename: (id, newId) => s.renameGraphic(id, newId),
       remove: (id) => s.deleteGraphic(id),

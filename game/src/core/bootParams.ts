@@ -11,6 +11,8 @@ export interface BootParams {
   debug: boolean;
   /** `?look=<profile>` - the time profile to start and stay in (night, sunset, ...); `?look=off` shows no looks. */
   look?: string;
+  /** `?lang=<id>` - the language to start in (Game Settings › Languages) instead of the player's last one. */
+  language?: string;
   /** `?fps=<n>` - frame rate limit instead of the game settings' one (0 = every screen refresh). */
   maxFps?: number;
 }
@@ -25,6 +27,7 @@ export function parseBootParams(search: string): BootParams {
   const scene = params.get("scene")?.trim();
   const debugRaw = params.get("debug");
   const look = params.get("look")?.trim();
+  const language = params.get("lang")?.trim().toLowerCase();
   const fpsRaw = params.get("fps");
   const fps = fpsRaw === null || fpsRaw.trim() === "" ? NaN : Number(fpsRaw);
   return {
@@ -33,6 +36,7 @@ export function parseBootParams(search: string): BootParams {
     ...(scene ? { scene } : {}),
     debug: debugRaw !== null && TRUTHY.has(debugRaw.toLowerCase()),
     ...(look ? { look } : {}),
+    ...(language ? { language } : {}),
     ...(Number.isFinite(fps) && fps >= 0 ? { maxFps: fps } : {}),
   };
 }

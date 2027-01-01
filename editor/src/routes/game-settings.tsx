@@ -1,6 +1,6 @@
 import { SoundPicker } from '@/components/editor/audio/SoundPicker'
 import { useGameSettings } from '@/hooks/useGameSettings'
-import { EdButton, Field, NumberField, Section, Toggle } from '@/components/editor/ui/controls'
+import { EdButton, Field, NumberField, Section, TextField, Toggle } from '@/components/editor/ui/controls'
 import { Select } from '@/components/editor/ui/fields'
 import { useSceneLibrary } from '@/lib/sceneLibrary'
 import { pickSettingOptions } from '@/lib/pickSettingOptions'
@@ -8,6 +8,10 @@ import { useLookLibrary } from '@/lib/look/lookLibrary'
 import { useScriptProject } from '@/scripts/scriptProject'
 import { InputMapEditor } from '@/components/settings/InputMapEditor'
 import { GAME_SETTINGS_SCHEMA, viewSizeForTiles, type GameSettingValue, type PickSetting, type SettingField, type SettingValue } from '../../../shared/gameSettings'
+import type { Language } from '../../../shared/text/languages'
+import { ThemesEditor } from '@/components/settings/ThemesEditor'
+import { LanguagesEditor } from '@/components/settings/LanguagesEditor'
+import type { UiTheme } from '../../../shared/uiTheme'
 import type { InputAction } from '../../../shared/inputMap'
 import { KeepScroll } from '@/components/editor/ui/KeepScroll'
 
@@ -49,8 +53,12 @@ export function GameSettingsPage() {
                   const value = (settings[category.id] as unknown as Record<string, GameSettingValue>)[field.key]
                   return field.kind === 'inputMap' ? (
                     <InputMapEditor key={field.key} info={field.info} actions={value as InputAction[]} onChange={(next) => set(category.id, field.key, next)} />
+                  ) : field.kind === 'languages' ? (
+                    <LanguagesEditor key={field.key} info={field.info} languages={value as Language[]} onChange={(next) => set(category.id, field.key, next)} />
+                  ) : field.kind === 'uiThemes' ? (
+                    <ThemesEditor key={field.key} info={field.info} themes={value as UiTheme[]} used={settings.ui.theme} onChange={(next) => set(category.id, field.key, next)} onUse={(id) => set('ui', 'theme', id)} />
                   ) : (
-                    <SettingRow key={field.key} field={field} value={value as SettingValue} onChange={(next) => set(category.id, field.key, next)} />
+                    <SettingRow key={field.key} field={field} value={value as SettingValue} uiThemes={settings.ui.themes} onChange={(next) => set(category.id, field.key, next)} />
                   )
                 })}
                 {category.id === 'display' && view ? (
@@ -71,14 +79,16 @@ export function GameSettingsPage() {
   )
 }
 
-export function SettingRow({ field, value, onChange }: { field: SettingField; value: SettingValue; onChange: (value: SettingValue) => void }) {
+export function SettingRow({ field, value, uiThemes, onChange }: { field: SettingField; value: SettingValue; /** What a theme pick offers. */ uiThemes?: readonly UiTheme[]; onChange: (value: SettingValue) => void }) {
   const id = `setting-${field.key}`
   return (
     <Field label={field.label} info={field.info} htmlFor={id}>
       {field.kind === 'pick' ? (
-        <PickSettingSelect id={id} field={field} value={typeof value === 'string' ? value : field.default} onChange={onChange} />
+        <PickSettingSelect id={id} field={field} value={typeof value === 'string' ? value : field.default} uiThemes={uiThemes} onChange={onChange} />
       ) : field.kind === 'toggle' ? (
         <Toggle id={id} aria-label={field.label} checked={value === true} onChange={onChange} />
+      ) : field.kind === 'text' ? (
+        <TextField id={id} aria-label={field.label} className="w-48" placeholder={field.placeholder ?? field.default} value={typeof value === 'string' ? value : field.default} onCommit={(text) => onChange(text.trim().slice(0, field.maxLength))} />
       ) : (
         <NumberField
           id={id}
@@ -96,12 +106,12 @@ export function SettingRow({ field, value, onChange }: { field: SettingField; va
   )
 }
 
-/** A scene, a script (with the field's hook only), a time profile or a sound of the project, or None. */
-function PickSettingSelect({ id, field, value, onChange }: { id: string; field: PickSetting; value: string; onChange: (value: string) => void }) {
+/** A scene, a script (with the field's hook only), a time profile, a UI theme or a sound of the project, or None. */
+function PickSettingSelect({ id, field, value, uiThemes, onChange }: { id: string; field: PickSetting; value: string; uiThemes?: readonly UiTheme[]; onChange: (value: string) => void }) {
   const scenes = useSceneLibrary()
   const scripts = useScriptProject()
   const looks = useLookLibrary()
   if (field.pick === 'sound') return <SoundPicker id={id} label={field.label} value={value} onChange={onChange} clearLabel={field.none ?? 'None'} />
-  const options = pickSettingOptions(field, value, { scenes: scenes.entries, scripts: scripts.info, lookProfiles: looks.file.profiles })
+  const options = pickSettingOptions(field, value, { scenes: scenes.entries, scripts: scripts.info, lookProfiles: looks.file.profiles, uiThemes })
   return <Select id={id} aria-label={field.label} value={value} options={options} onChange={onChange} />
 }
