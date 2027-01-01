@@ -100,9 +100,9 @@ function glade() {
   const plant = (name, weight) => ({ id: name, graphicId: `plants/${name}.png`, weight })
   return [
     vegetation('glade', 'Glade', rect(10, 14, 13, 17), W, {
-      plants: [plant('undergrowth', 100), plant('grass-tall', 30), plant('grass-wide', 40), plant('grass-short', 30)],
-      spacingX: 14,
-      spacingY: 6,
+      plants: [plant('grass-tall', 30), plant('grass-wide', 40), plant('grass-short', 30)],
+      spacingX: 18,
+      spacingY: 10,
       contact: { cover: 0.1, bend: 0.7, reach: 22, leaves: '#8fa36c' },
       ground: GROVE_GRASS,
     }),

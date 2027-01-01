@@ -16,9 +16,9 @@ import { lilies, paintGround } from './forest/ground.mjs'
 const i = process.argv.indexOf('--out')
 const out = i > 0 ? path.resolve(process.argv[i + 1]) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../project/graphics/forest')
 
-// from dark to light: two for the mat at the foot, the blades', the pale tips
-const STRAW = ramp('#1f1d10', '#2c2814', '#42381b', '#544722', '#67572a', '#7a6833', '#a08c4c')
-const OLIVE = ramp('#191f10', '#232b15', '#333c1d', '#414b24', '#50592b', '#5f6834', '#868a4c')
+// from dark to light: the blades', then the pale tips
+const STRAW = ramp('#2c2814', '#383017', '#453b1c', '#544722', '#67572a', '#857038')
+const OLIVE = ramp('#232b15', '#2b3419', '#353f1e', '#414b24', '#50592b', '#6c7339')
 const { ground, water } = paintGround()
 const pictures = {
   'pine-tall': pine(136, 206, 1),
