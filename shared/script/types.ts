@@ -274,12 +274,100 @@ export interface ScreenTextOptions {
   size?: number;
 }
 
-/** Text on the screen, above the map (`game.ui`). */
+/** A row of a menu: its text, or a text with more to say. */
+export interface UiMenuItem {
+  label: string;
+  /** Shown grey; picking it does nothing. */
+  off?: boolean;
+}
+
+export interface UiMenuOptions {
+  /** A line above the rows. */
+  title?: string;
+  /** 1 (default) = a list, more = a grid. */
+  columns?: number;
+  /** Where it sits: 0 = the left / top edge of the screen, 1 = the right / bottom one (default: 1, 0). */
+  x?: number;
+  y?: number;
+  /** `small` keeps the letters small whatever the window's size. */
+  size?: 'normal' | 'small';
+  /** The row picked at first. */
+  selected?: number;
+  /** Whether the cancel key closes it (default true). */
+  cancel?: boolean;
+  /** What the map does meanwhile: `wait` (default; the input is locked, as in a dialogue) or `run` (everybody else goes on). */
+  world?: 'wait' | 'run';
+  /**
+   * False: the keys stay the player's, who walks on with the menu in view (a hotbar). Rows are clicked, or chosen by the script
+   * with `select` and `pick`. The map runs on.
+   */
+  keys?: boolean;
+  /** True: a pick does not close it (`onPick` says what was picked). */
+  stay?: boolean;
+  /** Another row is the picked one. */
+  onMove?: (index: number) => void;
+  onPick?: (index: number) => void;
+}
+
+/** An open menu of a script (`game.ui.menu`). */
+export interface UiMenu {
+  /** The row picked when it closed; null = it was cancelled or closed by the script. */
+  readonly result: Promise<number | null>;
+  /** The row that is marked. */
+  readonly selected: number;
+  /** Other rows. */
+  set(items: readonly (string | UiMenuItem)[], selected?: number): void;
+  select(index: number): void;
+  /** Picks the marked row, as the action key does. */
+  pick(): void;
+  close(): void;
+}
+
+/** How the screen closes and opens: a fade, a circle, rows from both sides, slats, or small squares. */
+export type ScreenCover = 'fade' | 'circle' | 'bars' | 'blinds' | 'tiles';
+
+/** Bits that fly from a place of the screen, above every window. */
+export interface ScreenBurst {
+  /** Where: 0 = left / top, 1 = right / bottom (default the middle). */
+  x?: number;
+  y?: number;
+  /** How many (default 24). */
+  count?: number;
+  /** CSS colours, one picked for each bit. */
+  colors?: readonly string[];
+  /** Pixels of the game's font per second (default 70). */
+  speed?: number;
+  /** Pulls them down, in the same pixels per second each second (default 0). */
+  gravity?: number;
+  /** How long the last one is seen (default 700). */
+  ms?: number;
+}
+
+/** Effects over the whole screen, windows included (`game.screen`); `game.camera.fade` and `shake` move the map alone. */
+export interface ScreenApi {
+  /** Whether the screen is covered. */
+  readonly covered: boolean;
+  /** Closes the screen and keeps it covered until `uncover`, another map or the script's end (default: a fade to black in 400 ms). */
+  cover(kind?: ScreenCover, ms?: number, color?: string): Promise<void>;
+  uncover(kind?: ScreenCover, ms?: number): Promise<void>;
+  /** The screen lights up in a colour (default white) that fades away. */
+  flash(color?: string, ms?: number): Promise<void>;
+  /** Shakes the map and the windows together. */
+  shake(power?: number, ms?: number): Promise<void>;
+  burst(options?: ScreenBurst): void;
+}
+
+/** Text and menus on the screen, above the map (`game.ui`). */
 export interface UiApi {
   /** A short message at the top of the screen for `ms` (default 2000). */
   toast(text: string, ms?: number): void;
   /** A text kept on the screen until changed or removed (`null`): a score, a timer. Removed when the script ends. */
   text(id: string, text: string | null, options?: ScreenTextOptions): void;
+  /**
+   * Opens a menu in the game's theme: `const at = await this.game.ui.menu(['Heal', 'Leave'], { title: 'Nurse' }).result`. It
+   * closes when a row is picked (unless it stays), with the cancel key, and when the script ends.
+   */
+  menu(items: readonly (string | UiMenuItem)[], options?: UiMenuOptions): UiMenu;
 }
 
 export interface ResourceRecord {
@@ -346,6 +434,8 @@ export interface GameApi {
   readonly sun: SunApi;
   readonly random: RandomApi;
   readonly ui: UiApi;
+  /** Effects over the whole screen, windows included. */
+  readonly screen: ScreenApi;
   /**
    * Puts a copy of a scene (`project/scenes/<id>.json`, e.g. `'demo/villager'`) on the map with its origin at a tile (its anchor)
    * or at map pixels, and resolves with its root node (null: no such scene, or one with no entities: sprites and tiles of a

@@ -197,3 +197,5 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **The Translations page draws 150 rows at a time**: fine for thousands of texts, but every keystroke counts the status of all of them. With
   tens of thousands, count per row that changed.
 - **Other scripts than Latin** need another font, and one per language: `UI_FONT` is one bitmap font drawn at boot.
+- **The bitmap font's ink is the theme's at boot** (docs/ui.md): texts drawn in the canvas (not the windows) keep their colour when the player picks
+  another theme until the game is loaded again.

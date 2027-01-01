@@ -4,7 +4,8 @@
 import { useSyncExternalStore } from 'react'
 import fontUrl from '../../../game/public/fonts/CyborgSister.ttf?url'
 import { readTextCodes, type CodeValues } from '../../../shared/text/codes'
-import { dialogueBoxMetrics, dialogueTextArea, FONT_DESIGN_SIZE, marksOfPages, paginateLines, wrapWords, type PageMarks } from '../../../shared/text/layout'
+import type { UiTheme } from '../../../shared/uiTheme'
+import { dialogueBoxMetrics, dialogueStyleOf, dialogueTextArea, FONT_DESIGN_SIZE, marksOfPages, paginateLines, wrapWords, type PageMarks } from '../../../shared/text/layout'
 
 /** The font's family here (the game calls it GameFont; game/src/ui/font.ts). */
 export const GAME_FONT = 'ElementalsGameFont'
@@ -42,7 +43,7 @@ const widths = new Map<string, number>()
 let measuring: CanvasRenderingContext2D | null | undefined
 
 /** How far a letter moves the pen, in the font's own pixels (whole ones, like the game's bitmap font). */
-export function letterAdvance(char: string): number {
+function letterAdvance(char: string): number {
   let w = widths.get(char)
   if (w === undefined) {
     measuring ??= typeof document === 'undefined' ? null : (document.createElement('canvas').getContext?.('2d') ?? null)
@@ -53,10 +54,10 @@ export function letterAdvance(char: string): number {
   return w
 }
 
-/** The box on a screen of the usual shape; every size grows with it, so the lines break the same on all of them. */
-export const TEXT_BOX = dialogueBoxMetrics(1280, 720)
+/** The box of a theme on a screen of the usual shape; every size grows with it, so the lines break the same on all of them. */
+const textBoxOf = (theme: UiTheme) => dialogueBoxMetrics(1280, 720, dialogueStyleOf(theme))
 
-export const textWidth = (text: string, line = TEXT_BOX.line): number => {
+const textWidth = (text: string, line: number): number => {
   let w = 0
   for (const c of text) w += letterAdvance(c)
   return (w * line) / FONT_DESIGN_SIZE
@@ -67,10 +68,11 @@ export interface LaidOutText {
   marks: PageMarks[]
 }
 
-/** The pages of a text as written (codes and all) in the box. */
-export function layOutText(source: string, values: CodeValues, hasPortrait: boolean): LaidOutText {
+/** The pages of a text as written (codes and all) in the box of a theme. */
+export function layOutText(source: string, values: CodeValues, hasPortrait: boolean, theme: UiTheme): LaidOutText {
   const read = readTextCodes(source, values)
-  const pages = paginateLines(wrapWords(read.text, dialogueTextArea(TEXT_BOX, hasPortrait).width, textWidth), TEXT_BOX.maxLines)
+  const box = textBoxOf(theme)
+  const pages = paginateLines(wrapWords(read.text, dialogueTextArea(box, hasPortrait).width, (s) => textWidth(s, box.line)), box.maxLines)
   return { pages, marks: marksOfPages(pages, read.colors, read.pauses) }
 }
 

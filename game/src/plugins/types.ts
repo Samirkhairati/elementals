@@ -8,7 +8,7 @@ import type { System } from "@/ecs/System";
 import type { ConditionContext } from "@/events/conditions";
 import type { GameFlags } from "@/events/GameFlags";
 import type { Inventory } from "@/events/Inventory";
-import type { CommandHandler } from "@/events/types";
+import type { CommandHandler, EventUI } from "@/events/types";
 import type { FireOptions } from "@/events/TriggerSystem";
 import type { PluginComponentExpander } from "@/ecs/pluginComponents";
 import type { PluginControllerExpander } from "@/ecs/pluginControllers";
@@ -180,6 +180,8 @@ export interface GamePluginContext {
    */
   run(type: string, params?: Record<string, unknown>, options?: PluginRunOptions): Promise<boolean>;
   readonly scenes: PluginScenes;
+  /** Effects over the whole screen, and menus in the game's theme that hold the map or let it run on (docs/ui.md). */
+  readonly ui: Pick<EventUI, "effects" | "openMenu">;
   readonly bus: PluginBus;
   /**
    * Whether a character can step onto the tile (`col`, `row`): the map's collision and the bodies there (`mover` itself never

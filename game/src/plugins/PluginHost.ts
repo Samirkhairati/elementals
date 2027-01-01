@@ -32,7 +32,7 @@ export interface PluginHostOptions {
 /** What the game hands the host when the Game scene starts. */
 export interface PluginHostPorts {
   world: World;
-  runtime: Pick<EventRuntime, "flags" | "inventory" | "markDirty" | "setPluginConditions" | "runGraph">;
+  runtime: Pick<EventRuntime, "flags" | "inventory" | "ui" | "markDirty" | "setPluginConditions" | "runGraph">;
   scenes: PluginScenes;
   bus: PluginBus;
   /** The map's walkability (SpatialSystem.isWalkable, map pixels); none = everything is walkable. */
@@ -428,6 +428,7 @@ export class PluginHost {
         return result === "completed";
       },
       scenes: ports.scenes,
+      ui: ports.runtime.ui,
       walkable: (col, row, mover) => ports.spatial?.isWalkable(col * TILE_SIZE + TILE_SIZE / 2, (row + 1) * TILE_SIZE, mover, ports.world) ?? true,
       terrainAt: (col, row) => ports.spatial?.terrainKindAt?.(col, row) ?? "",
       bus: {

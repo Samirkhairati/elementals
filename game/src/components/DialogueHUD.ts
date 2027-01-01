@@ -5,7 +5,7 @@ import { uiWindow } from "@/ui/blocks";
 import { el, onUiChange, uiSize } from "@/ui/domLayer";
 import { textWidth } from "@/ui/font";
 import { PageReveal } from "@/ui/pageReveal";
-import { textRuns } from "@/ui/textRuns";
+import { textRuns } from "@shared/text/runs.ts";
 import { uiTheme } from "@/ui/theme";
 import { pictureUrl } from "@/world/pictureUrl";
 

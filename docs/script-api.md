@@ -326,14 +326,89 @@ Where a screen text sits: fractions of the screen (0 = left / top, 1 = right / b
 | `color?: string` | A CSS colour (default white). |
 | `size?: number` | Pixels (default 16). |
 
+### `UiMenuItem`
+
+A row of a menu: its text, or a text with more to say.
+
+| Member | |
+|---|---|
+| `label: string` |  |
+| `off?: boolean` | Shown grey; picking it does nothing. |
+
+### `UiMenuOptions`
+
+| Member | |
+|---|---|
+| `title?: string` | A line above the rows. |
+| `columns?: number` | 1 (default) = a list, more = a grid. |
+| `x?: number` | Where it sits: 0 = the left / top edge of the screen, 1 = the right / bottom one (default: 1, 0). |
+| `y?: number` |  |
+| `size?: 'normal' \| 'small'` | `small` keeps the letters small whatever the window's size. |
+| `selected?: number` | The row picked at first. |
+| `cancel?: boolean` | Whether the cancel key closes it (default true). |
+| `world?: 'wait' \| 'run'` | What the map does meanwhile: `wait` (default; the input is locked, as in a dialogue) or `run` (everybody else goes on). |
+| `keys?: boolean` | False: the keys stay the player's, who walks on with the menu in view (a hotbar). Rows are clicked, or chosen by the script with `select` and `pick`. The map runs on. |
+| `stay?: boolean` | True: a pick does not close it (`onPick` says what was picked). |
+| `onMove?: (index: number) => void` | Another row is the picked one. |
+| `onPick?: (index: number) => void` |  |
+
+### `UiMenu`
+
+An open menu of a script (`game.ui.menu`).
+
+| Member | |
+|---|---|
+| `readonly result: Promise<number \| null>` | The row picked when it closed; null = it was cancelled or closed by the script. |
+| `readonly selected: number` | The row that is marked. |
+| `set(items: readonly (string \| UiMenuItem)[], selected?: number): void` | Other rows. |
+| `select(index: number): void` |  |
+| `pick(): void` | Picks the marked row, as the action key does. |
+| `close(): void` |  |
+
+### `ScreenCover`
+
+How the screen closes and opens: a fade, a circle, rows from both sides, slats, or small squares.
+
+```ts
+export type ScreenCover = 'fade' | 'circle' | 'bars' | 'blinds' | 'tiles';
+```
+
+### `ScreenBurst`
+
+Bits that fly from a place of the screen, above every window.
+
+| Member | |
+|---|---|
+| `x?: number` | Where: 0 = left / top, 1 = right / bottom (default the middle). |
+| `y?: number` |  |
+| `count?: number` | How many (default 24). |
+| `colors?: readonly string[]` | CSS colours, one picked for each bit. |
+| `speed?: number` | Pixels of the game's font per second (default 70). |
+| `gravity?: number` | Pulls them down, in the same pixels per second each second (default 0). |
+| `ms?: number` | How long the last one is seen (default 700). |
+
+### `ScreenApi`
+
+Effects over the whole screen, windows included (`game.screen`); `game.camera.fade` and `shake` move the map alone.
+
+| Member | |
+|---|---|
+| `readonly covered: boolean` | Whether the screen is covered. |
+| `cover(kind?: ScreenCover, ms?: number, color?: string): Promise<void>` | Closes the screen and keeps it covered until `uncover`, another map or the script's end (default: a fade to black in 400 ms). |
+| `uncover(kind?: ScreenCover, ms?: number): Promise<void>` |  |
+| `flash(color?: string, ms?: number): Promise<void>` | The screen lights up in a colour (default white) that fades away. |
+| `shake(power?: number, ms?: number): Promise<void>` | Shakes the map and the windows together. |
+| `burst(options?: ScreenBurst): void` |  |
+
 ### `UiApi`
 
-Text on the screen, above the map (`game.ui`).
+Text and menus on the screen, above the map (`game.ui`).
 
 | Member | |
 |---|---|
 | `toast(text: string, ms?: number): void` | A short message at the top of the screen for `ms` (default 2000). |
 | `text(id: string, text: string \| null, options?: ScreenTextOptions): void` | A text kept on the screen until changed or removed (`null`): a score, a timer. Removed when the script ends. |
+| `menu(items: readonly (string \| UiMenuItem)[], options?: UiMenuOptions): UiMenu` | Opens a menu in the game's theme: `const at = await this.game.ui.menu(['Heal', 'Leave'], { title: 'Nurse' }).result`. It closes when a row is picked (unless it stays), with the cancel key, and when the script ends. |
 
 ### `ResourceRecord`
 
@@ -393,6 +468,7 @@ How `game.run` runs a command.
 | `readonly sun: SunApi` | The sun: the hour of the day the shadows fall by. |
 | `readonly random: RandomApi` |  |
 | `readonly ui: UiApi` |  |
+| `readonly screen: ScreenApi` | Effects over the whole screen, windows included. |
 | `spawn(scene: string, at: TileRef \| Point): Promise<NodeRef \| null>` | Puts a copy of a scene (`project/scenes/<id>.json`, e.g. `'demo/villager'`) on the map with its origin at a tile (its anchor) or at map pixels, and resolves with its root node (null: no such scene, or one with no entities: sprites and tiles of a scene are not spawned). The copy lives until it is destroyed or the map is left; its ids are `<scene>#<n>/<id>`. |
 | `findPath(node: NodeRef, to: TileRef): Facing[] \| null` | The steps a node would walk to a tile, around what is in the way (null: it cannot get there). |
 | `dialogue(id: string, node?: NodeRef): Promise<string \| null>` | Plays a dialogue of Database › Dialogues with the player's input locked: `await this.game.dialogue('shop-hello')`. Resolves with the id of the choice picked, null when it has none, was cancelled or does not exist. `node`: whose variables `{var:self.name}` reads and whose turns are counted (default: the script's own). |

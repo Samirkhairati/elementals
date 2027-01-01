@@ -257,8 +257,8 @@ database, Show Dialogue, text codes, and a Translations page that gathers every 
 messages, screens) are the manifest's `texts`, shown with `ctx.text(id, values)`, from the start (step 2), and the names of a table the
 player reads (species, moves, items) are marked `namesShown`. The font has European letters only; others need another font.
 
-**E14, UI style.** Today the colours are fixed in the code (`DIALOGUE_COLORS`, `ui/ui.css`). A theme (font, colours, window frame picture,
-selection, corners) becomes part of the Game Settings, and the dialogue, the game menu and every plugin screen draw with it. It comes before the
+**E14, UI style.** *Built (docs/ui.md), but for a font per theme: one font for all.* A theme (colours, window frame picture,
+selection, corners) is part of the Game Settings, and the dialogue, the game menu and every plugin screen draw with it. It came before the
 first battle screen, so no screen is built twice. Several themes = the player's choice of frame in the Options. The *layout* of a screen
 stays code (M16 is the later step).
 

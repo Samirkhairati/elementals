@@ -1,5 +1,5 @@
 import { EventBus, Events } from "@/utils/EventBus";
-import type { ChoicesRequest, EventUI, TextRequest } from "./types";
+import type { ChoicesRequest, EventUI, MenuControl, MenuRequest, ScreenService, TextRequest } from "./types";
 
 /** Camera-level effects (implemented by the Game scene). */
 export interface ScreenEffects {
@@ -18,9 +18,13 @@ let nextChoiceId = 1;
  */
 export class BusEventUI implements EventUI {
   private readonly screen: ScreenEffects;
+  public readonly effects: ScreenService;
+  public readonly openMenu: (request: MenuRequest) => MenuControl;
 
-  constructor(screen: ScreenEffects) {
+  constructor(screen: ScreenEffects, effects: ScreenService, openMenu: (request: MenuRequest) => MenuControl) {
     this.screen = screen;
+    this.effects = effects;
+    this.openMenu = openMenu;
   }
 
   public showText(request: TextRequest, signal: AbortSignal): Promise<void> {

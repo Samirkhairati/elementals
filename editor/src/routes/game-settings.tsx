@@ -8,6 +8,7 @@ import { useScriptProject } from '@/scripts/scriptProject'
 import { InputMapEditor } from '@/components/settings/InputMapEditor'
 import { GAME_SETTINGS_SCHEMA, viewSizeForTiles, type GameSettingValue, type PickSetting, type SettingField, type SettingValue } from '../../../shared/gameSettings'
 import type { Language } from '../../../shared/text/languages'
+import { ThemesEditor } from '@/components/settings/ThemesEditor'
 import { LanguagesEditor } from '@/components/settings/LanguagesEditor'
 import type { UiTheme } from '../../../shared/uiTheme'
 import type { InputAction } from '../../../shared/inputMap'
@@ -53,7 +54,9 @@ export function GameSettingsPage() {
                     <InputMapEditor key={field.key} info={field.info} actions={value as InputAction[]} onChange={(next) => set(category.id, field.key, next)} />
                   ) : field.kind === 'languages' ? (
                     <LanguagesEditor key={field.key} info={field.info} languages={value as Language[]} onChange={(next) => set(category.id, field.key, next)} />
-                  ) : field.kind === 'uiThemes' ? null : (
+                  ) : field.kind === 'uiThemes' ? (
+                    <ThemesEditor key={field.key} info={field.info} themes={value as UiTheme[]} used={settings.ui.theme} onChange={(next) => set(category.id, field.key, next)} onUse={(id) => set('ui', 'theme', id)} />
+                  ) : (
                     <SettingRow key={field.key} field={field} value={value as SettingValue} uiThemes={settings.ui.themes} onChange={(next) => set(category.id, field.key, next)} />
                   )
                 })}

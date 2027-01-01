@@ -1,6 +1,7 @@
 // What the Graphics table does with the library: rename, move and delete pictures and folders, each one planned
 // first (so the dialog can show what gets rewritten) and applied through lib/assetOps.
 
+import { moveThemePictures } from '@/lib/gameView'
 import { movePortraits } from '@/lib/textProject'
 import { allFolders, applyAssetPlan, canMoveFolder, folderChanges, folderOfId, graphicDeleteGuard, joinId, leafOfId, planGraphicChanges, summarizeReferences, type AssetPlan, type IdChange } from '@/lib/assetOps'
 import { describeSelection, topLevelOnly, type LibrarySelection } from '@/lib/librarySelection'
@@ -28,10 +29,15 @@ export function graphicActions(data: DatabaseData) {
 
   const run = async (p: AssetPlan, diskOp: () => Promise<OpResult>, what: string): Promise<Outcome> => {
     const r = await applyAssetPlan(p, diskOp, io)
-    if (r.ok) movePortraits(p.changes)
+    let error = r.error
+    if (r.ok) {
+      movePortraits(p.changes)
+      const themes = await moveThemePictures(p.changes)
+      if (themes) error = `The change was made but the themes of the game's windows could not be updated: ${themes}`
+    }
     await data.reload()
     const refs = p.references.length
-    return { ok: r.ok, error: r.error, message: r.ok ? `${what}${refs ? `; ${summarizeReferences(p.references)} updated` : ''}.` : '' }
+    return { ok: !error, error, message: !error ? `${what}${refs ? `; ${summarizeReferences(p.references)} updated` : ''}.` : '' }
   }
 
   return {

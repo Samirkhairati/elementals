@@ -6,7 +6,7 @@
 //     autoload read by a sign, a quest board that reads a resource table.
 //   One piece each (project/scripts/demo2): signals with data (Bell), typed Call Script (Abacus), scenes at runtime (Summoning
 //     circle, and the Stage door that does it with a graph), Save / Load Game, the camera from a script (Telescope), plugin hooks
-//     (Breeder), script packs (Pedometer).
+//     (Breeder), script packs (Pedometer), menus and screen effects (Juke box).
 //
 //   node scripts/demos/scripts.mjs          writes the map, the sprites and the species it needs, and the Pokécentre's pads
 //   node scripts/demos/scripts.mjs --check  only says whether they are up to date
@@ -319,6 +319,23 @@ function breederStation() {
   ]
 }
 
+function jukeStation() {
+  const juke = entity('juke/juke', 'Juke box', 13, 19, {
+    Sprite: sprite('objects/sign'),
+    Collider: SOLID_BOX,
+    Area: padArea(),
+    Script: { script: 'demo2/quickmenu', props: {} },
+    Event: { states: [state('juke/juke', 'Open', [['onInteract', { face: false }, callScript('open')]])] },
+  })
+  return [
+    juke,
+    sign('juke', 13, 21, 'Menus and effects', [
+      'demo2/quickmenu: this.game.ui.menu(rows, options) opens a menu in the theme of the game\'s windows; its result is the row picked. The hotbar has keys: false, so you walk on with it in view and click its slots.',
+      'this.game.screen covers, flashes and shakes the whole screen, windows included, and lets sparks fly above them. Graphs have Fade Screen (Style) and Shake Screen (Windows too).',
+    ]),
+  ]
+}
+
 function pedometerStation() {
   const meter = entity('steps/meter', 'Pedometer', 30, 19, {
     Sprite: sprite('objects/item-ball'),
@@ -339,7 +356,7 @@ function pedometerStation() {
 function middle() {
   return [
     sign('welcome', 16, 15, 'Script Lab', [
-      'Every station here uses a script of project/scripts (open them on the Scripts page). Left: an elevator and a pond to surf. Right: a boulder puzzle. Top: a bell, an abacus, a save crystal, a summoning circle. Bottom right: a telescope, a breeder, a pedometer.',
+      'Every station here uses a script of project/scripts (open them on the Scripts page). Left: an elevator and a pond to surf. Right: a boulder puzzle. Top: a bell, an abacus, a save crystal, a summoning circle. Bottom right: a telescope, a breeder, a pedometer. Bottom middle: a juke box.',
       'Each sign says how its station is made. The debug HUD (?debug=1) lists what the scripts log and how long they take; npm run scripts:test runs their tests.',
     ]),
     entity('clock', 'Clock sign', 15, 18, {
@@ -417,7 +434,7 @@ function labMap() {
         id: idOf('stations'),
         type: 'group',
         name: 'Stations',
-        children: [...middle(), ...elevator(), ...surfStation(), ...boulderRoom(), ...bellStation(), ...abacusStation(), ...summonStation(), ...stageDoor(), ...saveStation(), ...telescopeStation(), ...breederStation(), ...pedometerStation()],
+        children: [...middle(), ...elevator(), ...surfStation(), ...boulderRoom(), ...bellStation(), ...abacusStation(), ...summonStation(), ...stageDoor(), ...saveStation(), ...telescopeStation(), ...breederStation(), ...pedometerStation(), ...jukeStation()],
       },
       collisionLayer('collision', [...border, ...cliff, ...shaft, ...pond, ...roomWalls], W),
     ],

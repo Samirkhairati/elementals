@@ -5,9 +5,9 @@ import { captureWhilePaused, keyCapture } from "@/input/keyCapture";
 import { heldKeys } from "@/input/keys";
 import { gaugeState, moveInGrid } from "./gridCursor";
 import { PageReveal } from "./pageReveal";
-import { textRuns } from "./textRuns";
+import { textRuns } from "@shared/text/runs.ts";
 import { ThemeStore, type ThemePorts } from "./theme";
-import { themeCss, type ThemePicture } from "./themeCss";
+import { themeCss, type ThemePicture } from "@shared/uiThemeCss.ts";
 
 const pixel = normalizeTheme({
   id: "pixel",

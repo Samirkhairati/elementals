@@ -3,7 +3,7 @@
 
 import { uiLineSize, FONT_DESIGN_SIZE } from "@shared/text/layout.ts";
 import { uiTheme } from "./theme";
-import { themeCss } from "./themeCss";
+import { themeCss } from "@shared/uiThemeCss.ts";
 import "./ui.css";
 
 export const GAME_CONTAINER_ID = "game-container";

@@ -35,7 +35,7 @@ export function GraphicsBrowser({ data, query, selected, onSelect, mode, library
   const size = (key: string) => byId.get(key)
   // Kept between renders: the rows of the list draw again only when these change.
   const thumb = useCallback((item: LibraryItem, px: number) => <GraphicThumb graphic={byId.get(item.key)} url={images[item.key]} size={px} />, [byId, images])
-  const badge = useCallback((item: LibraryItem) => (used[item.key] ? null : <Badge title="No sprite or map uses this picture">unused</Badge>), [used])
+  const badge = useCallback((item: LibraryItem) => (used[item.key] ? null : <Badge title="Nothing uses this picture">unused</Badge>), [used])
 
   const move = async (drag: DragPayload, target: string) => {
     if (drag.kind === 'many') {
@@ -189,7 +189,7 @@ export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: 
     <DetailPage data-testid="graphic-detail">
       <DetailHeader
         title={leafOfId(id)}
-        badges={unused && <Badge title="No sprite or map uses this picture">unused</Badge>}
+        badges={unused && <Badge title="Nothing uses this picture">unused</Badge>}
         meta={
           <>
             <span>{graphic.gif ? `GIF · ${graphic.gif.frames} frame${graphic.gif.frames === 1 ? '' : 's'} of ${graphic.gif.frameWidth}×${graphic.gif.frameHeight} px · about ${gifFps(graphic)} fps` : `${graphic.width}×${graphic.height} px`} · {formatBytes(graphic.bytes)} · {new Date(graphic.mtimeMs).toLocaleDateString()}</span>

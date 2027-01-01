@@ -3174,7 +3174,8 @@
                     "type": "shakeScreen",
                     "params": {
                       "power": 1,
-                      "ms": 200
+                      "ms": 200,
+                      "windows": false
                     },
                     "out": {},
                     "x": 560,
@@ -7417,6 +7418,7 @@
                     "type": "fadeScreen",
                     "params": {
                       "mode": "out",
+                      "style": "",
                       "ms": 400
                     },
                     "out": {
@@ -7445,6 +7447,7 @@
                     "type": "fadeScreen",
                     "params": {
                       "mode": "in",
+                      "style": "",
                       "ms": 400
                     },
                     "out": {

@@ -302,6 +302,44 @@ describe("game.random, game.ui, game.findPath, node.canSee", () => {
     }
   });
 
+  it("ui.menu: resolves with the row, says each move, passes over what is off, and closes with the script", async () => {
+    rig = makeScriptRig({ scripts: { "t/g": grab } });
+    const e = rig.add({ id: "n", sprite: false, collider: false, script: { script: "t/g" } });
+    await rig.frames(1);
+    const moved: number[] = [];
+    rig.ui.choiceAnswers.push(1);
+    const menu = api!.game.ui.menu(["Heal", "Leave"], { title: "Nurse", onMove: (i) => moved.push(i) });
+    expect(await menu.result).toBe(1);
+    expect(moved).toEqual([1]);
+    expect(rig.ui.menus[0].items).toEqual([{ label: "Heal" }, { label: "Leave" }]);
+
+    const picked: number[] = [];
+    const bar = api!.game.ui.menu([{ label: "Rod", off: true }, "Bike"], { keys: false, stay: true, onPick: (i) => picked.push(i) });
+    bar.pick();
+    bar.select(1);
+    bar.pick();
+    expect([bar.selected, picked, rig.ui.menus[1].closed]).toEqual([1, [1], false]);
+    rig.world.destroyEntity(e);
+    await rig.frames(1);
+    expect(await bar.result).toBeNull();
+  });
+
+  it("screen: covers, and opens again when the script ends", async () => {
+    rig = makeScriptRig({ scripts: { "t/g": grab } });
+    const e = rig.add({ id: "n", sprite: false, collider: false, script: { script: "t/g" } });
+    await rig.frames(1);
+    const { screen } = api!.game;
+    await screen.flash();
+    await screen.shake(4, 100);
+    expect(rig.ui.shakes).toEqual([{ power: 4, ms: 100 }]);
+    await screen.cover("circle", 200);
+    expect(screen.covered).toBe(true);
+    rig.world.destroyEntity(e);
+    await rig.frames(1);
+    expect(rig.ui.effectsSeen).toEqual([["flash", "#ffffff", 250], ["shake", 4, 100], ["out", "circle", 200, "#000000"], ["in", "fade", 300, "#000000"]]);
+    expect(rig.ui.effects.covered).toBe(false);
+  });
+
   it("findPath walks around walls; null when the tile cannot be reached", async () => {
     // a wall at column 3, rows 0..3, with a gap at row 4
     rig = makeScriptRig({ scripts: { "t/g": grab }, wall: (col, row) => (col === 3 && row <= 3) || (col === 9 && row === 9) });

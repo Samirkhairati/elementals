@@ -8389,7 +8389,8 @@
                           "type": "shakeScreen",
                           "params": {
                             "power": 1,
-                            "ms": 150
+                            "ms": 150,
+                            "windows": false
                           },
                           "out": {},
                           "x": 560,

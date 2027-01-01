@@ -1,3 +1,4 @@
+import type { ScreenBurst, ScreenCover, UiMenu, UiMenuItem, UiMenuOptions } from "@shared/script/index.ts";
 import type { CommandTarget, CommonEvent, Facing, GraphNode, PluginCondition, RouteStep } from "@shared/engine/index.ts";
 import type { ConditionContext } from "./conditions";
 import type { Entity } from "@/ecs/Entity";
@@ -41,7 +42,30 @@ export interface EventUI {
   showChoices(request: ChoicesRequest, signal: AbortSignal): Promise<number>;
   fadeScreen(mode: "in" | "out", ms: number, signal: AbortSignal): Promise<void>;
   shakeScreen(power: number, ms: number, signal: AbortSignal): Promise<void>;
+  /** Effects over everything, the windows included. */
+  readonly effects: ScreenService;
+  /** Opens a menu (`game.ui.menu`); it says by itself what was picked. */
+  openMenu(request: MenuRequest): MenuControl;
 }
+
+export interface ScreenService {
+  readonly covered: boolean;
+  /** Covers the screen ("out") or opens it again ("in"). */
+  wipe(mode: "in" | "out", kind: ScreenCover, ms: number, color: string, signal?: AbortSignal): Promise<void>;
+  flash(color: string, ms: number, signal?: AbortSignal): Promise<void>;
+  /** The windows alone; `shakeScreen` is the map's. */
+  shake(power: number, ms: number, signal?: AbortSignal): Promise<void>;
+  burst(burst: ScreenBurst): void;
+}
+
+export interface MenuRequest {
+  items: readonly UiMenuItem[];
+  options: UiMenuOptions;
+  /** Once, when it closes: the row picked, or null. */
+  onClose(index: number | null): void;
+}
+
+export type MenuControl = Omit<UiMenu, "result">;
 
 /** Time source driven by the game loop (so events pause and test deterministically). */
 export interface EventClock {

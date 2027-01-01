@@ -88,4 +88,3 @@ found by their kind, a table's by its fields.
 
 * The font (`CyborgSister.ttf`) has the letters of European languages in Latin script; others need another font.
 * Not gathered: texts written in scripts' code or script props, lists of texts in records, names of maps in the menu.
-* Coloured letters need WebGL; with `?renderer=canvas` they are drawn in the plain colour.

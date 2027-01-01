@@ -68,6 +68,8 @@ import { setEntityFacing } from "@/sprites/spriteState";
 import { EventRuntime } from "@/events/EventRuntime";
 import { TriggerSystem } from "@/events/TriggerSystem";
 import { BusEventUI } from "@/events/BusEventUI";
+import { openScriptMenu } from "@/ui/scriptMenu";
+import { screenFx } from "@/ui/screenFx";
 import { CameraEffects } from "@/events/CameraEffects";
 import type { MapService, SaveService, WarpRequest } from "@/events/types";
 import { LookRuntime } from "@/look/LookRuntime";
@@ -236,7 +238,7 @@ export class Game extends Scene {
     this.runtime = new EventRuntime({
       world: this.world,
       sprites: spriteRegistry,
-      ui: new BusEventUI(this.cameraEffects),
+      ui: new BusEventUI(this.cameraEffects, screenFx, openScriptMenu),
       maps,
       database: gameData.database,
       commonEvent: (id) => gameData.common.get(id),
@@ -721,6 +723,7 @@ export class Game extends Scene {
 
     // After a fade (ours or an earlier fadeScreen command) the new map fades in.
     if (this.cameraEffects.faded) void this.cameraEffects.fade("in", FADE_MS, never);
+    if (screenFx.covered) void screenFx.wipe("in", "fade", FADE_MS, "#000000");
   }
 
   /** The menu's Maps page: the map from its start, faded like a warp. Whatever ran on the old one is cancelled (no On Map Leave). */

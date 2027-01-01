@@ -2,7 +2,7 @@
 // game lets them, else the project's. A screen drawn in Phaser reads its colours from `uiTheme.current` too.
 
 import { allThemes, CLASSIC_THEME, themeById, themePictures, withoutMissingPictures, type UiSettings, type UiTheme } from "@shared/uiTheme.ts";
-import type { ThemePicture } from "./themeCss";
+import type { ThemePicture } from "@shared/uiThemeCss.ts";
 import { pictureUrl } from "@/world/pictureUrl";
 
 const STORAGE_KEY = "elementals:ui-theme";

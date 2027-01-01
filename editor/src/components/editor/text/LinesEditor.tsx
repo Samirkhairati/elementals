@@ -5,7 +5,7 @@ import { findSpeaker, speakerName } from '../../../../../shared/text/dialogues'
 import { dialogueLineKey } from '../../../../../shared/text/languages'
 import { insertLine, moveLine, patchLine, removeLine } from '@/lib/dialogueEdit'
 import { layOutText, previewValues, useGameFont } from '@/lib/gameText'
-import { useGamePlayerName } from '@/lib/gameView'
+import { useGamePlayerName, useGameUiTheme } from '@/lib/gameView'
 import { useTexts } from '@/lib/textProject'
 import { cn } from '@/lib/utils'
 import { Badge } from '../ui/controls'
@@ -32,6 +32,7 @@ export function LinesEditor({ dialogue, onChange, language, picked, onPick }: Pr
   const { speakers, translations } = useTexts()
   const ready = useGameFont()
   const player = useGamePlayerName()
+  const theme = useGameUiTheme()
   const root = useRef<HTMLOListElement>(null)
   /** The line to put the cursor in once it is there. */
   const focusNext = useRef<string | null>(null)
@@ -56,8 +57,8 @@ export function LinesEditor({ dialogue, onChange, language, picked, onPick }: Pr
     onPick?.(id)
   }
   const pages = useMemo(
-    () => lines.map((l) => layOutText(l.text, previewValues(player), !!findSpeaker(speakers, l.speaker)?.portrait).pages.length),
-    [lines, speakers, player, ready], // eslint-disable-line react-hooks/exhaustive-deps
+    () => lines.map((l) => layOutText(l.text, previewValues(player), !!findSpeaker(speakers, l.speaker)?.portrait, theme).pages.length),
+    [lines, speakers, player, theme, ready], // eslint-disable-line react-hooks/exhaustive-deps
   )
 
   return (

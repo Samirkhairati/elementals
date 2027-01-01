@@ -28,6 +28,9 @@ import { DIALOGUE_CANCEL, loadedDialogue } from '../text/dialogues.ts';
 import { VAR_TYPE_LABELS, coerceVarValue, isVarPosition, normalizeVarRef, opsOfType, sameVarValue, varItemOf, varRefLabel, varValueText } from './variables.ts';
 
 /** The most times a Repeat runs. */
+/** The ways Fade Screen and `game.screen` close the whole screen (`ScreenCover`, shared/script/types.ts). */
+export const SCREEN_COVERS = ['fade', 'circle', 'bars', 'blinds', 'tiles'] as const
+
 export const MAX_REPEAT = 10000;
 
 /** A Sequence's / Parallel's number of outputs, kept within its range. */
@@ -812,28 +815,36 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     type: 'fadeScreen',
     label: 'Fade Screen',
     category: 'map',
-    description: 'Fade the screen to black or back in.',
+    description: 'Close the screen to black or open it again: the map alone, or everything with its windows.',
     icon: 'sunset',
     params: [
       { key: 'mode', label: 'Mode', kind: 'select', options: opts(['out', 'Fade out (to black)'], ['in', 'Fade in']) },
+      {
+        key: 'style',
+        label: 'Style',
+        kind: 'select',
+        options: opts(['', 'The map fades, windows stay'], ['fade', 'Everything fades'], ['circle', 'Circle'], ['bars', 'Bars from both sides'], ['blinds', 'Blinds'], ['tiles', 'Small squares']),
+        help: 'All but the first cover the windows too. Use the same kind to fade in again.',
+      },
       { key: 'ms', label: 'Duration', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 50 },
     ],
-    defaultParams: { mode: 'out', ms: 400 },
+    defaultParams: { mode: 'out', style: '', ms: 400 },
     yields: true,
     status: 'implemented',
-    summarize: (p) => `Fade ${p.mode === 'in' ? 'in' : 'out'} (${num(p.ms)} ms)`,
+    summarize: (p) => `Fade ${p.mode === 'in' ? 'in' : 'out'}${p.style ? ` (${str(p.style)}, windows too)` : ''} (${num(p.ms)} ms)`,
   }),
   shakeScreen: def({
     type: 'shakeScreen',
     label: 'Shake Screen',
     category: 'map',
-    description: 'Shake the camera.',
+    description: 'Shake the map, or the map and the windows.',
     icon: 'vibrate',
     params: [
       { key: 'power', label: 'Power', kind: 'number', min: 1, max: 10, step: 1 },
       { key: 'ms', label: 'Duration', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 50 },
+      { key: 'windows', label: 'Windows too', kind: 'boolean' },
     ],
-    defaultParams: { power: 3, ms: 500 },
+    defaultParams: { power: 3, ms: 500, windows: false },
     yields: true,
     status: 'implemented',
     summarize: (p) => `Shake screen (power ${num(p.power, 3)}, ${num(p.ms)} ms)`,

@@ -102,7 +102,8 @@ TriggerSystem     ECS system (priority 350): decides when events start; dispatch
 ParentFollowSystem ECS system (priority 320): entities inside entities move, turn and hide with their parent (`ParentComponent`)
 AttachedImagesSystem ECS system (priority 1010, world/attachedImages.ts): pictures inside an entity follow it and draw just above its sprite
 RouteSystem       ECS system (priority 260): runs moveRoute steps through GridMovement.pendingDirection
-BusEventUI        EventUI over the EventBus -> DialogueHUD / ChoiceMenuHUD (UIScene); CameraEffects does fade/shake
+BusEventUI        EventUI over the EventBus -> DialogueHUD / ChoiceMenuHUD (UIScene); CameraEffects does fade/shake of the world,
+                  `ui/screenFx.ts` what covers the windows too (docs/ui.md "Effects")
 ```
 * Rules: one run per (entity, event node) at a time; one **blocking** run at a time (holds `gameState` lock reason `event`); an event
   node with `blocks: false` ("Lock the player" off) runs in the background (several at once). A map switch cancels everything
@@ -260,7 +261,7 @@ export default defineScript({
   `camera` (the Game scene's `CameraController`, docs/engine-design.md "Camera"), `input.on(name)` / `held(name)` / `direction` (an action
   of the Input Map, built-in or the project's own like `jump`, pressed by any of its keys, else a key by name: `input/keys.ts` `keysOf`;
   the InputManager notes held keys and sends `INPUT_KEY`; `direction` is the up / down / left / right action pressed last), `random` (one seedable mulberry32 sequence, `scripting/random.ts`), `ui.toast(text, ms?)` / `ui.text(id, text | null,
-  { x, y, align, color, size })` (the HUD's `ScreenTextHUD` through `UI_TOAST` / `UI_TEXT`; a script's texts go with it), `findPath(node, tile)`
+  { x, y, align, color, size })` (the HUD's `ScreenTextHUD` through `UI_TOAST` / `UI_TEXT`; a script's texts go with it) / `ui.menu(rows, options)`, `screen` (cover, flash, shake and sparks over the whole screen; both docs/ui.md), `findPath(node, tile)`
   (`WorldEntityOps.stepsToTile`), `log(...values)`, and `run(type, params?, { self?, other?, blocking? })`: any command of `COMMAND_CATALOG` (core, an enabled plugin's, a script's)
   built with `createCommand` (missing params take its defaults) and run as a one-command graph by `EventRuntime.runGraph` (Self = the script's node
   unless given, an autoload has none; `blocking` locks input meanwhile); it resolves true when the command completed, false when it is unknown (a
@@ -416,8 +417,8 @@ top right corner opens it, over anything but a dialogue or a choice. Pages down 
 * **The font** of all of it is `public/fonts/CyborgSister.ttf`: the CSS family `GameFont` (`style.css`), and for the canvas a bitmap font
   drawn from it by the Preloader (`ui/font.ts`, `UI_FONT`; its ink and shadow are in the picture, so do not tint it). It is sharp only at
   whole multiples of 16 px, so use 16, 32, 48 or 64 (`sharpSize`).
-* The dialogue box, choices and toasts stay in the canvas (`UIScene`). Their text size follows the window (`dialogueBoxMetrics`);
-  the picked option is highlighted with `drawSelection` (`components/dialoguePanel.ts`), which plugin scenes use too.
+* The dialogue box, choices and toasts are HTML too, in the theme of the game's windows (docs/ui.md); their text size follows the window
+  (`dialogueBoxMetrics`). Plugin scenes use the same blocks (`ui/blocks.ts`).
 
 ## Connected maps (`world/connectedMaps.ts`, docs/maps.md "Map groups and connections")
 
