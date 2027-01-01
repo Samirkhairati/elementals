@@ -8,6 +8,8 @@ It is core, not a plugin. What happens in the grass (wild creatures, for example
 
 A special tree, one with an event or a script of its own, is a scene you place, not a plant.
 
+New to it? [vegetation-tutorial.md](vegetation-tutorial.md) walks through it step by step, with pictures.
+
 Demo: the **Fields** of Tile Valley (`demo-tiles`, the bottom row) and the glade of the Plugin Grove (`demo-plugins`).
 
 ## In the editor
