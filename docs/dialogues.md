@@ -2,6 +2,7 @@
 
 Conversations are kept by name in the database, events play them, and every text a player reads can be translated in one table. All of it
 is core (`shared/text/`), so plugins and scripts use the same. Try it in the **Event Lab** (`demo-events`), the two stations beside the entrance.
+**New here? Start with the step-by-step [dialogues-tutorial.md](dialogues-tutorial.md)**; this page is the reference.
 
 | You want to | Do this |
 |---|---|
