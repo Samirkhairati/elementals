@@ -101,7 +101,8 @@ the flowers for a brighter one.
 
 There is more grass in `plants/` to mix in: bright dry yellow (`grass-gold`), light green (`grass-light`), and other heights of each
 (`-short`, `-high`; `grass-stubble` is the lowest, `grass-giant` and `grass-dry-giant` are two tiles high). The presets **Golden meadow**,
-**Light meadow**, **Wild grass, very tall** and **Short grass** are made of them.
+**Light meadow**, **Wild grass, very tall** and **Short grass** are made of them. The blades stand close; the ones named `-sparse`
+(`grass-tall-sparse`, `grass-gold-sparse`...) leave gaps between theirs, for a worn field or its edge, and make up **Thin meadow**.
 
 ## Lesson 4: Layout and density
 

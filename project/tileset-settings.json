@@ -921,6 +921,81 @@
         },
         "ground": "tall grass"
       }
+    },
+    {
+      "id": "demo-thin-meadow",
+      "name": "Thin meadow",
+      "recipe": {
+        "plants": [
+          {
+            "id": "grass-tall-sparse",
+            "graphicId": "plants/grass-tall-sparse.png",
+            "weight": 34,
+            "scaleMin": 1,
+            "scaleMax": 1,
+            "still": 0,
+            "shadow": "none"
+          },
+          {
+            "id": "grass-short-sparse",
+            "graphicId": "plants/grass-short-sparse.png",
+            "weight": 30,
+            "scaleMin": 1,
+            "scaleMax": 1,
+            "still": 0,
+            "shadow": "none"
+          },
+          {
+            "id": "grass-light-sparse",
+            "graphicId": "plants/grass-light-sparse.png",
+            "weight": 10,
+            "scaleMin": 1,
+            "scaleMax": 1,
+            "still": 0,
+            "shadow": "none"
+          },
+          {
+            "id": "grass-dry-sparse",
+            "graphicId": "plants/grass-dry-sparse.png",
+            "weight": 12,
+            "scaleMin": 1,
+            "scaleMax": 1,
+            "still": 0,
+            "shadow": "none"
+          },
+          {
+            "id": "flower-red",
+            "graphicId": "plants/flower-red.png",
+            "weight": 3,
+            "scaleMin": 1,
+            "scaleMax": 1,
+            "still": 0,
+            "shadow": "none"
+          }
+        ],
+        "layout": "random",
+        "spacingX": 24,
+        "spacingY": 14,
+        "jitter": 1,
+        "density": 1,
+        "seed": 1,
+        "flip": true,
+        "wind": {
+          "style": "wave",
+          "strength": 0.15,
+          "speed": 0.4,
+          "delay": 0.12,
+          "pixels": true
+        },
+        "contact": {
+          "among": true,
+          "cover": 0.1,
+          "bend": 0.7,
+          "reach": 22,
+          "leaves": "#8fa36c"
+        },
+        "ground": "tall grass"
+      }
     }
   ]
 }

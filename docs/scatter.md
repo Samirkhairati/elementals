@@ -40,9 +40,9 @@ tools edit it), `lib/scatterPaint.ts` (painting it), tool context `scatter` in `
 `scatter` in `project/tileset-settings.json`, beside the saved patterns: `[{ id, name, recipe }]`. Renaming a picture or a tileset
 rewrites them. Deleting one asks first and can be undone; nodes that used it keep their own copy. (The list was called `vegetation`
 before the node had its name; that is still read.) The project comes with **Meadow**, **Golden meadow** (bright
-dry yellow), **Light meadow** (light green), **Wild grass, very tall** (up to two tiles high), **Short grass** and **Pine forest**. The
-grass pictures (`plants/`: green, dry, `gold` and `light`, each in several heights from `stubble` and `short` to `high` and `giant`) are drawn by `scripts/tools/draw-plants.mjs`: bands of upright strands with nothing under them, so the map's
-own ground shows between the tufts. Every strand is two map pixels wide, one pixel of a character 14 pixels across (`STRAND` in
+dry yellow), **Light meadow** (light green), **Wild grass, very tall** (up to two tiles high), **Short grass**, **Thin meadow** and **Pine forest**. The
+grass pictures (`plants/`: green, dry, `gold` and `light`, each in several heights from `stubble` and `short` to `high` and `giant`) are drawn by `scripts/tools/draw-plants.mjs`: bands of close upright strands, lighter and darker in turn so that each shows, with nothing
+under them; the map's own ground shows between the tufts. The `-sparse` ones have a third of their strands left out. Every strand is two map pixels wide, one pixel of a character 14 pixels across (`STRAND` in
 `forest/plants.mjs`), and about a third of them bend over at the tip.
 
 ## The area

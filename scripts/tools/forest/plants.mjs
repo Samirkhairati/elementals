@@ -157,13 +157,14 @@ function strands(small) {
 /**
  * One strand straight up from (x, foot), `tall` high, in the flat colours `body` (dark at the foot). `bend` leans its top over,
  * that many steps (the sign = the side), in the pale `tip` colour; an upright one only gets a slightly lighter end.
+ * `root` (0-1): how light it is at the foot at least.
  */
-function strand(g, x, foot, tall, bend, body, tip, tone) {
+function strand(g, x, foot, tall, bend, body, tip, tone, root = 0) {
   const reach = Math.abs(bend), side = Math.sign(bend)
   const straight = tall - reach
   for (let k = 0; k < straight; k++) {
     const t = k / Math.max(1, straight - 1)
-    g.px(x, foot - k, body[Math.floor(clamp(0.1 + 0.9 * t ** 1.4 + tone, 0, 0.99) * body.length)])
+    g.px(x, foot - k, body[Math.floor(clamp(0.1 + 0.9 * t ** 1.4 + tone, root, 0.99) * body.length)])
   }
   for (let k = 1; k <= reach; k++) g.px(x + side * k, foot - straight - k + 1, tip)
 }
@@ -172,17 +173,19 @@ function strand(g, x, foot, tall, bend, body, tip, tone) {
  * Meadow grass for a field of a Scatter node (docs/scatter.md): upright strands, all of one width, with a ragged top; some of them
  * bend over at the tip, which is pale. Only strands: the ground shows between them, and there is no mat or shadow at the foot. It
  * stands on the lower edge of its picture. `cols` x `rows` are strands, not map pixels (`STRAND`). `colours` from dark to light: the
- * strands', the last one for the tips. `bent`: the share that bends, `thin`: the share of gaps between them, `tall`: how high they
- * reach. `heads`: `stalks` stalks (their own ramp `stalk`) stand out of it with a loose spike of that ramp.
+ * strands', the last one for the tips. `bent`: the share that bends, `thin`: the share of gaps between them, `run`: how many stand
+ * side by side at most, `tall`: how high they reach. Close ones are
+ * lighter and darker in turn, down to the foot, so each still shows. `heads`: `stalks` stalks (their own ramp `stalk`) stand out of it
+ * with a loose spike of that ramp.
  */
-export function meadowGrass(cols, rows, seed, colours, { tall = rows - 1, heads = null, stalk = colours, stalks = 2, thin = 0.34, bent = 0.34 } = {}) {
+export function meadowGrass(cols, rows, seed, colours, { tall = rows - 1, heads = null, stalk = colours, stalks = 2, thin = 0.1, run = 7, bent = 0.3 } = {}) {
   const g = new Art(cols, rows), rnd = random(seed), foot = rows - 1
   const body = [...colours], tip = body.pop()
   const list = []
+  const close = run > 3
   let before = 0
   for (let x = 1; x < cols - 1; x++) {
-    // never more than three strands without a gap, so each one shows
-    if (before >= 3 || rnd() < thin) {
+    if (before >= run || rnd() < thin) {
       before = 0
       continue
     }
@@ -190,8 +193,8 @@ export function meadowGrass(cols, rows, seed, colours, { tall = rows - 1, heads 
     // lower towards the sides; neighbours differ, so the top is ragged
     const side = smooth(0, 3.5, Math.min(x, cols - 1 - x) + rnd() * 2)
     const high = Math.round(tall * (0.66 + 0.34 * side) * (before % 2 ? rnd.between(0.72, 1) : rnd.between(0.4, 0.75)))
-    const low = foot - Math.round((1 - side) * 1.4 + rnd() * 1.4)
-    list.push({ x, low, high: Math.max(3, high), over: 0, tone: rnd.between(-0.2, 0.06) })
+    const low = foot - Math.round((1 - side) * 1.4 + rnd() * (close ? 2.6 : 1.4))
+    list.push({ x, low, high: Math.max(3, high), over: 0, tone: close && before % 2 === 0 ? rnd.between(-0.42, -0.2) : rnd.between(-0.2, 0.06), root: close && before % 2 ? 0.3 : 0 })
   }
   // the higher strands bend, a share of them, mostly to one side; never two beside each other
   const order = list.map((strand) => ({ strand, pick: strand.high + rnd() * tall * 0.6 })).sort((p, q) => q.pick - p.pick)
@@ -203,8 +206,8 @@ export function meadowGrass(cols, rows, seed, colours, { tall = rows - 1, heads 
     left--
   }
   // the bent tips last: they lie over the strands beside them
-  for (const s of list) strand(g, s.x, s.low, s.high, 0, body, tip, s.tone)
-  for (const s of list) if (s.over) strand(g, s.x, s.low, s.high + Math.abs(s.over), s.over, body, tip, s.tone)
+  for (const s of list) strand(g, s.x, s.low, s.high, 0, body, tip, s.tone, s.root)
+  for (const s of list) if (s.over) strand(g, s.x, s.low, s.high + Math.abs(s.over), s.over, body, tip, s.tone, s.root)
   if (heads) for (let i = 0; i < stalks; i++) {
     const x = Math.round(mix(2, cols - 3, (i + rnd.between(0.35, 0.65)) / stalks)), y0 = Math.round(rnd.between(0, rows * 0.22) + (i % 2) * 2)
     const end = foot - Math.round(rnd.between(1, 3))

@@ -117,12 +117,14 @@ const GOLDEN_RECIPE = field([plant('grass-gold', 40), plant('grass-gold-high', 1
 const LIGHT_RECIPE = field([plant('grass-light', 40), plant('grass-light-high', 8), plant('grass-light-short', 30), plant('grass-tall', 8), plant('flower-blue', 3)], 20, 11, '#97b761')
 const WILD_RECIPE = field([plant('grass-giant', 26), plant('grass-high', 34), plant('grass-dry-giant', 8), plant('grass-tall', 20)], 20, 12, '#8fa36c', { cover: 0.35, reach: 26 })
 const SHORT_RECIPE = field([plant('grass-stubble', 40), plant('grass-short', 24), plant('grass-light-short', 14)], 20, 11, '', { cover: 0 })
+const THIN_RECIPE = field([plant('grass-tall-sparse', 34), plant('grass-short-sparse', 30), plant('grass-light-sparse', 10), plant('grass-dry-sparse', 12), plant('flower-red', 3)], 24, 14, '#8fa36c')
 const PRESETS = [
   { id: 'demo-meadow', name: 'Meadow', recipe: MEADOW_RECIPE },
   { id: 'demo-golden-meadow', name: 'Golden meadow', recipe: GOLDEN_RECIPE },
   { id: 'demo-light-meadow', name: 'Light meadow', recipe: LIGHT_RECIPE },
   { id: 'demo-wild-grass', name: 'Wild grass, very tall', recipe: WILD_RECIPE },
   { id: 'demo-short-grass', name: 'Short grass', recipe: SHORT_RECIPE },
+  { id: 'demo-thin-meadow', name: 'Thin meadow', recipe: THIN_RECIPE },
   { id: 'demo-pine-forest', name: 'Pine forest', recipe: PINE_RECIPE },
 ]
 
