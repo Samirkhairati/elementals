@@ -60,23 +60,27 @@ export function setupMenu(win: BrowserWindow, projectDir?: string) {
           label: 'Appearance',
           submenu: [
             {
-              label: 'Select Tabs',
+              label: 'Panels',
               submenu: [
                 {
-                  label: 'Maps Panel',
+                  label: 'Scenes',
                   click: () => win.webContents.send('dockview-toggle-panel', 'maps'),
                 },
                 {
-                  label: 'Layers Panel',
+                  label: 'Scene',
                   click: () => win.webContents.send('dockview-toggle-panel', 'layers'),
                 },
                 {
-                  label: 'Entities Panel',
-                  click: () => win.webContents.send('dockview-toggle-panel', 'entities'),
+                  label: 'Properties',
+                  click: () => win.webContents.send('dockview-toggle-panel', 'inspector'),
                 },
                 {
-                  label: 'Properties Panel',
-                  click: () => win.webContents.send('dockview-toggle-panel', 'properties'),
+                  label: 'Graphics',
+                  click: () => win.webContents.send('dockview-toggle-panel', 'images'),
+                },
+                {
+                  label: 'Collision',
+                  click: () => win.webContents.send('dockview-toggle-panel', 'collision'),
                 },
                 { type: 'separator' },
                 {
@@ -84,21 +88,29 @@ export function setupMenu(win: BrowserWindow, projectDir?: string) {
                   click: () => win.webContents.send('dockview-toggle-panel', 'tilesets'),
                 },
                 {
-                  label: 'Tileset Preview',
+                  label: 'Tileset',
                   click: () => win.webContents.send('dockview-toggle-panel', 'preview'),
                 },
                 {
                   label: 'Active Selection',
                   click: () => win.webContents.send('dockview-toggle-panel', 'activeSelection'),
                 },
+                {
+                  label: 'Terrains',
+                  click: () => win.webContents.send('dockview-toggle-panel', 'terrains'),
+                },
+                {
+                  label: 'Patterns',
+                  click: () => win.webContents.send('dockview-toggle-panel', 'patterns'),
+                },
                 { type: 'separator' },
+                {
+                  label: 'History',
+                  click: () => win.webContents.send('dockview-toggle-panel', 'history'),
+                },
                 {
                   label: 'Database (switches & variables)',
                   click: () => win.webContents.send('dockview-toggle-panel', 'database'),
-                },
-                {
-                  label: 'Look (colour grading)',
-                  click: () => win.webContents.send('dockview-toggle-panel', 'look'),
                 },
               ],
             },

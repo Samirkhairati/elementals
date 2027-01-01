@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { ConfirmKeys } from './ConfirmKeys'
 
@@ -37,4 +37,26 @@ export function InlineConfirm({
       </div>
     </div>
   )
+}
+
+/**
+ * Asks before something of a list is deleted: `ask` with what it is, and the `box` goes under the list. `text` says what happens to
+ * what uses it. (Undo brings it back either way.)
+ */
+export function useAskDelete(): { ask: (what: { name: string; text?: ReactNode; confirm: () => void }) => void; box: ReactNode } {
+  const [what, ask] = useState<{ name: string; text?: ReactNode; confirm: () => void } | null>(null)
+  const box = what && (
+    <InlineConfirm
+      label={`Delete ${what.name}?`}
+      confirmLabel="Delete"
+      onCancel={() => ask(null)}
+      onConfirm={() => {
+        ask(null)
+        what.confirm()
+      }}
+    >
+      Delete <strong>{what.name}</strong>? {what.text}
+    </InlineConfirm>
+  )
+  return { ask, box }
 }

@@ -90,7 +90,7 @@ export function GraphicsBrowser({ data, query, selected, onSelect, mode, library
           open
           title="Delete picture?"
           subject={dialog.id}
-          description="The picture file is removed from the project. This cannot be undone."
+          description="The picture file is removed from the project. Undo (Ctrl/Cmd+Z) brings it back."
           guard={actions.deleteGuard([dialog.id])}
           blockedHint="Change those first, or rename it instead."
           onConfirm={async () => { const r = await actions.remove(dialog.id); setOutcome(r); if (r.ok && selected === dialog.id) onSelect(''); return r.error }}
@@ -102,7 +102,7 @@ export function GraphicsBrowser({ data, query, selected, onSelect, mode, library
           open
           title={`Delete ${describeSelection(dialog.selection, 'picture')}?`}
           subject={describeSelection(actions.topLevel(dialog.selection), 'picture')}
-          description={`The files${dialog.selection.folders.length ? ' and folders' : ''} are removed from the project, ${actions.reached(dialog.selection).length} picture${actions.reached(dialog.selection).length === 1 ? '' : 's'} in all. This cannot be undone.`}
+          description={`The files${dialog.selection.folders.length ? ' and folders' : ''} are removed from the project, ${actions.reached(dialog.selection).length} picture${actions.reached(dialog.selection).length === 1 ? '' : 's'} in all. Undo (Ctrl/Cmd+Z) brings it back.`}
           guard={actions.deleteGuard(actions.reached(dialog.selection))}
           blockedHint="Change those first, or leave the pictures that are in use out of the selection."
           onConfirm={async () => { const r = await actions.removeMany(dialog.selection); setOutcome(r); if (r.ok && (actions.reached(dialog.selection).includes(selected))) onSelect(''); return r.error }}
@@ -249,7 +249,7 @@ export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: 
           open
           title="Delete picture?"
           subject={id}
-          description="The picture file is removed from the project. This cannot be undone."
+          description="The picture file is removed from the project. Undo (Ctrl/Cmd+Z) brings it back."
           guard={actions.deleteGuard([id])}
           blockedHint="Change those first, or rename it instead."
           onConfirm={async () => { const r = await actions.remove(id); setOutcome(r); if (r.ok) onSelect?.(''); return r.error }}

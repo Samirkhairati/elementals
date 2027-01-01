@@ -32,6 +32,8 @@ describe('PatternsPanel', () => {
     expect(screen.getByRole('treeitem', { name: 'Fence' })).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('2×1 · 2 tiles')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Delete Fence' }))
+    expect(getTilesetSettings().patterns).toHaveLength(1)
+    fireEvent.click(screen.getByText('Delete'))
     expect(getTilesetSettings().patterns).toEqual([])
     expect(onPick).toHaveBeenLastCalledWith(null)
   })

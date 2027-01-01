@@ -57,8 +57,8 @@ const selectToolbar = (c: EditorContextValue) => ({
   mapLabel: c.activeMap ? c.activeMap.name || c.activeMap.fileName : '',
   mapWidth: c.activeMap?.width ?? 0,
   mapHeight: c.activeMap?.height ?? 0,
-  historyIndex: c.historyIndex,
-  historyLength: c.historyLength,
+  canUndo: c.canUndo,
+  canRedo: c.canRedo,
   handleUndo: c.handleUndo,
   handleRedo: c.handleRedo,
   activeTool: c.activeTool,
@@ -178,8 +178,6 @@ function MapToolbar() {
   }
 
   const hasActiveMap = ctx.hasActiveMap
-  const canUndo = hasActiveMap && ctx.historyIndex > 0
-  const canRedo = hasActiveMap && ctx.historyIndex < ctx.historyLength - 1
 
   // Only the tools that make sense for the selected node (lib/canvasTools), in runs.
   const offered = CONTEXT_TOOLS[ctx.toolContext]
@@ -221,10 +219,10 @@ function MapToolbar() {
       {/* Centre: history, tools, modes, view */}
       <div className="flex items-center gap-3">
         <ToolGroup label="History">
-          <ToolButton title="Undo (Ctrl+Z)" disabled={!canUndo} onClick={ctx.handleUndo}>
+          <ToolButton title="Undo (Ctrl+Z)" disabled={!ctx.canUndo} onClick={ctx.handleUndo}>
             <Undo />
           </ToolButton>
-          <ToolButton title="Redo (Ctrl+Y)" disabled={!canRedo} onClick={ctx.handleRedo}>
+          <ToolButton title="Redo (Ctrl+Y)" disabled={!ctx.canRedo} onClick={ctx.handleRedo}>
             <Redo />
           </ToolButton>
         </ToolGroup>

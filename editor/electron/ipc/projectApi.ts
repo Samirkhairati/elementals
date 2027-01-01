@@ -17,6 +17,7 @@ import * as sceneStore from './sceneStore.js';
 import * as tilesetStore from './tilesetStore.js';
 import * as tilesetSettingsStore from './tilesetSettingsStore.js';
 import * as graphicStore from './graphicStore.js';
+import { Journal, TOUCHES, journaled } from './journal.js';
 
 /**
  * Every IPC channel that only needs the project directory (no dialogs, no window), as a table of
@@ -64,6 +65,8 @@ export function createProjectChannels(
   const roots = { charactersDir, graphicsDir };
   const tilesetCache = new TilesetCache();
   const imageCache = new TilesetCache();
+  // Every change of the project's files can be taken back (journal.ts).
+  const journal = new Journal(root);
 
   /**
    * What the author adds to the project (a picture, a tileset, a setting) reaches the game right away: a successful
@@ -86,9 +89,28 @@ export function createProjectChannels(
     return { ...result, assets };
   };
 
-  return {
+  /** Takes a step back or does it again; what depends on the files (the picture caches, the game's copies) follows. */
+  const move = async (undo: boolean, id?: number) => {
+    const result = toResult(() => journal.move(undo, id));
+    if (result.success) {
+      tilesetCache.clear();
+      imageCache.clear();
+    }
+    return withAssetSync(result);
+  };
+
+  const channels: Record<string, ChannelFn> = {
+    // ── the undo history of the project's files (the open maps and scenes keep their own in the editor) ──
+    'get-history': () => toResult(() => ({ steps: journal.steps() })),
+    'undo-change': (id?: number) => move(true, id ?? undefined),
+    'redo-change': (id?: number) => move(false, id ?? undefined),
+    // Several calls that are one action (a rename that rewrites maps): one step called `label`.
+    'begin-step': (label?: string) => toResult(() => journal.beginGroup(typeof label === 'string' ? label : '')),
+    'end-step': () => toResult(() => journal.endGroup()),
+
     // ── bulk imports ──
     'begin-bulk-import': () => {
+      journal.beginGroup('');
       deferUntil = Date.now() + BULK_IMPORT_LIMIT_MS;
       syncWaiting = false;
       return { success: true };
@@ -96,6 +118,7 @@ export function createProjectChannels(
     /** Play (the editor's Play button): the game's copies brought up to date first (a scene's play map, data/scene-maps). */
     'sync-game-assets': () => withAssetSync({ success: true }),
     'end-bulk-import': async () => {
+      journal.endGroup();
       deferUntil = 0;
       if (!syncWaiting) return { success: true };
       syncWaiting = false;
@@ -275,6 +298,8 @@ export function createProjectChannels(
     'save-common-event': async (event: unknown) => withAssetSync(toResult(() => commonStore.saveCommonEvent(root, event))),
     'delete-common-event': async (id: string) => withAssetSync(toResult(() => commonStore.deleteCommonEvent(root, id))),
   };
+  for (const channel of Object.keys(TOUCHES)) channels[channel] = journaled(journal, channel, channels[channel]);
+  return channels;
 }
 
 /** Channels that need a native dialog / window and therefore live in the main process only. */

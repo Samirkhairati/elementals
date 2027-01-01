@@ -1,4 +1,4 @@
-// The top toolbar's View menu: what the canvas shows, by the kinds of nodes there are, then looks and light, then the marks of the
+// The top toolbar's View menu: the dock's panels (closed ones come back from here), and what the canvas shows, by the kinds of nodes there are, then looks and light, then the marks of the
 // editor itself. Only for looking (hooks/editor/canvas/canvasView.ts): the map, its eyes and the game stay as they are.
 
 import { ChevronDown, Crosshair, Eye, Lightbulb, Palette, Puzzle, Sparkles, SunMoon, Type, Zap } from 'lucide-react'
@@ -7,6 +7,9 @@ import { DEFAULT_CANVAS_VIEW, setCanvasView, toggleCanvasView, useCanvasView, ty
 import { setLookView, useLookView } from '@/lib/look/lookView'
 import { cn } from '@/lib/utils'
 import { NodeTypeIcon } from '../panels/SceneTree'
+import { paintSidebar, usePaintProperties } from '@/lib/paintSidebar'
+import { useEditorSelector, type EditorContextValue } from './EditorContext'
+import { ALL_PANELS, type PanelInfo } from './dockview/types'
 import { ClipToMapIcon } from './ClipToMapIcon'
 
 interface Entry {
@@ -48,6 +51,49 @@ const SECTIONS: { label: string; entries: Entry[] }[] = [
   },
 ]
 
+const selectPanels = (c: EditorContextValue) => ({ openPanels: c.openPanels, togglePanel: c.togglePanel, openPanel: c.openPanel, rightShown: c.rightShown, resetLayout: c.resetLayout })
+const PANELS = ALL_PANELS.filter((p) => p.id !== 'canvas')
+
+/** The dock's panels: checked = open. One that has no place with what is selected now is grey and says what to select. */
+function PanelsSection() {
+  const { openPanels, togglePanel, openPanel, rightShown, resetLayout } = useEditorSelector(selectPanels)
+  const paintProperties = usePaintProperties()
+  const open = (id: string) => !!openPanels?.includes(id)
+  // While tiles are painted the Properties panel is there only when it is kept above the paint panels.
+  const painting = !!rightShown && !rightShown.includes('images') && !rightShown.includes('collision') && rightShown.length > 1
+  const shown = (p: PanelInfo) => open(p.id) && (p.id !== 'inspector' || !painting || paintProperties)
+  const toggle = (p: PanelInfo) => {
+    if (p.id !== 'inspector' || !painting) return togglePanel(p.id)
+    paintSidebar.setPropertiesShown(!shown(p))
+    if (!open(p.id)) openPanel(p.id)
+  }
+  return (
+    <div role="group" aria-label="Panels" className="min-w-44 border-r border-border pr-1">
+      <DropdownMenuLabel className="text-ed-label">Panels</DropdownMenuLabel>
+      {PANELS.map((p) => {
+        const fits = !p.needs || !!rightShown?.includes(p.id)
+        return (
+          <DropdownMenuCheckboxItem
+            key={p.id}
+            className="text-ed-body"
+            title={fits ? `${shown(p) ? 'Close' : 'Show'} the ${p.title} panel${p.shortcut ? ` (${p.shortcut})` : ''}` : `${p.needs} to see it`}
+            checked={fits && shown(p)}
+            disabled={!fits}
+            onCheckedChange={() => toggle(p)}
+            onSelect={(e) => e.preventDefault()}
+          >
+            {p.title}
+          </DropdownMenuCheckboxItem>
+        )
+      })}
+      <DropdownMenuSeparator />
+      <DropdownMenuItem className="text-ed-body" title="Every panel back where it is at first, in its first size" onSelect={() => resetLayout()}>
+        Reset panels
+      </DropdownMenuItem>
+    </div>
+  )
+}
+
 export function ViewMenu() {
   const view = useCanvasView()
   const look = useLookView()
@@ -83,7 +129,7 @@ export function ViewMenu() {
         <button
           type="button"
           aria-label="View"
-          title={hidden.length > 0 ? `View: not shown are ${hidden.map((e) => e.label).join(', ')}` : 'View: what the map shows here (the map and the game stay as they are). What you have selected always shows.'}
+          title={hidden.length > 0 ? `View: not shown are ${hidden.map((e) => e.label).join(', ')}` : 'View: the panels, and what the map shows here (the map and the game stay as they are). What you have selected always shows.'}
           className={cn('flex h-6 items-center gap-1 rounded-sm px-1.5 text-ed-body text-foreground hover:bg-muted', hidden.length > 0 && 'bg-primary/20 text-primary')}
         >
           <Eye className="h-3.5 w-3.5" />
@@ -91,7 +137,9 @@ export function ViewMenu() {
           <ChevronDown className="h-3 w-3 opacity-60" />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-56">
+      <DropdownMenuContent align="start" className="flex max-h-[85vh] overflow-y-auto">
+        <PanelsSection />
+        <div className="min-w-52 pl-1">
         {SECTIONS.map((section) => (
           <div key={section.label} role="group" aria-label={section.label}>
             <DropdownMenuLabel className="text-ed-label">{section.label}</DropdownMenuLabel>
@@ -103,6 +151,7 @@ export function ViewMenu() {
         <DropdownMenuItem className="text-ed-body" disabled={hidden.length === 0} onSelect={showAll}>
           Show everything
         </DropdownMenuItem>
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   )

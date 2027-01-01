@@ -13,6 +13,7 @@ import { setRememberedOpen } from '@/lib/openState'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Card, Field, IconButton, Segmented, SliderNumber } from '../ui/controls'
 import { RenameInput } from '../ui/RenameInput'
+import { useAskDelete } from '../ui/InlineConfirm'
 import { TreeLeafRow } from '../ui/tree'
 
 const OPEN_KEY = 'look.profiles'
@@ -21,6 +22,7 @@ const OPEN_KEY = 'look.profiles'
 export function TimeProfileList({ profile, hasOwn, what }: { profile: string | null; hasOwn: (p: string) => boolean; what: string }) {
   const lib = useLookLibrary()
   const [renaming, setRenaming] = useState<string | null>(null)
+  const { ask, box } = useAskDelete()
   const profiles = lib.file.profiles
   const timed = timedProfiles(profiles)
   // Without an hour anywhere the game starts in one and stays in it.
@@ -98,7 +100,7 @@ export function TimeProfileList({ profile, hasOwn, what }: { profile: string | n
                       </DropdownMenuItem>
                     )}
                     <DropdownMenuSeparator />
-                    <DropdownMenuItem destructive onSelect={() => remove(p.id)}>
+                    <DropdownMenuItem destructive onSelect={() => ask({ name: p.name, text: 'Looks and lights with values of their own in it use Default there.', confirm: () => remove(p.id) })}>
                       <Trash2 /> Delete
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -108,6 +110,7 @@ export function TimeProfileList({ profile, hasOwn, what }: { profile: string | n
           )
         )}
       </div>
+      {box}
       {picked && <ProfileTime profile={picked} onChange={(patch) => change(picked.id, patch)} />}
     </Card>
   )

@@ -24,13 +24,13 @@ function press(x: number, y: number, opts: { button?: number; shiftKey?: boolean
   fireEvent.mouseUp(window, { button: opts.button ?? 0 })
 }
 /** The saves after the editor's short delay. */
-function saved(onSave: ReturnType<typeof vi.fn>): AutotileSet[] {
-  act(() => void vi.advanceTimersByTime(1000))
+async function saved(onSave: ReturnType<typeof vi.fn>): Promise<AutotileSet[]> {
+  await act(async () => void (await vi.advanceTimersByTimeAsync(1000)))
   return onSave.mock.calls.at(-1)?.[0] as AutotileSet[]
 }
 
 describe('AutotileEditor', () => {
-  it('makes a set and a terrain, labels parts on the picture and saves', () => {
+  it('makes a set and a terrain, labels parts on the picture and saves', async () => {
     const onSave = vi.fn(() => Promise.resolve({ ok: true }))
     render(<AutotileEditor onSaveTiles={saveTiles} tileset={tileset()} width={64} height={64} onSave={onSave} />)
     expect(screen.getByText('Make a set with + to start.')).toBeTruthy()
@@ -42,13 +42,13 @@ describe('AutotileEditor', () => {
     expect(screen.getByTestId('label-terrain').textContent).toBe('Grass')
     press(16, 16) // the centre of tile (0, 0)
     press(40, 4) // the north-west corner of tile (1, 0)
-    const [set] = saved(onSave)
+    const [set] = (await saved(onSave))
     expect(set).toMatchObject({ name: 'Terrain set', mode: 'blob' })
     expect(set.terrains.map((t) => t.name)).toEqual(['Grass'])
     expect(set.tiles).toEqual([{ x: 0, y: 0, center: set.terrains[0].id, bits: {} }, { x: 1, y: 0, bits: { nw: set.terrains[0].id } }])
   })
 
-  it('offers to hang tall edges below their cell, and puts them back', () => {
+  it('offers to hang tall edges below their cell, and puts them back', async () => {
     saveTiles.mockClear()
     const set: AutotileSet = { ...grassSet, tiles: [{ x: 0, y: 0, center: 'grass', bits: { n: 'grass' } }] }
     const tall = { size: { w: 1, h: 2 } }
@@ -64,7 +64,7 @@ describe('AutotileEditor', () => {
     expect(saveTiles).toHaveBeenLastCalledWith({ '0,0': tall })
   })
 
-  it('has a labelling guide behind the canvas info icon and no Label from pixels', () => {
+  it('has a labelling guide behind the canvas info icon and no Label from pixels', async () => {
     render(<AutotileEditor onSaveTiles={saveTiles} tileset={tileset()} width={64} height={64} onSave={vi.fn(() => Promise.resolve({ ok: true }))} />)
     fireEvent.click(screen.getByRole('button', { name: 'New terrain set' }))
     fireEvent.click(screen.getByRole('button', { name: 'How to label tiles' }))
@@ -72,22 +72,22 @@ describe('AutotileEditor', () => {
     expect(screen.queryByText(/Label from pixels/)).toBeNull()
   })
 
-  it('Shift labels a whole tile, right-click clears a part, Shift+right-click takes the tile out; undo and redo', () => {
+  it('Shift labels a whole tile, right-click clears a part, Shift+right-click takes the tile out; undo and redo', async () => {
     const onSave = vi.fn(() => Promise.resolve({ ok: true }))
     render(<AutotileEditor onSaveTiles={saveTiles} tileset={tileset([grassSet])} width={64} height={32} onSave={onSave} />)
     press(5, 5, { shiftKey: true })
-    expect(saved(onSave)[0].tiles[0]).toEqual({ x: 0, y: 0, center: 'grass', bits: { n: 'grass', ne: 'grass', e: 'grass', se: 'grass', s: 'grass', sw: 'grass', w: 'grass', nw: 'grass' } })
+    expect((await saved(onSave))[0].tiles[0]).toEqual({ x: 0, y: 0, center: 'grass', bits: { n: 'grass', ne: 'grass', e: 'grass', se: 'grass', s: 'grass', sw: 'grass', w: 'grass', nw: 'grass' } })
     press(16, 16, { button: 2 })
-    expect(saved(onSave)[0].tiles[0].center).toBeUndefined()
+    expect((await saved(onSave))[0].tiles[0].center).toBeUndefined()
     press(16, 16, { button: 2, shiftKey: true })
-    expect(saved(onSave)[0].tiles).toEqual([])
+    expect((await saved(onSave))[0].tiles).toEqual([])
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
-    expect(saved(onSave)[0].tiles).toHaveLength(1)
+    expect((await saved(onSave))[0].tiles).toHaveLength(1)
     fireEvent.click(screen.getByRole('button', { name: 'Redo' }))
-    expect(saved(onSave)[0].tiles).toEqual([])
+    expect((await saved(onSave))[0].tiles).toEqual([])
   })
 
-  it('selects tiles to fill them with the terrain, weigh them and take them out', () => {
+  it('selects tiles to fill them with the terrain, weigh them and take them out', async () => {
     const onSave = vi.fn(() => Promise.resolve({ ok: true }))
     render(<AutotileEditor onSaveTiles={saveTiles} tileset={tileset([grassSet])} width={64} height={32} onSave={onSave} />)
     fireEvent.click(screen.getByRole('radio', { name: /Select/ }))
@@ -96,13 +96,13 @@ describe('AutotileEditor', () => {
     fireEvent.mouseUp(window, { button: 0 })
     expect(screen.getByTestId('autotile-selection').textContent).toMatch(/2 tiles selected, 0 in the set/)
     fireEvent.click(screen.getByRole('button', { name: /Fill with Grass/ }))
-    expect(saved(onSave)[0].tiles).toHaveLength(2)
+    expect((await saved(onSave))[0].tiles).toHaveLength(2)
     const weight = screen.getByRole('textbox', { name: 'Tile probability' }) as HTMLInputElement
     fireEvent.change(weight, { target: { value: '0.5' } })
     fireEvent.blur(weight)
-    expect(saved(onSave)[0].tiles.map((t) => t.weight)).toEqual([0.5, 0.5])
+    expect((await saved(onSave))[0].tiles.map((t) => t.weight)).toEqual([0.5, 0.5])
     fireEvent.click(screen.getByRole('button', { name: /Remove from set/ }))
-    expect(saved(onSave)[0].tiles).toEqual([])
+    expect((await saved(onSave))[0].tiles).toEqual([])
   })
 
   it('a corners set marks its first terrain as the background and shows a failed save', async () => {
@@ -118,7 +118,7 @@ describe('AutotileEditor', () => {
     expect(screen.getByRole('alert').textContent).toBe('Disk full')
   })
 
-  it('shows the parts of the tile under the pointer as shapes, the one to label ringed', () => {
+  it('shows the parts of the tile under the pointer as shapes, the one to label ringed', async () => {
     render(<AutotileEditor onSaveTiles={saveTiles} tileset={tileset([grassSet])} width={64} height={32} onSave={vi.fn(() => Promise.resolve({ ok: true }))} />)
     fireEvent.mouseMove(screen.getByTestId('autotile-canvas'), { clientX: 16, clientY: 16 })
     const parts = screen.getByTestId('hover-parts').querySelectorAll('path[data-part]')
@@ -126,7 +126,7 @@ describe('AutotileEditor', () => {
     expect(screen.getByTestId('hover-parts').querySelector('path[data-part="center"]')?.getAttribute('stroke')).toBe('#facc15')
   })
 
-  it('lists the patterns, the missing ones in red, and labels a clicked tile as the picked pattern', () => {
+  it('lists the patterns, the missing ones in red, and labels a clicked tile as the picked pattern', async () => {
     const onSave = vi.fn(() => Promise.resolve({ ok: true }))
     const trail: AutotileSet = { id: 't', name: 'Trail', mode: 'sides', terrains: [{ id: 'trail', name: 'Trail', color: '#c8a165' }], tiles: [{ x: 0, y: 0, center: 'trail', bits: {} }] }
     render(<AutotileEditor onSaveTiles={saveTiles} tileset={tileset([trail])} width={64} height={32} onSave={onSave} />)
@@ -137,7 +137,7 @@ describe('AutotileEditor', () => {
     fireEvent.click(missing[0]) // joins north only
     expect(screen.getByTestId('stamp-chip')).toBeTruthy()
     press(40, 16) // tile (1, 0)
-    expect(saved(onSave)[0].tiles[1]).toEqual({ x: 1, y: 0, center: 'trail', bits: { n: 'trail' } })
+    expect((await saved(onSave))[0].tiles[1]).toEqual({ x: 1, y: 0, center: 'trail', bits: { n: 'trail' } })
     expect(screen.getByTestId('patterns-summary').textContent).toBe('14 of 16 missing')
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.queryByTestId('stamp-chip')).toBeNull()

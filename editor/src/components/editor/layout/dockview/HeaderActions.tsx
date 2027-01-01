@@ -63,10 +63,22 @@ export function PatternsActions() {
   );
 }
 
+/** History panel header: what is in the list. */
+export function HistoryActions() {
+  return (
+    <div className="flex items-center gap-0.5 px-1">
+      <InfoTip label="About the history">
+        Every step you can take back, the newest on top. Map steps belong to the open map; project steps are everything else you change: presets, tilesets, pictures, sprites, scenes, switches, scripts, settings. Click a step to go there: later steps are undone, earlier undone ones are done again. Ctrl/Cmd+Z takes back the latest of both, in any view. The list lasts until you close the editor.
+      </InfoTip>
+    </div>
+  );
+}
+
 export const DefaultHeaderActions = (props: { group?: { activePanel?: { id?: string } }; panel?: { id?: string } }) => {
   const panelId = props.group?.activePanel?.id || props.panel?.id;
   if (panelId === 'tilesets') return <TilesetsActions />;
   if (panelId === 'terrains') return <TerrainsActions />;
   if (panelId === 'patterns') return <PatternsActions />;
+  if (panelId === 'history') return <HistoryActions />;
   return null;
 };

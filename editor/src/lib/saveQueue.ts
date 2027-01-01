@@ -34,6 +34,17 @@ export interface SaveQueue {
 
 export const DEFAULT_SAVE_DELAY_MS = 300
 
+/** Every queue with something waiting or being written, so all of them can be written at once (undo does). */
+const busy = new Set<SaveQueue>()
+
+/** Writes whatever any queue still holds; a save that schedules another one is waited for too. */
+export async function flushAllSaves(): Promise<void> {
+  for (let pass = 0; pass < 5 && busy.size > 0; pass++) await Promise.all([...busy].map((q) => q.flushAll()))
+}
+
+/** Whether something other than the open maps waits to be written. */
+export const hasPendingProjectSaves = (): boolean => [...busy].some((q) => q !== mapSaveQueue)
+
 const defaultTimers: QueueTimers = {
   setTimeout: (fn, ms) => globalThis.setTimeout(fn, ms),
   clearTimeout: handle => globalThis.clearTimeout(handle as ReturnType<typeof setTimeout>),
@@ -50,6 +61,11 @@ export function createSaveQueue(options: SaveQueueOptions = {}): SaveQueue {
 
   const pending = new Map<string, { fn: SaveFn; handle: unknown }>()
   const tails = new Map<string, Promise<void>>()
+
+  const track = () => {
+    if (pending.size > 0 || tails.size > 0) busy.add(queue)
+    else busy.delete(queue)
+  }
 
   const run = (key: string, fn: SaveFn): Promise<void> => {
     const previous = tails.get(key)
@@ -69,8 +85,10 @@ export function createSaveQueue(options: SaveQueueOptions = {}): SaveQueue {
       )
       .finally(() => {
         if (tails.get(key) === next) tails.delete(key)
+        track()
       })
     tails.set(key, next)
+    track()
     return next
   }
 
@@ -87,7 +105,7 @@ export function createSaveQueue(options: SaveQueueOptions = {}): SaveQueue {
     await Promise.all(Array.from(tails.values()))
   }
 
-  return {
+  const queue: SaveQueue = {
     schedule(key, fn) {
       const existing = pending.get(key)
       if (existing) timers.clearTimeout(existing.handle)
@@ -95,6 +113,7 @@ export function createSaveQueue(options: SaveQueueOptions = {}): SaveQueue {
         void fire(key)
       }, delayMs)
       pending.set(key, { fn, handle })
+      track()
     },
 
     flush(key) {
@@ -109,12 +128,14 @@ export function createSaveQueue(options: SaveQueueOptions = {}): SaveQueue {
       if (!entry) return
       timers.clearTimeout(entry.handle)
       pending.delete(key)
+      track()
     },
 
     hasPending(key) {
       return key === undefined ? pending.size > 0 : pending.has(key)
     },
   }
+  return queue
 }
 
 /** Identity of a map on disk. */

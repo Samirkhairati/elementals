@@ -165,7 +165,6 @@ describe('useMapManager', () => {
     expect(order).toEqual(['save', 'delete'])
     expect(result.current.activeMap).toBeNull()
     expect(onClearActiveMap).toHaveBeenCalledTimes(1)
-    expect(result.current.deletedMapsHistory).toHaveLength(1)
   })
 
   it('flushes pending autosaves before moving a map', async () => {
@@ -191,30 +190,6 @@ describe('useMapManager', () => {
     expect(order).toEqual(['save', 'move'])
   })
 
-  it('undoDeleteMap restores the file with a direct save and re-selects it', async () => {
-    const saveMap = vi.fn(() => Promise.resolve({ success: true }))
-    installElectronAPI({
-      saveMap,
-      getMaps: () => Promise.resolve({ success: true, folders: [], maps: [] }),
-      deleteMap: () => Promise.resolve({ success: true }),
-    })
-    let confirm: (() => void) | undefined
-    const map = makeMap()
-    const { result } = renderHook(
-      () => useMapManager({ onOpenConfirmDialog: cfg => { confirm = cfg.action } }),
-      { wrapper }
-    )
-    act(() => result.current.setMaps([map]))
-    act(() => result.current.handleDeleteMap(null, 'test.json'))
-    await act(async () => {
-      await confirm!()
-    })
-    await act(async () => {
-      await result.current.undoDeleteMap()
-    })
-    expect(saveMap).toHaveBeenCalledWith(null, 'test.json', map)
-    expect(result.current.activeMap).toEqual(toEditorMap(map))
-  })
   it('loadMaps refreshes the active map name after a rename so autosave cannot revert it', async () => {
     const map = makeMap({ name: 'old name' })
     installElectronAPI({

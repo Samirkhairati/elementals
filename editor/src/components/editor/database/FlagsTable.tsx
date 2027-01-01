@@ -21,7 +21,7 @@ export function FlagsTable({ data }: { data: DatabaseData }) {
         switches: db.switches, variables: db.variables, stages: db.stages, getSwitch: db.getSwitch, getVariable: db.getVariable,
         addSwitch: db.addSwitch, addVariable: db.addVariable, addStage: db.addStage,
         commonEvents: common.events, maps: data.mapFiles, activeMap: null, entities: [],
-        handleUndo: () => {}, handleRedo: () => {}, historyIndex: 0, historyLength: 0,
+        handleUndo: () => {}, handleRedo: () => {}, canUndo: false, canRedo: false,
         setConfirmDialog: () => {},
       }) as unknown as EditorBaseContextValue,
     [sprites.assets, sprites.list, sprites.getAsset, sprites.getCharacter, db.switches, db.variables, db.stages, db.getSwitch, db.getVariable, db.addSwitch, db.addVariable, db.addStage, common.events, data.mapFiles],

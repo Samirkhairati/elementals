@@ -264,7 +264,7 @@ export function ScriptsPage() {
         {confirmDelete && (
           <div className="p-2">
             <InlineConfirm label={`Delete ${confirmDelete.path}?`} confirmLabel="Delete" onConfirm={remove} onCancel={() => setConfirmDelete(null)}>
-              {confirmDelete.kind === 'file' ? <>Delete the script <b>{confirmDelete.path}</b>? Nodes that use it keep the id and show an error. This cannot be undone.</> : <>Delete the folder <b>{confirmDelete.path}</b> and every script in it? This cannot be undone.</>}
+              {confirmDelete.kind === 'file' ? <>Delete the script <b>{confirmDelete.path}</b>? Nodes that use it keep the id and show an error. Undo (Ctrl/Cmd+Z) brings it back.</> : <>Delete the folder <b>{confirmDelete.path}</b> and every script in it? Undo (Ctrl/Cmd+Z) brings it back.</>}
             </InlineConfirm>
           </div>
         )}

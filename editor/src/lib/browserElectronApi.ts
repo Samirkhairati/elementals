@@ -112,8 +112,16 @@ function download(fileName: string, text: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
+/** Told after each call that may have changed the project's files, like the preload's. */
+const changeListeners = new Set<() => void>()
+const READS = /^(get-|list-|stage-|export-|sync-)/
+const c: typeof callChannel = async (channel, ...args) => {
+  const result = await callChannel(channel, ...args)
+  if (!READS.test(channel)) changeListeners.forEach((l) => l())
+  return result
+}
+
 export function createBrowserElectronApi(): ElectronAPI {
-  const c = callChannel
   const api = {
     ping: async () => undefined,
     // tilesets
@@ -135,7 +143,7 @@ export function createBrowserElectronApi(): ElectronAPI {
     // maps
     getMaps: () => c('get-maps'),
     createMap: (name: string, width: number, height: number, folderPath: string | null, pixelSize?: { width: number; height: number } | null) => c('create-map', name, width, height, folderPath, pixelSize ?? null),
-    saveMap: (folderPath: string | null, fileName: string, mapData: unknown) => c('save-map', folderPath, fileName, mapData),
+    saveMap: (folderPath: string | null, fileName: string, mapData: unknown, quiet?: boolean) => c('save-map', folderPath, fileName, mapData, quiet),
     deleteMap: (folderPath: string | null, fileName: string) => c('delete-map', folderPath, fileName),
     createMapFolder: (parent: string | null, name: string) => c('create-map-folder', parent, name),
     deleteMapFolder: (folderPath: string) => c('delete-map-folder', folderPath),
@@ -209,7 +217,7 @@ export function createBrowserElectronApi(): ElectronAPI {
     getResources: () => c('get-resources'),
     saveResource: (id: string, file: unknown) => c('save-resource', id, file),
     listScenes: () => c('list-scenes'),
-    saveScene: (id: string, scene: unknown) => c('save-scene', id, scene),
+    saveScene: (id: string, scene: unknown, quiet?: boolean) => c('save-scene', id, scene, quiet),
     deleteScene: (id: string) => c('delete-scene', id),
     renameScene: (from: string, to: string) => c('rename-scene', from, to),
     listShaders: () => c('list-shaders'),
@@ -219,6 +227,16 @@ export function createBrowserElectronApi(): ElectronAPI {
     getCommonEvents: () => c('get-common-events'),
     saveCommonEvent: (event: unknown) => c('save-common-event', event),
     deleteCommonEvent: (id: string) => c('delete-common-event', id),
+    // the undo history of the project's files
+    getHistory: () => c('get-history'),
+    undoChange: (id?: number) => c('undo-change', id),
+    redoChange: (id?: number) => c('redo-change', id),
+    beginStep: (label?: string) => c('begin-step', label),
+    endStep: () => c('end-step'),
+    onProjectChange: (callback: () => void) => {
+      changeListeners.add(callback)
+      return () => changeListeners.delete(callback)
+    },
     // There is no native menu in a browser.
     onTogglePanel: () => () => {},
     onResetLayout: () => () => {},

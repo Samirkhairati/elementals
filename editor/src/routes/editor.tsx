@@ -6,9 +6,12 @@ import { PrefabDialogs } from '@/components/editor/dialogs/PrefabDialogs'
 import { onInstanceRemovalRefused, refusedRemovalText } from '@/lib/instanceEdits'
 import { graphicAssets } from '@/lib/graphicAssets'
 import type { MapData } from '@/types/editor'
-import { mapSize, type HistorySnapshot } from '@/lib/history'
+import { mapDoc, mapSize, withSnapshot, type HistorySnapshot } from '@/lib/history'
+import { showMapHistory, useTimeline } from '@/lib/timeline'
+import { asOneStep, useReloadOnRestore } from '@/lib/projectHistory'
+import { showNotice as setNotice } from '@/lib/notice'
 import { mapKey, mapSaveQueue } from '@/lib/saveQueue'
-import { takeLevelGroupsWrittenElsewhere, takeMapsWrittenElsewhere } from '@/lib/externalMapWrites'
+import { noteMapWrittenElsewhere, takeLevelGroupsWrittenElsewhere, takeMapsWrittenElsewhere } from '@/lib/externalMapWrites'
 import { takeOpenSceneRequest } from '@/lib/openSceneRequest'
 import { freeSpot, levelsOf, placedOf } from '@/lib/mapGroupLayout'
 
@@ -68,6 +71,9 @@ import { brushSet } from '@/lib/autotiles'
 import { useTilesetSettings } from '@/lib/tilesetSettings'
 import { patternToSelection } from '@/lib/tilePatterns'
 
+/** The open map as an undo step keeps it. */
+const snapshotOf = (map: MapData): HistorySnapshot => ({ nodes: map.nodes, size: mapSize(map), doc: mapDoc(map) })
+
 export function EditorPage() {
   // ── History Hook ─────────────────────────────────────────────────────────
   const historyState = useHistory()
@@ -81,7 +87,7 @@ export function EditorPage() {
   const handleMapSelected = useStableCallback((map: MapData) => {
     // Opening a map picks nothing: the map itself.
     tree.setSelection(NO_SELECTION)
-    historyState.resetHistory({ nodes: map.nodes, size: { width: map.width, height: map.height } })
+    historyState.openHistory(mapKey(map), snapshotOf(map))
   })
 
   /** Reset every piece of per-map editor state (used once the active map is gone). */
@@ -173,10 +179,7 @@ export function EditorPage() {
     const map = mapManager.getActiveMap()
     // The first edit keeps the preview tab (lib/previewTab.ts).
     if (map) previewTab.keep(getMapPanelId(map.folderPath, map.fileName))
-    historyState.commitHistory({
-      nodes: map?.nodes ?? [],
-      size: mapSize(map),
-    })
+    historyState.commitHistory(map ? snapshotOf(map) : { nodes: [] })
   })
 
   // A change a scene document refuses (a scene that would hold itself) tells the author why.
@@ -247,7 +250,7 @@ export function EditorPage() {
     if (fresh) {
       if (!scene) mapManager.setActiveMap(fresh)
       tree.pruneToTree()
-      historyState.resetHistory({ nodes: fresh.nodes, size: { width: fresh.width, height: fresh.height } })
+      historyState.resetHistory(snapshotOf(fresh))
     }
   })
 
@@ -255,10 +258,24 @@ export function EditorPage() {
     loadData()
   }, [loadData])
 
+  const shown = useViewActive()
+  // An undo or redo brought other files: the open maps and scenes take them (now, or when the editor is shown again).
+  useReloadOnRestore(['scenes', 'maps', 'tilesets'], async (paths) => {
+    for (const path of paths) {
+      const at = /^(scenes|maps)\/(.+)\.json$/.exec(path)
+      if (!at) continue
+      const cut = at[2].lastIndexOf('/')
+      if (at[1] === 'scenes') noteMapWrittenElsewhere({ folderPath: SCENE_DOC_FOLDER, fileName: at[2] })
+      else noteMapWrittenElsewhere({ folderPath: cut < 0 ? null : at[2].slice(0, cut), fileName: at[2].slice(cut + 1) })
+    }
+    if (!shown) return
+    await loadSceneLibrary(true)
+    await loadData()
+  })
+
   // The editor stays alive while another view is shown (routes/__root.tsx). Leaving it saves what is pending, so the
   // other view reads the maps as they are; coming back reloads what that view may have changed (tilesets, sprites, the
   // database, prefabs, and an open map a rename rewrote), as opening the editor afresh used to.
-  const shown = useViewActive()
   const wasShown = useRef(shown)
   useEffect(() => {
     if (shown === wasShown.current) return
@@ -290,21 +307,15 @@ export function EditorPage() {
   // ── Undo / Redo ──────────────────────────────────────────────────────────
   /** Restore a history snapshot: the scene tree and the map's size (selected ids that are gone are dropped). */
   const applySnapshot = useStableCallback((snapshot: HistorySnapshot) => {
-    mapManager.setActiveMap(m => m && { ...m, nodes: snapshot.nodes, ...snapshot.size })
+    mapManager.setActiveMap(m => m && withSnapshot(m, snapshot))
     tree.pruneToTree()
   })
 
-  const boundHandleUndo = useStableCallback(() => {
-    if (!historyState.handleUndo(applySnapshot) && mapManager.deletedMapsHistory.length > 0) {
-      mapManager.undoDeleteMap()
-    }
-  })
-
-  const boundHandleRedo = useStableCallback(() => {
-    if (!historyState.handleRedo(applySnapshot) && mapManager.restoredMapsHistory.length > 0) {
-      mapManager.redoDeleteMap()
-    }
-  })
+  const undoMap = useStableCallback(() => historyState.handleUndo(applySnapshot))
+  const redoMap = useStableCallback(() => historyState.handleRedo(applySnapshot))
+  // The map's steps and the project's in one order (lib/timeline.ts).
+  const timeline = useTimeline({ state: historyState.state, getState: historyState.getState, undo: undoMap, redo: redoMap })
+  useEffect(() => showMapHistory(historyState.state), [historyState.state])
 
   /** Called when a paint stroke ends. */
   const handleCommit = commitSnapshot
@@ -366,8 +377,8 @@ export function EditorPage() {
 
   // ── Keyboard Shortcuts ───────────────────────────────────────────────────
   useKeyboardShortcuts({
-    handleUndo: boundHandleUndo,
-    handleRedo: boundHandleRedo,
+    handleUndo: timeline.undo,
+    handleRedo: timeline.redo,
     setActiveTool: layerManager.setActiveTool,
     handleDelete: handleDeleteSelected,
     handleCopy: handleCopySelected,
@@ -470,13 +481,7 @@ export function EditorPage() {
     exportMap(m, tilesetManager.tilesets, mapManager.getActiveMap())
   })
 
-  // ── Notices (small, self-dismissing messages) ────────────────────────────
-  const [notice, setNotice] = useState<{ kind: 'info' | 'error'; text: string } | null>(null)
-  useEffect(() => {
-    if (!notice) return
-    const timer = setTimeout(() => setNotice(null), notice.kind === 'error' ? 9000 : 4000)
-    return () => clearTimeout(timer)
-  }, [notice])
+  // ── Notices (small, self-dismissing messages, lib/notice.ts) ─────────────
   // An edit that tried to remove a scene instance's own nodes (lib/instanceEdits.ts) says why nothing happened.
   useEffect(() => onInstanceRemovalRefused((refused) => setNotice({ kind: 'info', text: refusedRemovalText(refused) })), [])
 
@@ -553,6 +558,7 @@ export function EditorPage() {
     if (!active || !sameMap(active, target)) return
     const { settings: _old, vars: _oldVars, ...rest } = active
     mapManager.setActiveMap({ ...rest, ...(Object.keys(settings).length > 0 ? { settings } : {}), ...(vars && vars.length > 0 ? { vars } : {}) })
+    commitSnapshot()
     setNotice({ kind: 'info', text: `Saved the settings of "${active.name}".` })
   })
 
@@ -651,7 +657,7 @@ export function EditorPage() {
     const doc = sceneAsMap(id, next)
     mapManager.setActiveMap(doc)
     tree.setSelection(NO_SELECTION)
-    historyState.resetHistory({ nodes: doc.nodes, size: { width: doc.width, height: doc.height } })
+    historyState.resetHistory(snapshotOf(doc))
     setNotice({
       kind: 'info',
       text: on
@@ -668,10 +674,12 @@ export function EditorPage() {
     if (!groupId) {
       const { group: _old, ...rest } = m
       mapManager.setActiveMap(rest)
+      commitSnapshot()
       return
     }
     const others = placedOf(levelsOf(getSceneLibrary().entries)).filter((p) => p.map !== sceneId)
     mapManager.setActiveMap({ ...m, group: { id: groupId, ...freeSpot(others, groupId) } })
+    commitSnapshot()
   })
 
   // ── Context Value for all panels ─────────────────────────────────────────
@@ -791,13 +799,14 @@ export function EditorPage() {
     handleUpdateComponentProps: entityManager.updateComponentProps,
 
     // History & Painting tools
-    historyIndex: historyState.historyIndex,
-    historyLength: historyState.history.length,
+    canUndo: timeline.canUndo,
+    canRedo: timeline.canRedo,
     activeTool: layerManager.activeTool,
     toolContext: layerManager.toolContext,
     paintMode: layerManager.paintMode,
-    handleUndo: boundHandleUndo,
-    handleRedo: boundHandleRedo,
+    handleUndo: timeline.undo,
+    handleRedo: timeline.redo,
+    goToStep: timeline.goTo,
     setActiveTool: layerManager.setActiveTool,
     setPaintMode: layerManager.setPaintMode,
     tilesets: tilesetManager.tilesets,
@@ -926,7 +935,7 @@ export function EditorPage() {
           onClose={() => setResizeTarget(null)}
           onConfirm={handleConfirmResize}
         />
-        <ConvertMapsDialog plan={convertPlan} onClose={() => setConvertPlan(null)} onConfirm={(plan) => void confirmConvertMaps(plan)} />
+        <ConvertMapsDialog plan={convertPlan} onClose={() => setConvertPlan(null)} onConfirm={(plan) => void asOneStep('Convert maps to scenes', () => confirmConvertMaps(plan))} />
         <MapSettingsDialog
           map={settingsTarget}
           onClose={() => setSettingsTarget(null)}
@@ -937,20 +946,6 @@ export function EditorPage() {
             if (target) setTimeout(() => handleResizeMap(target), 0)
           }}
         />
-        {notice && (
-          <div
-            role="status"
-            className={
-              'fixed bottom-4 right-4 z-[60] max-w-sm rounded-md border px-3 py-2 text-xs shadow-lg ' +
-              (notice.kind === 'error'
-                ? 'border-red-500/50 bg-red-950 text-red-200'
-                : 'border-border bg-popover text-popover-foreground')
-            }
-            onClick={() => setNotice(null)}
-          >
-            {notice.text}
-          </div>
-        )}
       </div>
     </EditorProvider>
   )

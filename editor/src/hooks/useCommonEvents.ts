@@ -4,6 +4,7 @@ import type { EventGraph, PinType } from '../../../shared/engine/types'
 import { createGraph } from '../../../shared/engine/graph'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS, type SaveQueue } from '@/lib/saveQueue'
 import { runIpc } from '@/lib/opResult'
+import { useReloadOnRestore } from '@/lib/projectHistory'
 import { idFromName } from '@/hooks/useDatabase'
 
 export interface UseCommonEventsOptions {
@@ -52,6 +53,16 @@ export function useCommonEvents(options: UseCommonEventsOptions = {}): UseCommon
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   )
+
+  useReloadOnRestore(['common'], async () => {
+    const result = await runIpc(
+      () => window.electronAPI?.getCommonEvents(),
+      (r) => ({ events: Array.isArray(r.events) ? r.events : [] })
+    )
+    if (!result.ok) return setError(result.error)
+    ref.current = [...result.events].sort((a, b) => (a.id < b.id ? -1 : 1))
+    setEvents(ref.current)
+  })
 
   useEffect(() => {
     let alive = true

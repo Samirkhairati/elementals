@@ -152,8 +152,8 @@ const selectEnvInputs = (c: EditorContextValue) => ({
   addStage: c.addStage,
   handleUndo: c.handleUndo,
   handleRedo: c.handleRedo,
-  historyIndex: c.historyIndex,
-  historyLength: c.historyLength,
+  canUndo: c.canUndo,
+  canRedo: c.canRedo,
 })
 
 /**
@@ -256,8 +256,8 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       entityCharacters: Object.fromEntries(c.entities.flatMap((e) => (typeof e.components.Sprite?.asset === 'string' && e.components.Sprite.asset ? [[e.id, e.components.Sprite.asset as string]] : []))),
       undo: c.handleUndo,
       redo: c.handleRedo,
-      canUndo: c.historyIndex > 0,
-      canRedo: c.historyIndex < c.historyLength - 1,
+      canUndo: c.canUndo,
+      canRedo: c.canRedo,
       plugins: { enabled: project.enabled, records },
       scriptIds,
       scriptCalls,

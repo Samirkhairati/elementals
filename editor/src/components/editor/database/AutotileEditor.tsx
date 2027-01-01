@@ -4,6 +4,8 @@
 // its parts as shapes; the canvas's info icon is the guide). The Patterns column lists every tile the set needs and the
 // missing ones; a picked pattern labels the tiles you click as it.
 
+import { useAskDelete } from '../ui/InlineConfirm'
+import { createSaveQueue } from '@/lib/saveQueue'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDownToLine, ArrowUp, BoxSelect, Paintbrush, PaintBucket, Plus, Redo2, Stamp, Trash2, Undo2, X } from 'lucide-react'
 import type { TilesetData } from '@/types/editor'
@@ -99,6 +101,7 @@ export function AutotileEditor({ tileset, width, height, onSave, onSaveTiles }: 
   const [selection, setSelection] = useState<TileRect | null>(null)
   const [hover, setHover] = useState<{ x: number; y: number; part: AutotilePart | null } | null>(null)
   const [error, setError] = useState('')
+  const { ask, box } = useAskDelete()
   /** The pattern the next clicks label tiles as, and the one under the pointer in the list (its tiles light up). */
   const [stamp, setStamp] = useState<AutotilePattern | null>(null)
   const [peekKey, setPeekKey] = useState<string | null>(null)
@@ -152,19 +155,21 @@ export function AutotileEditor({ tileset, width, height, onSave, onSaveTiles }: 
 
   const saved = useRef(sets)
   const save = useRef(onSave)
+  // A queue, so an undo writes what is pending before it takes anything back (lib/saveQueue.ts).
+  const [queue] = useState(() => createSaveQueue({ delayMs: SAVE_DELAY }))
   save.current = onSave
   useEffect(() => {
     if (sets === saved.current) return
-    const timer = setTimeout(() => {
-      saved.current = sets
-      void save.current(sets).then((r) => setError(r.ok ? '' : r.error ?? 'Could not save'))
-    }, SAVE_DELAY)
-    return () => clearTimeout(timer)
-  }, [sets])
+    queue.schedule('autotiles', () => {
+      if (setsRef.current === saved.current) return
+      saved.current = setsRef.current
+      return save.current(setsRef.current).then((r) => setError(r.ok ? '' : r.error ?? 'Could not save'))
+    })
+  }, [sets, queue])
   // Leaving the page saves what is pending.
   useEffect(() => () => {
-    if (setsRef.current !== saved.current) void save.current(setsRef.current)
-  }, [])
+    void queue.flushAll()
+  }, [queue])
 
   // ── sets and terrains ──
   const addSet = () => {
@@ -303,11 +308,12 @@ export function AutotileEditor({ tileset, width, height, onSave, onSaveTiles }: 
                   sub={AUTOTILE_MODE_LABELS[s.mode]}
                   selected={s.id === set?.id}
                   onClick={() => pickSet(s.id)}
-                  actions={<TreeRowButton title={`Delete ${s.name}`} danger onClick={() => removeSet(s.id)}><Trash2 /></TreeRowButton>}
+                  actions={<TreeRowButton title={`Delete ${s.name}`} danger onClick={() => ask({ name: s.name, text: 'Its terrains and labels go with it; painted tiles stay.', confirm: () => removeSet(s.id) })}><Trash2 /></TreeRowButton>}
                 />
               ))}
             </Tree>
           )}
+          {box}
         </div>
 
         {set && (
@@ -353,7 +359,7 @@ export function AutotileEditor({ tileset, width, height, onSave, onSaveTiles }: 
                         actions={
                           <>
                             {i > 0 && <TreeRowButton title={`Move ${t.name} up`} onClick={() => change(onSet(set.id, (s) => moveTerrain(s, t.id, i - 1)))}><ArrowUp /></TreeRowButton>}
-                            <TreeRowButton title={`Delete ${t.name} (its labels go too)`} danger onClick={() => change(onSet(set.id, (s) => removeTerrain(s, t.id)))}><Trash2 /></TreeRowButton>
+                            <TreeRowButton title={`Delete ${t.name} (its labels go too)`} danger onClick={() => ask({ name: t.name, text: 'Its labels go with it; painted tiles stay.', confirm: () => change(onSet(set.id, (s) => removeTerrain(s, t.id))) })}><Trash2 /></TreeRowButton>
                           </>
                         }
                       />

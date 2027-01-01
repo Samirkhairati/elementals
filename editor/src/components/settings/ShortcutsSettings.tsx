@@ -74,7 +74,7 @@ export function ShortcutsSettings() {
       <ConfirmDialog
         open={confirmReset}
         title="Reset all shortcuts?"
-        description={`Every shortcut you changed (${Object.keys(overrides).length}) goes back to its default. This cannot be undone.`}
+        description={`Every shortcut you changed (${Object.keys(overrides).length}) goes back to its default. Undo (Ctrl/Cmd+Z) brings it back.`}
         confirmLabel="Reset all"
         onClose={() => setConfirmReset(false)}
         onConfirm={resetAll}

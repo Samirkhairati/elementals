@@ -15,8 +15,8 @@ afterEach(() => {
 
 const base = (over: Record<string, any> = {}) => ({
   activeMap: { name: 'Town', fileName: 'town.json', width: 30, height: 20 },
-  historyIndex: 1,
-  historyLength: 3,
+  canUndo: true,
+  canRedo: true,
   handleUndo: vi.fn(),
   handleRedo: vi.fn(),
   activeTool: 'brush',
@@ -261,5 +261,18 @@ describe('EditorTopToolbar painting terrains', () => {
     fireEvent.change(density, { target: { value: '25' } })
     fireEvent.blur(density)
     expect(setScatterDensity).toHaveBeenCalledWith(0.25)
+  })
+
+  it('the View menu opens and closes panels; one that does not fit what is selected is grey and says what to select', () => {
+    const togglePanel = vi.fn()
+    renderWithEditor(<EditorTopToolbar />, base({ togglePanel, openPanels: ['maps', 'layers', 'inspector'], rightShown: ['inspector'] }) as any)
+    fireEvent.keyDown(screen.getByRole('button', { name: 'View' }), { key: 'Enter' })
+    const item = (name: string) => screen.getByRole('menuitemcheckbox', { name })
+    expect(item('Scene')).toBeChecked()
+    expect(item('History')).not.toBeChecked()
+    fireEvent.click(item('History'))
+    expect(togglePanel).toHaveBeenCalledWith('history')
+    expect(item('Collision')).toHaveAttribute('data-disabled')
+    expect(item('Collision')).toHaveAttribute('title', 'Select a StaticBody or an Area to see it')
   })
 })

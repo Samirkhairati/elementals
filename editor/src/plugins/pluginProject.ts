@@ -21,6 +21,7 @@ import {
 import type { ResourceDef } from '../../../shared/script'
 import { resourceManifests } from '@/scripts/resourceTables'
 import { runIpc } from '@/lib/opResult'
+import { reloadOnRestore } from '@/lib/projectHistory'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS } from '@/lib/saveQueue'
 
 export interface PluginProjectState {
@@ -180,6 +181,8 @@ export function setRecords(key: string, change: (records: PluginRecord[]) => Plu
     set(r.ok ? { error: null, syncNote: r.skipped } : { error: r.error })
   })
 }
+
+reloadOnRestore(['plugins.json', 'plugins', 'resources'], () => (state.loaded ? loadPluginProject(true) : undefined))
 
 export function flushPluginProject(): Promise<void> {
   return queue.flushAll()

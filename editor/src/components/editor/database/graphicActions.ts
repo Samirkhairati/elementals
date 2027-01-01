@@ -2,6 +2,7 @@
 // first (so the dialog can show what gets rewritten) and applied through lib/assetOps.
 
 import { allFolders, applyAssetPlan, canMoveFolder, folderChanges, folderOfId, graphicDeleteGuard, joinId, leafOfId, planGraphicChanges, summarizeReferences, type AssetPlan, type IdChange } from '@/lib/assetOps'
+import { asOneStep } from '@/lib/projectHistory'
 import { renameInPresets } from '@/lib/projectDocuments'
 import { loadTilesetSettings, updateTilesetSettings } from '@/lib/tilesetSettings'
 import { describeSelection, topLevelOnly, type LibrarySelection } from '@/lib/librarySelection'
@@ -27,13 +28,16 @@ export function graphicActions(data: DatabaseData) {
 
   const plan = (changes: IdChange[]): AssetPlan => planGraphicChanges(data.refs, characters, data.documents, existing, changes)
 
-  const run = async (p: AssetPlan, diskOp: () => Promise<OpResult>, what: string): Promise<Outcome> => {
-    const r = await applyAssetPlan(p, diskOp, io)
-    if (r.ok) {
-      // the saved Scatter recipes name their pictures too
-      await loadTilesetSettings()
-      updateTilesetSettings((s) => p.changes.reduce((next, c) => renameInPresets(next, 'graphicId', c.from, c.to), s))
-    }
+  const run = async (p: AssetPlan, diskOp: () => Promise<OpResult>, what: string, step = what.replace(/^Moved/, 'Move')): Promise<Outcome> => {
+    const r = await asOneStep(step, async () => {
+      const done = await applyAssetPlan(p, diskOp, io)
+      if (done.ok) {
+        // the saved Scatter recipes name their pictures too
+        await loadTilesetSettings()
+        updateTilesetSettings((s) => p.changes.reduce((next, c) => renameInPresets(next, 'graphicId', c.from, c.to), s))
+      }
+      return done
+    })
     await data.reload()
     const refs = p.references.length
     return { ok: r.ok, error: r.error, message: r.ok ? `${what}${refs ? `; ${summarizeReferences(p.references)} updated` : ''}.` : '' }
@@ -44,7 +48,7 @@ export function graphicActions(data: DatabaseData) {
     plan,
 
     /** A picture gets a new id (rename, move, or both). */
-    rename: (id: string, newId: string) => run(plan([{ from: id, to: newId }]), () => data.sprites.renameGraphic(id, newId), `Moved ${leafOfId(newId)}`),
+    rename: (id: string, newId: string) => run(plan([{ from: id, to: newId }]), () => data.sprites.renameGraphic(id, newId), `Moved ${leafOfId(newId)}`, folderOfId(id) === folderOfId(newId) ? `Rename picture "${leafOfId(id)}" to "${leafOfId(newId)}"` : `Move picture "${leafOfId(newId)}"`),
     planMove: (id: string, folder: string) => plan([{ from: id, to: joinId(folder, leafOfId(id)) }]),
 
     /** The id changes if `folder` becomes `newPath`. */

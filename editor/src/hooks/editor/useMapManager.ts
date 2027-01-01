@@ -7,7 +7,7 @@ import { migrateMap } from '../../../../shared/engine/migrate'
 import { withSunNode } from '../../../../shared/ownSun'
 import { isSceneDoc, sceneAsMap } from '@/lib/sceneDocument'
 import { resolveScene } from '@/lib/sceneLibrary'
-import { toDiskMap, toEditorMap } from '@/lib/mapCells'
+import { toEditorMap } from '@/lib/mapCells'
 
 /**
  * Old maps (SpriteView, Interactable, layers and entities of schema 5 ...) become canonical, as one scene tree
@@ -144,13 +144,6 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
     })
   }, [setExpandedMapFolders])
 
-  const [deletedMapsHistory, setDeletedMapsHistory] = useState<
-    { mapData: MapData; folderPath: string | null; fileName: string }[]
-  >([])
-  const [restoredMapsHistory, setRestoredMapsHistory] = useState<
-    { mapData: MapData; folderPath: string | null; fileName: string }[]
-  >([])
-
   const onSelectMap = useCallback((raw: MapData) => {
     // A scene document is built clean by `sceneAsMap`: no map migration.
     const m = isSceneDoc(raw) ? raw : toEditorMap(migrateLoadedMap(raw))
@@ -182,19 +175,11 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
   }, [])
 
   const handleDeleteMap = useCallback((folderPath: string | null, fileName: string) => {
-    const targetMap =
-      maps.find(m => m.fileName === fileName && m.folderPath === folderPath) ||
-      (activeMap?.fileName === fileName && activeMap?.folderPath === folderPath ? activeMap : null)
-
     onOpenConfirmDialog?.({
       title: 'Delete Map',
       description: `Are you sure you want to delete map "${fileName}"?`,
       action: async () => {
         if (!window.electronAPI) return
-        if (targetMap) {
-          setDeletedMapsHistory(prev => [...prev, { mapData: targetMap, folderPath, fileName }])
-          setRestoredMapsHistory([])
-        }
         // A pending debounced autosave must never land after (and resurrect) the deleted file.
         await mapSaveQueue.flushAll()
         const res = await window.electronAPI.deleteMap(folderPath, fileName)
@@ -209,33 +194,7 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
         }
       },
     })
-  }, [maps, activeMap, onClearActiveMap, onOpenConfirmDialog, loadMaps, setActiveMapAndSync])
-
-  const undoDeleteMap = useCallback(async () => {
-    if (deletedMapsHistory.length === 0 || !window.electronAPI) return false
-    const lastDeleted = deletedMapsHistory[deletedMapsHistory.length - 1]
-    setDeletedMapsHistory(prev => prev.slice(0, -1))
-    setRestoredMapsHistory(prev => [...prev, lastDeleted])
-    await window.electronAPI.saveMap(lastDeleted.folderPath, lastDeleted.fileName, toDiskMap(lastDeleted.mapData))
-    await loadMaps()
-    onSelectMap(lastDeleted.mapData)
-    return true
-  }, [deletedMapsHistory, loadMaps, onSelectMap])
-
-  const redoDeleteMap = useCallback(async () => {
-    if (restoredMapsHistory.length === 0 || !window.electronAPI) return false
-    const lastRestored = restoredMapsHistory[restoredMapsHistory.length - 1]
-    setRestoredMapsHistory(prev => prev.slice(0, -1))
-    setDeletedMapsHistory(prev => [...prev, lastRestored])
-    await mapSaveQueue.flushAll()
-    await window.electronAPI.deleteMap(lastRestored.folderPath, lastRestored.fileName)
-    if (activeMap?.fileName === lastRestored.fileName && activeMap?.folderPath === lastRestored.folderPath) {
-      setActiveMapAndSync(null)
-      onClearActiveMap?.()
-    }
-    await loadMaps()
-    return true
-  }, [restoredMapsHistory, activeMap, onClearActiveMap, loadMaps, setActiveMapAndSync])
+  }, [activeMap, onClearActiveMap, onOpenConfirmDialog, loadMaps, setActiveMapAndSync])
 
   const handleDeleteMapFolder = useCallback((folderPath: string) => {
     onOpenConfirmDialog?.({
@@ -297,9 +256,5 @@ export function useMapManager(options: UseMapManagerOptions = {}) {
     handleDeleteMap,
     handleDeleteMapFolder,
     handleMapDrop,
-    undoDeleteMap,
-    redoDeleteMap,
-    deletedMapsHistory,
-    restoredMapsHistory,
   }
 }

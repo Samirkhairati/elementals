@@ -33,7 +33,7 @@ import { scaledSize } from '@/lib/imageScale'
 import { CropImageDialog } from '../dialogs/CropImageDialog'
 import { PicturePicker, type PictureImport } from '../dialogs/PicturePicker'
 import { CellSizePicker } from '../ui/cellSize'
-import { InlineConfirm } from '../ui/InlineConfirm'
+import { useAskDelete } from '../ui/InlineConfirm'
 import { ZoomPane } from '../ui/ZoomPane'
 import { ScaleField } from './ScaleField'
 import { Card, EdButton, Field, FieldRow, IconButton, NumberField, Segmented, Toggle } from '../ui/controls'
@@ -330,7 +330,7 @@ function PlantCard({ plant, share, tileset, graphic, graphicUrl, disabled, onEdi
         }
       >
         {url && whole && part && (
-          <div className="flex h-52 min-h-0 flex-col" data-testid="plant-preview">
+          <div className="flex h-60 min-h-0 flex-col" data-testid="plant-preview">
             <ZoomPane key={plant.id} width={whole.w} height={whole.h} maxFit={8} hint={false} compact focus={plant.crop ? { x: part.x * scale, y: part.y * scale, w: part.w * scale, h: part.h * scale } : null}>
               {(zoom) => (
                 <div className="relative" style={{ width: whole.w * zoom, height: whole.h * zoom }}>
@@ -426,8 +426,7 @@ function TilesetPart({ tileset, onPick, onClose }: { tileset: TilesetData; onPic
 function PresetsCard({ recipe, name, disabled, onApply }: { recipe: ScatterRecipe; name: string; disabled?: boolean; onApply: (recipe: ScatterRecipe) => void }) {
   const presets = useTilesetSettings().scatter ?? []
   const [renaming, setRenaming] = useState<string | null>(null)
-  const [deleting, setDeleting] = useState<string | null>(null)
-  const doomed = presets.find((p) => p.id === deleting)
+  const { ask, box } = useAskDelete()
   const change = (fn: (list: typeof presets) => typeof presets) => updateTilesetSettings((s) => ({ ...s, scatter: fn(s.scatter ?? []) }))
   const save = () => {
     const id = crypto.randomUUID()
@@ -466,26 +465,14 @@ function PresetsCard({ recipe, name, disabled, onApply }: { recipe: ScatterRecip
               actions={
                 <>
                   <TreeRowButton title={`Save this recipe as ${p.name}`} onClick={() => change((list) => list.map((q) => (q.id === p.id ? { ...q, recipe } : q)))}><Save /></TreeRowButton>
-                  <TreeRowButton title={`Delete ${p.name}`} danger onClick={() => setDeleting(p.id)}><Trash2 /></TreeRowButton>
+                  <TreeRowButton title={`Delete ${p.name}`} danger onClick={() => ask({ name: p.name, text: 'Scatter nodes that used it keep what they have: each has its own copy.', confirm: () => change((list) => list.filter((q) => q.id !== p.id)) })}><Trash2 /></TreeRowButton>
                 </>
               }
             />
           ))}
         </Tree>
       )}
-      {doomed && (
-        <InlineConfirm
-          label={`Delete ${doomed.name}?`}
-          confirmLabel="Delete"
-          onCancel={() => setDeleting(null)}
-          onConfirm={() => {
-            setDeleting(null)
-            change((list) => list.filter((q) => q.id !== doomed.id))
-          }}
-        >
-          Delete the preset <strong>{doomed.name}</strong>? Scatter nodes that used it keep what they have: each has its own copy.
-        </InlineConfirm>
-      )}
+      {box}
     </Card>
   )
 }

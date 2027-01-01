@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { GameDatabase, StageDef, SwitchDef, VariableDef } from '../../../shared/engine/types'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS, type SaveQueue } from '@/lib/saveQueue'
 import { runIpc } from '@/lib/opResult'
+import { useReloadOnRestore } from '@/lib/projectHistory'
 
 export interface UseDatabaseOptions {
   /** Debounce before a change is written. Default 300 ms (the map autosave delay). */
@@ -331,6 +332,8 @@ export function useDatabase(options: UseDatabaseOptions = {}): UseDatabase {
     await queue.flushAll()
     await load()
   }, [queue, load])
+
+  useReloadOnRestore(['database.json'], load)
 
   const getSwitch = useCallback((id: string | null | undefined) => (id ? database?.switches.find((s) => s.id === id) : undefined), [database])
   const getVariable = useCallback((id: string | null | undefined) => (id ? database?.variables.find((v) => v.id === id) : undefined), [database])

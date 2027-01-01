@@ -9,6 +9,7 @@ import type { DatabaseData } from './useDatabaseData'
 import type { Outcome } from './graphicActions'
 import { saveMapFile } from './mapIo'
 import { loadTilesetSettings, updateTilesetSettings } from '@/lib/tilesetSettings'
+import { asOneStep } from '@/lib/projectHistory'
 import { renameTilesetInPatterns } from '@/lib/projectDocuments'
 
 export const stemOf = (fileName: string): string => fileName.replace(/\.png$/i, '')
@@ -54,12 +55,15 @@ export function tilesetActions(data: DatabaseData) {
         if (edit.folder !== folderOfTileset(tileset)) return ops.move(fileName, folder, orNull(edit.folder))
         return { ok: true }
       }
-      const r = await applyAssetPlan(plan, diskOp, { saveCharacter: async () => ({ ok: true }), saveMap: saveMapFile })
-      if (r.ok && fileName !== tileset.fileName) {
-        // the saved patterns name their tiles' tileset too
-        await loadTilesetSettings()
-        updateTilesetSettings((s) => renameTilesetInPatterns(s, tileset.fileName, fileName))
-      }
+      const r = await asOneStep(`Change tileset "${tileset.name}"`, async () => {
+        const done = await applyAssetPlan(plan, diskOp, { saveCharacter: async () => ({ ok: true }), saveMap: saveMapFile })
+        if (done.ok && fileName !== tileset.fileName) {
+          // the saved patterns name their tiles' tileset too
+          await loadTilesetSettings()
+          updateTilesetSettings((s) => renameTilesetInPatterns(s, tileset.fileName, fileName))
+        }
+        return done
+      })
       await data.reload()
       return r.ok ? { ok: true, error: '', message: `Saved ${edit.name || edit.stem}${plan.references.length ? `; ${summarizeReferences(plan.references)} updated` : ''}.` } : fail(r.error)
     },
@@ -73,7 +77,7 @@ export function tilesetActions(data: DatabaseData) {
       return r.ok ? { ...ok, message: `Moved folder ${leafOfId(folder)}.` } : fail(r.error)
     },
     /** Rename and/or move a folder to the full path `newPath`. */
-    changeFolder: async (folder: string, newPath: string): Promise<Outcome> => {
+    changeFolder: (folder: string, newPath: string): Promise<Outcome> => asOneStep(`Move folder "${folder}"`, async () => {
       let at = folder
       if (leafOfId(newPath) !== leafOfId(folder)) {
         const r = await ops.renameFolder(at, leafOfId(newPath))
@@ -85,7 +89,7 @@ export function tilesetActions(data: DatabaseData) {
         if (!r.ok) return fail(r.error)
       }
       return { ...ok, message: `Moved folder ${leafOfId(newPath)}.` }
-    },
+    }),
     createFolder: async (parent: string, name: string): Promise<Outcome> => {
       const r = await ops.createFolder(orNull(parent), name)
       return r.ok ? { ...ok, message: `Created folder ${joinId(parent, name)}.` } : fail(r.error)
@@ -106,7 +110,7 @@ export function tilesetActions(data: DatabaseData) {
     },
     /** Several tilesets and folders into `target` at once (file names are the ids, so no map changes). */
     moveMany: (sel: LibrarySelection, target: string): Promise<Outcome> =>
-      ops.batch(async () => {
+      asOneStep('', () => ops.batch(async () => {
         const top = topLevelOnly(sel, (key) => folderOfTileset(tilesets.find((t) => t.fileName === key) ?? { folderPath: null }))
         const items = top.items.flatMap((key) => tilesets.filter((t) => t.fileName === key && folderOfTileset(t) !== target))
         const folders = top.folders.filter((f) => canMoveFolder(f, target))
@@ -119,10 +123,10 @@ export function tilesetActions(data: DatabaseData) {
           if (!r.ok) return fail(r.error)
         }
         return items.length + folders.length === 0 ? ok : { ...ok, message: `Moved ${describeSelection({ items: items.map((t) => t.fileName), folders }, 'tileset')}.` }
-      }),
+      })),
     /** Deletes the tilesets and folders picked (the caller has checked the guard). */
     removeMany: (sel: LibrarySelection): Promise<Outcome> =>
-      ops.batch(async () => {
+      asOneStep('', () => ops.batch(async () => {
         const top = topLevelOnly(sel, (key) => folderOfTileset(tilesets.find((t) => t.fileName === key) ?? { folderPath: null }))
         for (const key of top.items) {
           const t = tilesets.find((x) => x.fileName === key)
@@ -135,7 +139,7 @@ export function tilesetActions(data: DatabaseData) {
           if (!r.ok) return fail(r.error)
         }
         return { ...ok, message: `Deleted ${describeSelection(top, 'tileset')}.` }
-      }),
+      })),
     remove: async (tileset: TilesetData): Promise<Outcome> => {
       const r = await ops.remove(orNull(folderOfTileset(tileset)), tileset.fileName)
       return r.ok ? { ...ok, message: `Deleted ${tileset.name}.` } : fail(r.error)

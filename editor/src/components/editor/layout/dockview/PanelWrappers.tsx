@@ -14,6 +14,7 @@ import { useSceneDocuments } from '@/lib/projectDocuments';
 import { getMapPanelId } from './types';
 import { SceneTree } from '@/components/editor/panels/SceneTree';
 import { CollisionPanel } from '@/components/editor/panels/CollisionPanel';
+import { HistoryPanel } from '@/components/editor/panels/HistoryPanel';
 import { PropertiesPanel } from '@/components/editor/panels/PropertiesPanel';
 import { ImagesPanel } from '@/components/editor/panels/ImagesPanel';
 import { TilesetsPanel } from '@/components/editor/panels/TilesetsPanel';
@@ -142,6 +143,15 @@ export function InspectorWrapper(_props: IDockviewPanelProps) {
     <div className="ed-side-body" data-testid="properties-scroll">
       <KeepScroll />
       <PropertiesPanel />
+    </div>
+  );
+}
+
+/** The steps that can be taken back (View menu › Panels › History). */
+export function HistoryWrapper(_props: IDockviewPanelProps) {
+  return (
+    <div className="ed-panel-body h-full overflow-y-auto" data-testid="history-panel">
+      <HistoryPanel />
     </div>
   );
 }
@@ -619,6 +629,7 @@ export const dockviewComponents = {
   terrains: TerrainsWrapper,
   patterns: PatternsWrapper,
   database: DatabaseWrapper,
+  history: HistoryWrapper,
   events: EventsWrapper,
   look: RetiredPanel,
 };

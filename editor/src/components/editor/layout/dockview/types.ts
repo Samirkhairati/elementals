@@ -2,6 +2,10 @@ export type PanelId =
   | 'maps'
   | 'layers'
   | 'canvas'
+  | 'inspector'
+  | 'images'
+  | 'collision'
+  | 'history'
   | 'tilesets'
   | 'preview'
   | 'activeSelection'
@@ -14,18 +18,24 @@ export interface PanelInfo {
   title: string;
   column: 'left' | 'center' | 'right';
   shortcut?: string;
+  /** What has to be selected for it to show (the right column follows the selection); absent = it can always be there. */
+  needs?: string;
 }
 
 export const ALL_PANELS: PanelInfo[] = [
-  { id: 'maps', title: 'Maps', column: 'left', shortcut: 'Alt+M' },
+  { id: 'maps', title: 'Scenes', column: 'left', shortcut: 'Alt+M' },
   { id: 'layers', title: 'Scene', column: 'left', shortcut: 'Alt+L' },
   { id: 'canvas', title: 'Canvas', column: 'center', shortcut: 'Alt+C' },
-  { id: 'tilesets', title: 'Tileset Browser', column: 'right', shortcut: 'Alt+T' },
-  { id: 'preview', title: 'Tileset Preview', column: 'right' },
-  { id: 'activeSelection', title: 'Active Selection', column: 'right' },
-  { id: 'terrains', title: 'Terrains', column: 'right' },
-  { id: 'patterns', title: 'Patterns', column: 'right' },
+  { id: 'inspector', title: 'Properties', column: 'right' },
+  { id: 'images', title: 'Graphics', column: 'right', needs: 'Select a Sprite' },
+  { id: 'collision', title: 'Collision', column: 'right', needs: 'Select a StaticBody or an Area' },
+  { id: 'tilesets', title: 'Tileset Browser', column: 'right', shortcut: 'Alt+T', needs: 'Select a TileMap and its Tiles tab' },
+  { id: 'preview', title: 'Tileset', column: 'right', needs: 'Select a TileMap and its Tiles tab' },
+  { id: 'activeSelection', title: 'Active Selection', column: 'right', needs: 'Select a TileMap and its Tiles tab' },
+  { id: 'terrains', title: 'Terrains', column: 'right', needs: 'Select a TileMap and its Terrains tab' },
+  { id: 'patterns', title: 'Patterns', column: 'right', needs: 'Select a TileMap and its Patterns tab' },
   // Opened on demand (menu / shortcut), not part of the default layout.
+  { id: 'history', title: 'History', column: 'left', shortcut: 'Alt+H' },
   { id: 'database', title: 'Database', column: 'right', shortcut: 'Alt+D' },
 ];
 
