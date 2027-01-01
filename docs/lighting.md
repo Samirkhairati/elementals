@@ -168,13 +168,24 @@ the settings' hour only shows in the editor. Without the clock the hour stays th
 5. **The light map** (above), then the picture: shadows as a dark blue, the light level times lamps and pools, the rays added on top.
 
 `shared/engine/shadowBody.ts` has the shadow rules without WebGL (`inShadow`, `heightAt`), for tests. In the Golden Forest (262 outlines, 3
-lamps, rays) all of it takes about 3.1 ms per frame on an Apple M3, about a third of it the rays.
+lamps, rays) all of it took about 3.1 ms per frame on an Apple M3, about a third of it the rays; that was before the rays lost their arrays
+and branches (below), which took a quarter off on a map of 75 outlines.
 
 What keeps it cheap, and should stay so:
 
 * Pictures that follow each other with the same texture are one draw (`pictureVertices`; what differs per picture is in its vertices).
 * Nothing is asked back from the graphics card in a frame (`gl.getParameter` of the scissor's box or the clear colour waits for it).
 * A pass over one lamp draws only the square it reaches.
+* No arrays and no branches in the inner loops of the rays (`BEAMS_FRAG`): the four rays around a pixel are the components of a `vec4`, and
+  `castAt` multiplies what lies beside the map away. What a pixel belongs to goes along in the rays' alpha (`THING`), so smoothing them
+  reads one texture, not two.
+* The same light twice is worked out once: `prepare` keeps its maps while `sameLight` holds and they cover the view, so a pan or zoom in the
+  editor only lays them over the picture again. The editor gives it the map as `room`: from the second step of a pan on more than the view
+  is worked out (`roomier`). Rays and clouds that move make every frame new.
+
+**Nothing may depend on where the view begins**, or shadows and rays jitter while the camera moves: the area is grown to a grid of the map
+(`steadyArea`: the pattern of the rays repeats every 8 x 4 texels), the cast maps' ground and the unit of their heights come in steps of 32
+(`CAST_STEP`, `castTop`).
 
 ## The Golden Forest
 

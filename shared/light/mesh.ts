@@ -33,6 +33,16 @@ export function intersect(a: Rect, b: Rect): Rect {
   return { x, y, width: Math.max(0, Math.min(right(a), right(b)) - x), height: Math.max(0, Math.min(bottom(a), bottom(b)) - y) };
 }
 
+/**
+ * `r` grown to whole steps of `dx` x `dy` counted from the map's corner. What is worked out per texel must fall on the same places of the
+ * map wherever the camera is, or it changes with every pixel the camera moves and the edges of shadows and rays jitter.
+ */
+export function onGrid(r: Rect, dx: number, dy: number): Rect {
+  const x = Math.floor(r.x / dx) * dx;
+  const y = Math.floor(r.y / dy) * dy;
+  return { x, y, width: Math.ceil(right(r) / dx) * dx - x, height: Math.ceil(bottom(r) / dy) * dy - y };
+}
+
 /** The box around some boxes; null around none. */
 export function boxAround(boxes: readonly Rect[]): Rect | null {
   if (boxes.length === 0) return null;
@@ -143,12 +153,16 @@ export interface CastPlan<P> {
   region: Rect;
   pictures: P[];
   boxes: ShadowBox[];
-  /** The highest point of any of them. */
+  /** At least the highest point of any of them (`castTop`). */
   top: number;
 }
 
 /** Room around the lookups for the soft edge, in map pixels. */
 export const SOFT_MARGIN = 24;
+/** The ground of a cast map and the heights in it come in these steps (map pixels), so they stay the same while the camera moves a little. */
+const CAST_STEP = 32;
+/** The unit of the heights in a cast map: the highest thing, in steps. */
+export const castTop = (heights: readonly number[]): number => Math.max(1, Math.ceil(Math.max(0, ...heights) / CAST_STEP)) * CAST_STEP;
 
 /**
  * What to draw so that the light along `dir` (ground moved per pixel of height) can be looked up from everything seen in `area`, and
@@ -165,12 +179,12 @@ export function castPlan<P extends ShadowPicture>(pictures: readonly P[], boxes:
   // The air above a pixel is `z` further down the picture's ground, and looks along the light from there.
   for (const z of [air, -behind]) if (z !== 0) for (const x of [area.x, right(area)]) for (const y of [area.y, bottom(area)]) points.push({ x: x + dir.x * z, y: y + (1 + dir.y) * z });
   const r = around(points);
-  const region: Rect = { x: r.x - SOFT_MARGIN, y: r.y - SOFT_MARGIN, width: r.width + 2 * SOFT_MARGIN, height: r.height + 2 * SOFT_MARGIN };
+  const region = onGrid({ x: r.x - SOFT_MARGIN, y: r.y - SOFT_MARGIN, width: r.width + 2 * SOFT_MARGIN, height: r.height + 2 * SOFT_MARGIN }, CAST_STEP, CAST_STEP);
   const casting = pictures.filter((o) => o.casts && overlaps(around(pictureShadow(o, dir)), region));
   const solid = boxes.filter((b) => {
     const polygon = shadowPolygon(b, dir);
     return polygon.length >= 3 && overlaps(around(polygon), region);
   });
   if (casting.length === 0 && solid.length === 0) return null;
-  return { region, pictures: casting, boxes: solid, top: Math.max(1, ...casting.map((o) => o.foot - o.top), ...solid.map(shadowBoxTop)) };
+  return { region, pictures: casting, boxes: solid, top: castTop([...casting.map((o) => o.foot - o.top), ...solid.map(shadowBoxTop)]) };
 }
