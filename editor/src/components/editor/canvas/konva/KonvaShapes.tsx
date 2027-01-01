@@ -34,6 +34,7 @@ import type { Rect as GeoRect } from '@/lib/entityVisuals'
 import { currentGrid } from '@/store/gridStore'
 import { polygonEditStore, usePolygonEdit } from '@/lib/polygonEditStore'
 import { setStageCursor } from '../canvasUtils'
+import { keepsArrows } from '@/lib/imageNudge'
 import { matchActions } from '@/lib/shortcuts'
 import { useBindings } from '@/store/shortcutStore'
 import { MOVE_CURSOR, PEN_CLOSE_CURSOR, TOOL_CURSORS } from '@/lib/toolCursors'
@@ -514,7 +515,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
       if (!shownRef.current) return
       if (e.key === 'Shift') setShiftDown(e.type === 'keydown')
       if (e.key === ' ') spaceDown.current = e.type === 'keydown'
-      if (e.type !== 'keydown' || isTyping(e.target)) return
+      if (e.type !== 'keydown' || isTyping(e.target) || (ARROWS[e.key] && keepsArrows(e.target))) return
       let handled = true
       const actions = matchActions(e, bindings)
       if (draft.length && actions.includes('edit.undo')) {

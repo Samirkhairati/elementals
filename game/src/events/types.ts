@@ -1,9 +1,12 @@
+import type { ScreenBurst, ScreenCover, UiMenu, UiMenuItem, UiMenuOptions } from "@shared/script/index.ts";
 import type { CommandTarget, CommonEvent, Facing, GraphNode, PluginCondition, RouteStep } from "@shared/engine/index.ts";
 import type { ConditionContext } from "./conditions";
 import type { Entity } from "@/ecs/Entity";
 import type { PlayHandle, PlayOptions, SpeedChange } from "@/sprites/animatorOps";
 import type { SoundGroup } from "@shared/audio.ts";
 import type { AppearancePersist } from "./AppearanceOverrides";
+import type { TextColorSpan, TextPause } from "@shared/text/codes.ts";
+import type { GameTexts } from "@/text/GameTexts";
 import type { GameFlags } from "./GameFlags";
 import type { Inventory } from "./Inventory";
 
@@ -22,15 +25,48 @@ export interface ChoicesRequest {
   allowCancel: boolean;
 }
 
+/** A text for the dialogue box, in the player's language and with its codes worked out (text/say.ts makes them). */
+export interface TextRequest {
+  speaker: string;
+  text: string;
+  speakerColor?: string;
+  portrait?: string;
+  colors?: TextColorSpan[];
+  pauses?: TextPause[];
+}
+
 /** Screen-facing services (dialogue box, choice menu, fades). Every call must settle when `signal` aborts. */
 export interface EventUI {
   /** Resolves when the player dismissed the text. */
-  showText(request: { speaker: string; text: string }, signal: AbortSignal): Promise<void>;
+  showText(request: TextRequest, signal: AbortSignal): Promise<void>;
   /** Resolves with the chosen option index, or -1 when cancelled. */
   showChoices(request: ChoicesRequest, signal: AbortSignal): Promise<number>;
   fadeScreen(mode: "in" | "out", ms: number, signal: AbortSignal): Promise<void>;
   shakeScreen(power: number, ms: number, signal: AbortSignal): Promise<void>;
+  /** Effects over everything, the windows included. */
+  readonly effects: ScreenService;
+  /** Opens a menu (`game.ui.menu`); it says by itself what was picked. */
+  openMenu(request: MenuRequest): MenuControl;
 }
+
+export interface ScreenService {
+  readonly covered: boolean;
+  /** Covers the screen ("out") or opens it again ("in"). */
+  wipe(mode: "in" | "out", kind: ScreenCover, ms: number, color: string, signal?: AbortSignal): Promise<void>;
+  flash(color: string, ms: number, signal?: AbortSignal): Promise<void>;
+  /** The windows alone; `shakeScreen` is the map's. */
+  shake(power: number, ms: number, signal?: AbortSignal): Promise<void>;
+  burst(burst: ScreenBurst): void;
+}
+
+export interface MenuRequest {
+  items: readonly UiMenuItem[];
+  options: UiMenuOptions;
+  /** Once, when it closes: the row picked, or null. */
+  onClose(index: number | null): void;
+}
+
+export type MenuControl = Omit<UiMenu, "result">;
 
 /** Time source driven by the game loop (so events pause and test deterministically). */
 export interface EventClock {
@@ -201,6 +237,8 @@ export interface EventContext {
   flags: GameFlags;
   inventory: Inventory;
   ui: EventUI;
+  /** The dialogues, speakers and translations. */
+  texts: GameTexts;
   clock: EventClock;
   ops: EntityOps;
   maps: MapService;

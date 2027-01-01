@@ -371,6 +371,7 @@ export class EventInterpreter implements DebugRun {
       random: () => ctx.random(),
       input: (name) => frame.args[name],
       tileData: (col, row, name) => ctx.maps.tileData?.(col, row, name),
+      translate: (text) => ctx.texts.inline(text),
     };
   }
 

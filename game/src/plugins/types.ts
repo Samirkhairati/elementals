@@ -8,7 +8,7 @@ import type { System } from "@/ecs/System";
 import type { ConditionContext } from "@/events/conditions";
 import type { GameFlags } from "@/events/GameFlags";
 import type { Inventory } from "@/events/Inventory";
-import type { CommandHandler } from "@/events/types";
+import type { CommandHandler, EventUI } from "@/events/types";
 import type { FireOptions } from "@/events/TriggerSystem";
 import type { PluginComponentExpander } from "@/ecs/pluginComponents";
 import type { PluginControllerExpander } from "@/ecs/pluginControllers";
@@ -180,6 +180,8 @@ export interface GamePluginContext {
    */
   run(type: string, params?: Record<string, unknown>, options?: PluginRunOptions): Promise<boolean>;
   readonly scenes: PluginScenes;
+  /** Effects over the whole screen, and menus in the game's theme that hold the map or let it run on (docs/ui.md). */
+  readonly ui: Pick<EventUI, "effects" | "openMenu">;
   readonly bus: PluginBus;
   /**
    * Whether a character can step onto the tile (`col`, `row`): the map's collision and the bodies there (`mover` itself never
@@ -190,6 +192,8 @@ export interface GamePluginContext {
   terrainAt(col: number, row: number): string;
   /** The project's scripts, through hooks. */
   readonly scripts: PluginScripts;
+  /** One of the plugin's own texts (its manifest's `texts`) in the player's language, with `{name}` filled in from `values`. */
+  text(id: string, values?: Readonly<Record<string, string | number>>): string;
   /** Offers an API to other plugins as `<pluginId>.<name>`. */
   provide<T>(name: string, api: T): void;
   /** An API another plugin provided (`<pluginId>.<name>`), when that plugin is enabled and was set up first. */

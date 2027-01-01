@@ -175,7 +175,9 @@ mover?)`, `terrainAt(col, row)` (the loaded map's terrain kind, `''` = none), `s
 `ctx.scenes.add(key, SceneClass)` or `ctx.scenes.add(key, { load: () => import('./MyScene').then((m) => m.MyScene) })` (loaded
 the first time it runs, so the plugin's module does not import Phaser and its tests run in Node), then `await ctx.scenes.run(key,
 data, signal)` pauses the map, locks input, runs the scene and resolves with what it passes to `data.finish(result)`. That is how
-`creatures.startBattle` runs a battle and takes its `won` / `lost` branch.
+`creatures.startBattle` runs a battle and takes its `won` / `lost` branch. Windows, lists and bars of a scene are the blocks of
+`game/src/ui/blocks.ts`, in the player's theme; `ctx.ui.openMenu` and `ctx.ui.effects` open a menu and cover, flash or shake the screen
+without a scene (docs/ui.md).
 
 ## Scripts: script API and hooks
 

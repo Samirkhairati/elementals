@@ -1,3 +1,4 @@
+import { normalizeThemes } from '../../../shared/uiTheme'
 import { describe, expect, it, vi } from 'vitest'
 import { componentsOfEntity } from '../../../shared/sceneEntity'
 import type { CharacterDef } from '../../../shared/engine/characters'
@@ -103,4 +104,11 @@ describe('safe rename and delete', () => {
     expect(deleteGuard(refs, 'objects/chest').references.length).toBeGreaterThan(0)
     expect(deleteGuard(refs, 'objects/box')).toMatchObject({ allowed: true, references: [] })
   })
+})
+
+it('pictures of the UI themes count as used', () => {
+  const [theme] = normalizeThemes([{ id: 'pixel', name: 'Pixel', frames: { window: { kind: 'cut', picture: 'ui/w.png' }, choice: { kind: 'cut', picture: 'ui/w.png' } }, cursorPicture: 'ui/arrow.png' }])
+  const refs = buildProjectReferences([], chars, [], [theme])
+  expect(refs.of({ table: 'graphic', id: 'ui/w.png' }).map((r) => r.label)).toEqual(['Game Settings › Windows › Pixel'])
+  expect(refs.counts('graphic')['ui/arrow.png']).toBe(1)
 })

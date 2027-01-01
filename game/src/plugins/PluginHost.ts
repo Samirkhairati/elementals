@@ -1,5 +1,5 @@
 import { TILE_SIZE, commandsToGraph, createCommand, getCommandDef, type PluginCondition } from "@shared/engine/index.ts";
-import { buildPluginBundle, findHook, findManifest, pluginAutoloadsOf, pluginOfName, pluginScriptId, readPluginBundle, type PluginBundle, type PluginBundleEntry, type PluginManifest, type PluginRecord } from "@shared/plugins/index.ts";
+import { buildPluginBundle, collectionKey, findHook, findManifest, pluginAutoloadsOf, pluginOfName, pluginScriptId, readPluginBundle, type PluginBundle, type PluginBundleEntry, type PluginManifest, type PluginRecord } from "@shared/plugins/index.ts";
 import type { World } from "@/ecs/World";
 import type { System } from "@/ecs/System";
 import type { ConditionContext } from "@/events/conditions";
@@ -15,6 +15,8 @@ import type { ScriptDef } from "@shared/script/index.ts";
 import type { GamePlugin, GamePluginContext, GamePluginInstance, PluginBus, PluginGraphics, PluginNodeInstance, PluginScenes } from "./types";
 import { entitiesById } from "@/ecs/systems/ParentFollowSystem";
 import { isRecord } from "@shared/engine/util.ts";
+import { pluginTextKey } from "@shared/text/languages.ts";
+import type { GameTexts } from "@/text/GameTexts";
 import type { ExportedPluginNode } from "@shared/plugins/index.ts";
 
 export interface PluginHostOptions {
@@ -22,13 +24,15 @@ export interface PluginHostOptions {
   plugins: readonly GamePlugin[];
   /** The raw `data/plugins.json`; null or unreadable = the plugins that are on by default, with no records. */
   bundle: unknown;
+  /** The translations records and the plugins' own texts are read through; none = as written. */
+  texts?: GameTexts;
   warn?: (message: string) => void;
 }
 
 /** What the game hands the host when the Game scene starts. */
 export interface PluginHostPorts {
   world: World;
-  runtime: Pick<EventRuntime, "flags" | "inventory" | "markDirty" | "setPluginConditions" | "runGraph">;
+  runtime: Pick<EventRuntime, "flags" | "inventory" | "ui" | "markDirty" | "setPluginConditions" | "runGraph">;
   scenes: PluginScenes;
   bus: PluginBus;
   /** The map's walkability (SpatialSystem.isWalkable, map pixels); none = everything is walkable. */
@@ -79,6 +83,7 @@ interface Active {
 export class PluginHost {
   private readonly manifests: readonly PluginManifest[];
   private readonly plugins: readonly GamePlugin[];
+  private readonly texts: GameTexts | null;
   private readonly warnFn: (message: string) => void;
   /** What the project enables, dependencies first. */
   public readonly bundle: PluginBundle;
@@ -98,6 +103,7 @@ export class PluginHost {
   constructor(options: PluginHostOptions) {
     this.manifests = options.manifests;
     this.plugins = options.plugins;
+    this.texts = options.texts ?? null;
     this.warnFn = options.warn ?? ((m) => console.warn(m));
     this.bundle = readPluginBundle(options.bundle, this.manifests) ?? buildPluginBundle(null, {}, this.manifests);
   }
@@ -120,7 +126,14 @@ export class PluginHost {
   public collection(key: string): readonly PluginRecord[] | undefined {
     const owner = pluginOfName(key);
     const entry = owner ? this.active.find((a) => a.id === owner)?.entry : undefined;
-    return entry?.collections[key.slice((owner ?? "").length + 1)];
+    return entry && this.translated(entry, key.slice((owner ?? "").length + 1));
+  }
+
+  /** The records of one of `entry`'s collections with what the player reads in the player's language. */
+  private translated(entry: PluginBundleEntry, collection: string): readonly PluginRecord[] | undefined {
+    const records = entry.collections[collection];
+    const def = this.manifests.find((m) => m.id === entry.id)?.collections?.find((c) => c.id === collection);
+    return records && def && this.texts ? this.texts.table(collectionKey(entry.id, collection), def.fields, records) : records;
   }
 
   /** The scripts of the running plugins by id (`<pluginId>:<name>`). */
@@ -385,9 +398,9 @@ export class PluginHost {
   private contextFor(manifest: PluginManifest, entry: PluginBundleEntry, ports: PluginHostPorts): GamePluginContext {
     const collection = (id: string): readonly PluginRecord[] => {
       const owner = pluginOfName(id);
-      if (!owner) return entry.collections[id] ?? [];
+      if (!owner) return this.translated(entry, id) ?? [];
       const other = this.bundle.plugins.find((p) => p.id === owner);
-      return other?.collections[id.slice(owner.length + 1)] ?? [];
+      return (other && this.translated(other, id.slice(owner.length + 1))) ?? [];
     };
     const prefix = `${manifest.id}.`;
     return {
@@ -415,6 +428,7 @@ export class PluginHost {
         return result === "completed";
       },
       scenes: ports.scenes,
+      ui: ports.runtime.ui,
       walkable: (col, row, mover) => ports.spatial?.isWalkable(col * TILE_SIZE + TILE_SIZE / 2, (row + 1) * TILE_SIZE, mover, ports.world) ?? true,
       terrainAt: (col, row) => ports.spatial?.terrainKindAt?.(col, row) ?? "",
       bus: {
@@ -431,6 +445,13 @@ export class PluginHost {
       },
       provide: (name, api) => {
         this.services.set(name.startsWith(prefix) ? name : `${prefix}${name}`, api);
+      },
+      text: (id, values = {}) => {
+        const key = pluginTextKey(manifest.id, id);
+        const source = manifest.texts?.[id];
+        if (source === undefined) this.warnOnce(`text:${key}`, `[Plugins] "${manifest.id}" has no text "${id}" in its manifest`);
+        const text = this.texts?.translate(key, source ?? id) ?? source ?? id;
+        return text.replace(/\{([A-Za-z]+)\}/g, (all, name: string) => (Object.hasOwn(values, name) ? String(values[name]) : all));
       },
       use: <T,>(name: string) => this.services.get(name) as T | undefined,
       warn: (m) => this.warn(`[${manifest.id}] ${m}`),

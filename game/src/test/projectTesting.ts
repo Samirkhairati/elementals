@@ -36,6 +36,9 @@ const settingsFiles = import.meta.glob("../../../project/game-settings.json", { 
 // The scenes `game.spawn` and Spawn Scene reach: what the game spawns, data/scenes/<id>.json (written by `npm run assets:sync`).
 const sceneFiles = import.meta.glob("../../public/data/scenes/**/*.json", { eager: true, import: "default" });
 
+// The dialogues and speakers `game.dialogue` and Show Dialogue play: the synced copy as well.
+const textFiles = import.meta.glob("../../public/data/texts.json", { eager: true, import: "default" });
+
 const SCRIPTS_DIR = "/project/scripts/";
 
 /** The project's script, resource and pack definitions (ids as the game gives them: the path below project/scripts). */
@@ -96,6 +99,7 @@ export async function scriptTest(options: Testing.ScriptTestOptions = {}): Promi
   const terrain = options.terrain ?? {};
   const rig = makeScriptRig({ scripts, autoloads, packs, resources, manual: true, wall: (c, r) => walls.has(`${c},${r}`), terrain: (c, r) => terrain[`${c},${r}`] ?? "" });
   live.add(rig);
+  rig.texts.load(Object.values(textFiles)[0]);
   for (const raw of Object.values(sceneFiles)) {
     const scene = readSceneFile(raw);
     if (scene) rig.scenes[scene.id] = scene.entities;

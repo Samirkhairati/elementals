@@ -8,12 +8,22 @@ import { sunSettingsOf } from '../../../shared/light/frame'
 import type { LightProps } from '../../../shared/engine/types'
 import { defaultGameSettings, normalizeGameSettings, viewSizeForTiles, type GameSettings, type SunSettings } from '../../../shared/gameSettings'
 import type { InputAction } from '../../../shared/inputMap'
+import { DEFAULT_LANGUAGES, type Language } from '../../../shared/text/languages'
+import { CLASSIC_THEME, themeById, type UiTheme } from '../../../shared/uiTheme'
+import { renameThemePictures } from './uiThemeEdit'
 import { profileHour } from '../../../shared/timeProfiles'
 import { getLookLibrary, subscribeLookLibrary } from './look/lookLibrary'
 import { getLookView, subscribeLookView } from './look/lookView'
 
 let view = viewSizeForTiles(defaultGameSettings().display.visibleTilesX)
 let playerScene = defaultGameSettings().player.scene
+/** The languages of the game (Languages; the first is the author's) and the name `{player}` stands for. */
+let languages: readonly Language[] = DEFAULT_LANGUAGES
+let playerName = defaultGameSettings().player.name
+/** The theme the game's windows start with (Windows). */
+let uiTheme: UiTheme = CLASSIC_THEME
+/** The project's own themes (without Classic). */
+let uiThemes: readonly UiTheme[] = []
 /** null until the settings were read. */
 let inputMap: readonly InputAction[] | null = null
 /** The sun's settings and the hour the shadows are drawn for: the one being previewed, the map's own, the time profile's in view or the settings'. */
@@ -53,6 +63,23 @@ export function noteGameSettings(settings: GameSettings): void {
     inputMap = settings.controls.actions
     changed = true
   }
+  if (JSON.stringify(settings.text.languages) !== JSON.stringify(languages)) {
+    languages = settings.text.languages
+    changed = true
+  }
+  const theme = themeById(settings.ui, settings.ui.theme)
+  if (JSON.stringify(theme) !== JSON.stringify(uiTheme)) {
+    uiTheme = theme
+    changed = true
+  }
+  if (JSON.stringify(settings.ui.themes) !== JSON.stringify(uiThemes)) {
+    uiThemes = settings.ui.themes
+    changed = true
+  }
+  if (settings.player.name !== playerName) {
+    playerName = settings.player.name
+    changed = true
+  }
   if (JSON.stringify(settings.sun) !== JSON.stringify(sunSettings)) {
     sunSettings = settings.sun
     sun = sunNow()
@@ -60,6 +87,9 @@ export function noteGameSettings(settings: GameSettings): void {
   }
   if (changed) for (const l of listeners) l()
 }
+
+export const gameLanguages = (): readonly Language[] => languages
+export const gamePlayerName = (): string => playerName
 
 export const sunPreview = (): SunPreview => sun
 
@@ -119,6 +149,38 @@ export function useGamePlayerScene(): string {
   return useSyncExternalStore(subscribe, gamePlayerScene)
 }
 
+/** The theme of the game's windows, read from the settings on first use and kept current when they are saved. */
+export function useGameUiTheme(): UiTheme {
+  useEffect(() => {
+    void loadGameView()
+  }, [])
+  return useSyncExternalStore(subscribe, () => uiTheme)
+}
+
+/** The project's own themes, kept current the same way. */
+export function useGameUiThemes(): readonly UiTheme[] {
+  useEffect(() => {
+    void loadGameView()
+  }, [])
+  return useSyncExternalStore(subscribe, () => uiThemes)
+}
+
+/** Graphics got other ids: the themes that draw with them follow. Returns why that could not be saved ('' = done, or nothing to do). */
+export async function moveThemePictures(changes: readonly { from: string; to: string }[]): Promise<string> {
+  const api = window.electronAPI
+  if (!api?.getGameSettings || !api.saveGameSettings || changes.length === 0) return ''
+  const read = await api.getGameSettings()
+  if (!read.success) return read.error
+  const settings = normalizeGameSettings(read.settings)
+  const themes = renameThemePictures(settings.ui.themes, changes)
+  if (themes === settings.ui.themes) return ''
+  const next = { ...settings, ui: { ...settings.ui, themes: [...themes] } }
+  const saved = await api.saveGameSettings(next)
+  if (!saved.success) return saved.error
+  noteGameSettings(next)
+  return ''
+}
+
 /** The Input Map, read from the settings on first use and kept current when they are saved; null until then. */
 export function useGameInputMap(): readonly InputAction[] | null {
   useEffect(() => {
@@ -133,4 +195,20 @@ export function useSunPreview(): SunPreview {
     void loadGameView()
   }, [])
   return useSyncExternalStore(subscribe, sunPreview)
+}
+
+/** The languages of the game, the author's first, kept current when the settings are saved. */
+export function useGameLanguages(): readonly Language[] {
+  useEffect(() => {
+    void loadGameView()
+  }, [])
+  return useSyncExternalStore(subscribe, gameLanguages)
+}
+
+/** The player's name of the settings. */
+export function useGamePlayerName(): string {
+  useEffect(() => {
+    void loadGameView()
+  }, [])
+  return useSyncExternalStore(subscribe, gamePlayerName)
 }

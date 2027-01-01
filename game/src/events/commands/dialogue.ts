@@ -1,6 +1,7 @@
 import type { ChoiceOption } from "@shared/engine/index.ts";
 import { registerCommandHandler } from "./registry";
 import { str, type Params } from "./params";
+import { eventTextScope, inlineText, playDialogue, textRequest } from "@/text/say";
 
 function choiceOptions(p: Params): ChoiceOption[] {
   if (!Array.isArray(p.options)) return [];
@@ -19,7 +20,19 @@ registerCommandHandler("showText", async (cmd, rt) => {
   const text = str(cmd.params, "text");
   const speaker = str(cmd.params, "speaker").trim();
   if (text.trim() === "" && speaker === "") return;
-  await rt.guard(rt.ctx.ui.showText({ speaker, text }, rt.signal));
+  await rt.guard(rt.ctx.ui.showText(textRequest(eventTextScope(rt.ctx), speaker, rt.ctx.texts.inline(text, str(cmd.params, "context"))), rt.signal));
+});
+
+/** showDialogue: plays a dialogue of the database; its choices are the node's outputs. A missing one is skipped with a warning. */
+registerCommandHandler("showDialogue", async (cmd, rt) => {
+  const id = str(cmd.params, "dialogue");
+  const dialogue = rt.ctx.texts.dialogue(id);
+  if (!dialogue) {
+    rt.ctx.warn(id ? `[Event] Show Dialogue: there is no dialogue "${id}"; skipped` : "[Event] Show Dialogue has no dialogue; skipped");
+    return;
+  }
+  const choice = await rt.guard(playDialogue(eventTextScope(rt.ctx), dialogue, rt.signal));
+  if (choice !== null) return { port: choice };
 });
 
 /**
@@ -37,7 +50,9 @@ registerCommandHandler("showChoices", async (cmd, rt) => {
   }
   const cancel = str(cmd.params, "cancel", "none");
   const allowCancel = cancel === "last" || cancel === "branch";
-  const index = await rt.guard(rt.ctx.ui.showChoices({ options: options.map((o) => o.label), allowCancel }, rt.signal));
+  const scope = eventTextScope(rt.ctx);
+  const note = str(cmd.params, "context");
+  const index = await rt.guard(rt.ctx.ui.showChoices({ options: options.map((o) => inlineText(scope, o.label, note)), allowCancel }, rt.signal));
 
   if (index >= 0 && index < options.length) return { port: options[index].id };
   if (cancel === "last") return { port: options[options.length - 1].id };

@@ -24,9 +24,13 @@ import { findConditionDef, pluginOfName } from '../plugins/registry.ts';
 import { findScriptConditionDef } from '../script/registry.ts';
 import { SCRIPT_NODE_PREFIX } from '../script/graph.ts';
 import { CLOCK_PROFILE } from '../timeProfiles.ts';
+import { DIALOGUE_CANCEL, loadedDialogue } from '../text/dialogues.ts';
 import { VAR_TYPE_LABELS, coerceVarValue, isVarPosition, normalizeVarRef, opsOfType, sameVarValue, varItemOf, varRefLabel, varValueText } from './variables.ts';
 
 /** The most times a Repeat runs. */
+/** The ways Fade Screen and `game.screen` close the whole screen (`ScreenCover`, shared/script/types.ts). */
+export const SCREEN_COVERS = ['fade', 'circle', 'bars', 'blinds', 'tiles'] as const
+
 export const MAX_REPEAT = 10000;
 
 /** A Sequence's / Parallel's number of outputs, kept within its range. */
@@ -38,6 +42,16 @@ import type { VarType, VarValue } from './variables.ts';
 
 /** What a value of each variable type is called in a problem ("Value: must be a number"). */
 const VAR_VALUE_WORDS: Record<VarType, string> = { bool: 'on or off', number: 'a number', text: 'text', stage: 'a value of the stage', enum: 'one of its values', node: 'a node', position: 'a position', list: 'a list' };
+
+/** Show Text and Show Choices: tells two places with the same words apart for translators (shared/text/languages.ts `inlineKey`). */
+const TRANSLATION_NOTE: FieldDef = {
+  key: 'context',
+  label: 'Translation note',
+  kind: 'text',
+  bindable: false,
+  placeholder: 'the direction, not "correct"',
+  help: 'Only for translators. The same words everywhere share one translation; with a note they get one of their own here.',
+};
 
 // ── summary helpers ─────────────────────────────────────────────────────────────────────────────
 
@@ -177,17 +191,44 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     description: 'Show a dialogue box and wait for the player to dismiss it.',
     icon: 'message-square',
     params: [
-      { key: 'speaker', label: 'Speaker', kind: 'text', placeholder: 'Optional name shown above the text' },
-      { key: 'text', label: 'Text', kind: 'textarea', required: true, placeholder: 'What is said...' },
+      { key: 'speaker', label: 'Speaker', kind: 'speaker', translate: true, placeholder: 'Optional name shown above the text', help: 'A speaker of Database › Speakers (with a portrait and a colour) or any name typed in.' },
+      { key: 'text', label: 'Text', kind: 'textarea', translate: true, required: true, placeholder: 'What is said...', help: 'Codes: {player}, {var:coins}, {color:red}...{/color}, {pause:500}.' },
+      TRANSLATION_NOTE,
     ],
     defaultParams: { speaker: '', text: '' },
     yields: true,
     status: 'implemented',
-    summarize: (p) => {
+    summarize: (p, ctx) => {
       const text = trunc(str(p.text));
-      const speaker = str(p.speaker).trim();
+      const ref = str(p.speaker).trim();
+      const speaker = ctx?.speakerName?.(ref) ?? ref;
       if (!text) return speaker ? `${speaker}: (empty)` : '(empty text)';
       return speaker ? `${speaker}: "${text}"` : `"${text}"`;
+    },
+  }),
+  showDialogue: def({
+    type: 'showDialogue',
+    label: 'Show Dialogue',
+    category: 'dialogue',
+    description: 'Plays a dialogue of the database: its lines, then its choices. Each choice is an output of this node.',
+    icon: 'messages-square',
+    params: [{ key: 'dialogue', label: 'Dialogue', kind: 'dialogue', required: true, bindable: false }],
+    defaultParams: { dialogue: '' },
+    // The choices are the dialogue's own (Database › Dialogues), not kept in the node.
+    branchesFor: (p) => {
+      const dialogue = loadedDialogue(p.dialogue);
+      if (!dialogue || dialogue.choices.length === 0) return [];
+      return [...dialogue.choices.map((c) => ({ id: c.id, label: c.label || c.id })), ...(dialogue.cancel ? [{ id: DIALOGUE_CANCEL, label: 'Cancelled' }] : [])];
+    },
+    yields: true,
+    status: 'implemented',
+    summarize: (p, ctx) => {
+      const id = str(p.dialogue);
+      if (!id) return '(no dialogue)';
+      const dialogue = loadedDialogue(id);
+      const name = ctx?.dialogueName?.(id) ?? dialogue?.name ?? id;
+      const first = trunc(dialogue?.lines[0]?.text ?? '');
+      return first ? `${name}: "${first}"` : name;
     },
   }),
   showChoices: def({
@@ -197,7 +238,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     description: 'Let the player pick one option; each option has its own commands.',
     icon: 'list',
     params: [
-      { key: 'options', label: 'Options', kind: 'choices', required: true, help: 'Each option becomes a branch of commands.' },
+      { key: 'options', label: 'Options', kind: 'choices', translate: true, required: true, help: 'Each option becomes a branch of commands.' },
       {
         key: 'cancel',
         label: 'When cancelled',
@@ -205,6 +246,7 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
         options: opts(['none', 'Cannot cancel'], ['last', 'Choose the last option'], ['branch', 'Run the Cancel branch']),
         help: 'What happens when the player presses the cancel key.',
       },
+      TRANSLATION_NOTE,
     ],
     defaultParams: {
       options: [
@@ -773,28 +815,36 @@ const CORE_COMMANDS: Record<string, CommandDef> = {
     type: 'fadeScreen',
     label: 'Fade Screen',
     category: 'map',
-    description: 'Fade the screen to black or back in.',
+    description: 'Close the screen to black or open it again: the map alone, or everything with its windows.',
     icon: 'sunset',
     params: [
       { key: 'mode', label: 'Mode', kind: 'select', options: opts(['out', 'Fade out (to black)'], ['in', 'Fade in']) },
+      {
+        key: 'style',
+        label: 'Style',
+        kind: 'select',
+        options: opts(['', 'The map fades, windows stay'], ['fade', 'Everything fades'], ['circle', 'Circle'], ['bars', 'Bars from both sides'], ['blinds', 'Blinds'], ['tiles', 'Small squares']),
+        help: 'All but the first cover the windows too. Use the same kind to fade in again.',
+      },
       { key: 'ms', label: 'Duration', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 50 },
     ],
-    defaultParams: { mode: 'out', ms: 400 },
+    defaultParams: { mode: 'out', style: '', ms: 400 },
     yields: true,
     status: 'implemented',
-    summarize: (p) => `Fade ${p.mode === 'in' ? 'in' : 'out'} (${num(p.ms)} ms)`,
+    summarize: (p) => `Fade ${p.mode === 'in' ? 'in' : 'out'}${p.style ? ` (${str(p.style)}, windows too)` : ''} (${num(p.ms)} ms)`,
   }),
   shakeScreen: def({
     type: 'shakeScreen',
     label: 'Shake Screen',
     category: 'map',
-    description: 'Shake the camera.',
+    description: 'Shake the map, or the map and the windows.',
     icon: 'vibrate',
     params: [
       { key: 'power', label: 'Power', kind: 'number', min: 1, max: 10, step: 1 },
       { key: 'ms', label: 'Duration', kind: 'number', unit: 'ms', min: 0, max: 10000, step: 50 },
+      { key: 'windows', label: 'Windows too', kind: 'boolean' },
     ],
-    defaultParams: { power: 3, ms: 500 },
+    defaultParams: { power: 3, ms: 500, windows: false },
     yields: true,
     status: 'implemented',
     summarize: (p) => `Shake screen (power ${num(p.power, 3)}, ${num(p.ms)} ms)`,
@@ -1513,11 +1563,12 @@ function validateField(field: FieldDef, params: Record<string, unknown>, ctx: Va
     case 'variable':
     case 'stage':
     case 'commonEvent':
+    case 'dialogue':
     case 'map':
     case 'sprite':
     case 'character': {
       if (typeof v !== 'string') return bad('must be an id');
-      const lists = { switch: ctx.switchIds, variable: ctx.variableIds, stage: ctx.stageIds, commonEvent: ctx.commonIds, map: ctx.mapIds, sprite: ctx.spriteIds, character: ctx.spriteIds };
+      const lists = { switch: ctx.switchIds, variable: ctx.variableIds, stage: ctx.stageIds, commonEvent: ctx.commonIds, dialogue: ctx.dialogueIds, map: ctx.mapIds, sprite: ctx.spriteIds, character: ctx.spriteIds };
       const list = lists[field.kind];
       const code = field.kind === 'commonEvent' ? 'dangling-common' : field.kind === 'character' ? 'unknown-character' : `dangling-${field.kind}`;
       const what = field.kind === 'character' ? 'sprite' : field.kind;

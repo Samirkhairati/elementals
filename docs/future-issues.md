@@ -203,3 +203,10 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **Traversal, known limits** (docs/traversal-plan.md): pathfinding (Go to tile, AI) knows slopes, ledges, climbs and bridges only in part;
   followers stop at ledges; the still maps of a group carry no tile movement or bridge levels; a climb that ends on a deck counts as on the
   ground; a climbable wall's Needs is for the player only, and others always start a climb by walking into it.
+- **Texts that are not translated** (docs/dialogues.md "Limits"): lists of texts in plugin records, texts in scripts' code and props, map names in the
+  game menu. Collecting them needs a kind for the field or a call (`game.text('…')`) the sync can find.
+- **The Translations page draws 150 rows at a time**: fine for thousands of texts, but every keystroke counts the status of all of them. With
+  tens of thousands, count per row that changed.
+- **Other scripts than Latin** need another font, and one per language: `UI_FONT` is one bitmap font drawn at boot.
+- **The bitmap font's ink is the theme's at boot** (docs/ui.md): texts drawn in the canvas (not the windows) keep their colour when the player picks
+  another theme until the game is loaded again.

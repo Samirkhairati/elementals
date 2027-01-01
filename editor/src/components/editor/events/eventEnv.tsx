@@ -4,6 +4,8 @@
 
 import type { FunctionParam } from '../../../../../shared/engine/common'
 import type { PinType } from '../../../../../shared/engine/types'
+import type { Dialogue, Speaker } from '../../../../../shared/text/dialogues'
+import { useTexts } from '@/lib/textProject'
 import { nodeVarsWithScripts } from '@/lib/scriptVars'
 import { useSceneLibrary } from '@/lib/sceneLibrary'
 import React, { createContext, useContext, useMemo } from 'react'
@@ -35,6 +37,9 @@ export interface EventEnv {
   /** What the warp tile picker needs to draw a map; hosts without it (tests) show no preview. */
   mapPreview?: { getMap: (id: string) => MapData | undefined; tilesets: TilesetData[]; /** Sprites and pictures by `imagePickKey`, so placed pictures are drawn. */ spriteAssets?: Record<string, SpriteAssetInfo> }
   sprites: { id: string; name: string; kind: SpriteKind }[]
+  /** The project's dialogues and speakers (Show Dialogue, who says a text); undefined = not known, nothing is flagged missing. */
+  dialogues?: readonly Dialogue[]
+  speakers?: readonly Speaker[]
   /** Common events of the project (`callCommonEvent` targets). */
   commonEvents?: { id: string; name: string; params?: FunctionParam[]; returns?: PinType }[]
   /** Signal names known on the active map (built-in, sent and heard); without it the pickers offer the built-in ones. */
@@ -176,6 +181,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
   const scripts = useScriptProject()
   const sceneLibrary = useSceneLibrary()
   const soundIds = knownSoundIds(useAudioProject())
+  const texts = useTexts()
   const playerSceneId = useGamePlayerScene()
   const inputMap = useGameInputMap()
   const inputActions = useMemo(() => inputMap?.map((a) => a.name), [inputMap])
@@ -250,6 +256,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       addArea: () => c.addAreaOf(entityId),
       commonEvents: (c.commonEvents ?? []).map((e) => ({ id: e.id, name: e.name, ...(e.params ? { params: e.params } : {}), ...(e.returns ? { returns: e.returns } : {}) })),
       scenes: sceneList,
+      ...(texts.loaded ? { dialogues: texts.dialogues, speakers: texts.speakers } : {}),
       addSwitch: (name) => c.addSwitch(name),
       addVariable: (name) => c.addVariable(name),
       addStage: (name) => c.addStage(name),
@@ -269,6 +276,6 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       ...(soundIds ? { soundIds } : {}),
       entityScripts: Object.fromEntries(c.entities.flatMap((e) => (typeof e.components.Script?.script === 'string' && e.components.Script.script ? [[e.id, e.components.Script.script as string]] : []))),
     }
-  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info, sceneList, mapScenes, playerComponents, inputActions, soundIds])
+  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info, sceneList, mapScenes, playerComponents, inputActions, soundIds, texts.loaded, texts.dialogues, texts.speakers])
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

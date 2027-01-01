@@ -1,5 +1,6 @@
 import type { Scene } from "phaser";
 import { gameState } from "@/core/GameState";
+import { captureWhilePaused } from "@/input/keyCapture";
 import { EventBus } from "@/utils/EventBus";
 import type { PluginBus, PluginScenes } from "./types";
 
@@ -25,12 +26,14 @@ export function phaserScenes(host: Scene): PluginScenes {
       if (signal?.aborted) return undefined;
       return new Promise((resolve) => {
         const release = gameState.lockInput(`scene:${key}`);
+        const endKeys = captureWhilePaused();
         let done = false;
         const finish = (result?: unknown) => {
           if (done) return;
           done = true;
           host.scene.stop(key);
           host.scene.resume();
+          endKeys();
           release();
           resolve(result);
         };

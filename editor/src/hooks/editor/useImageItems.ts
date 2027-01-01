@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { imagePickName, type ImagePick } from '@/lib/graphicAssets'
-import { ARROW_DELTAS, nudgeStep } from '@/lib/imageNudge'
+import { ARROW_DELTAS, keepsArrows, nudgeStep } from '@/lib/imageNudge'
 import { movePictureStep, patchNode, setYSort } from '@/lib/sceneOps'
 import { hostOf, lockedNode, pictureLocked, sceneIndex, shown } from '@/lib/sceneIndex'
 import { insertNode, findNode, isBranch, type PictureNode, type SceneNode } from '../../../../shared/sceneTree'
@@ -113,8 +113,7 @@ export function useImageItems(tree: SceneTreeApi) {
       const delta = ARROW_DELTAS[e.key]
       const { view: v, pendingImage: placing } = nudgeRef.current
       if (!delta || e.ctrlKey || e.metaKey || e.altKey || placing || !v.selectedImageId) return
-      const target = e.target as HTMLElement | null
-      if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="slider"]')) return
+      if (keepsArrows(e.target)) return
       const index = getIndex()
       const node = index.byId.get(v.selectedImageId)?.node
       if (node?.type !== 'picture' || pictureLocked(index, node.id) || !shown(index, node.id)) return

@@ -8,8 +8,9 @@
 //     Repeat, Sequence, Parallel, functions (the common event datalab-tip), the graph debugger.
 //   Row F: items, a loop made with a wire back and an End, enum variables and stages, changing how a character looks, animations,
 //     position variables, logic.
+//   The hall: dialogues of the database (Show Dialogue with choices, one line each time), a speaker with a portrait, text codes.
 //
-//   node scripts/demos/events.mjs          writes the map, the common event, the switch and the stage it uses, the Pokécentre's pads
+//   node scripts/demos/events.mjs          writes the map, the common event, the dialogues, the switch, the variable and the stage it uses, the Pokécentre's pads
 //   node scripts/demos/events.mjs --check  only says whether they are up to date
 //
 // Run it with no editor open on project/ (the editor autosaves the maps it has open). It rewrites the whole map (edits made to it in
@@ -18,6 +19,8 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
+import { normalizeDialogue } from '../../shared/text/dialogues.ts'
+import { decodePng, encodePng } from '../tools/split-sprites.mjs'
 import { PROJECT, SOLID_BOX, demoKit, emote, flagOn, gameVar, hubOutput, json, levelOutput, nodeVar, padArea, rect, say, setFlag, setVar, sprite, varIs, wait, writeOutputs } from './kit.mjs'
 
 const MAP_ID = 'demo-events'
@@ -35,6 +38,7 @@ const STAGE = {
   ],
   initial: 'locked',
 }
+const STORIES = { id: 'lab_stories', name: 'Event Lab: stories told', initial: 0 }
 const kit = demoKit('event-lab')
 const { idOf, state, choiceState, graphState, graphOf, placed, entity, sign, wayOut, tileLayer, collisionLayer } = kit
 
@@ -660,6 +664,65 @@ function gatekeeper() {
   ]
 }
 
+// ── the hall: dialogues of the database ─────────────────────────────────────────────────────────
+
+const STORYTELLER = { id: 'storyteller', name: 'Storyteller', folder: 'Event Lab', color: '#2f7d4f', portrait: 'portraits/storyteller.png' }
+const dialogue = (id, name, play, lines, extra = {}) =>
+  normalizeDialogue({ id, name, folder: 'Event Lab', play, lines: lines.map(([speaker, text], i) => ({ id: `l${i + 1}`, speaker, text })), choices: [], ...extra })
+const DIALOGUES = [
+  dialogue('lab-story-offer', 'Story: the offer', 'all', [
+    ['storyteller', 'Ah, {player}! Sit down for a moment.'],
+    ['storyteller', 'Shall I tell you about the {color:red}red gate{/color}?'],
+  ], { choices: [{ id: 'yes', label: 'Yes, please' }, { id: 'no', label: 'Not now' }], cancel: true }),
+  dialogue('lab-story', 'Story: the red gate', 'all', [
+    ['storyteller', 'Long ago a gate stood here,{pause:400} and nobody knew who had built it.'],
+    ['', 'He looks at the wall behind you.'],
+    ['storyteller', 'They painted it red so that it would be found again.{pause:400} It never was.'],
+    ['storyteller', 'Stories told so far: {var:lab_stories}.'],
+  ]),
+  dialogue('lab-gossip', 'Gossip', 'next', [
+    ['Gossip', 'I say something else each time you talk to me.'],
+    ['Gossip', 'My lines are one dialogue that plays “The next one each time”.'],
+    ['Gossip', 'That was all I know. I start over now!'],
+  ]),
+]
+
+function talkers() {
+  return [
+    entity('story', STORYTELLER.name, 24, H - 2, {
+      ...talker('characters/npc-green'),
+      Event: { states: [graphState('story', 'Tell', () => ({
+        when: ['onInteract', { face: true }, { next: 'offer' }, 0, 0],
+        offer: ['showDialogue', { dialogue: 'lab-story-offer' }, { yes: 'count', no: 'later', cancel: 'later' }, 280, 0],
+        count: [...setVar(gameVar(STORIES.id, 'number'), 1, 'add'), { next: 'story' }, 600, -80],
+        story: ['showDialogue', { dialogue: 'lab-story' }, {}, 880, -80],
+        later: [...text(STORYTELLER.id, 'Another time, then.'), {}, 600, 140],
+      }))] },
+    }, { groups: ['npc'] }),
+    sign('story', 22, H - 2, 'Show Dialogue', [
+      'The storyteller plays dialogues of the database (Database › Dialogues): their lines, then the choices, each an output of the Show Dialogue node.',
+      'The name, its colour and the portrait are his speaker\'s (Database › Speakers). {player} and the counted stories are text codes.',
+    ]),
+    entity('gossip', 'Gossip', 6, H - 2, {
+      ...talker('characters/npc-red'),
+      Event: { states: [state('gossip', 'Chat', [['onInteract', { face: true }, ['showDialogue', { dialogue: 'lab-gossip' }]]])] },
+    }, { groups: ['npc'] }),
+    sign('gossip', 4, H - 2, 'One line each time', [
+      'One dialogue, one Show Dialogue node: the dialogue\'s “Plays” setting makes it say the next line each time.',
+      'Add a language in Game Settings › Languages, then translate every text of the game in Database › Translations.',
+    ]),
+  ]
+}
+
+/** The storyteller's face, cut out of his walk sheet (the standing frame, looking at you). */
+function portrait() {
+  const sheet = decodePng(fs.readFileSync(path.join(PROJECT, 'graphics/sprites/characters/npc-green/walk.png')))
+  const [size, x0, y0] = [28, 2, 7]
+  const data = Buffer.alloc(size * size * 4)
+  for (let y = 0; y < size; y++) data.set(sheet.rgba.subarray(((y0 + y) * sheet.width + x0) * 4, ((y0 + y) * sheet.width + x0 + size) * 4), y * size * 4)
+  return encodePng({ width: size, height: size, rgba: data })
+}
+
 // ── the way in and out ──────────────────────────────────────────────────────────────────────────
 
 function hall() {
@@ -732,7 +795,7 @@ function labMap() {
       { id: idOf('events'), type: 'group', name: 'Event nodes', children: eventNodes() },
       { id: idOf('data'), type: 'group', name: 'Data', children: [...calculator(), ...dice(), ...surveyor(), ...collector(), ...lampRow(), ...drum(), ...singers(), ...merchant(), ...debugPost()] },
       { id: idOf('more'), type: 'group', name: 'More', children: [...berryBasket(), ...diceTower(), ...trafficLight(), ...actor(), ...dancer(), ...pathfinder(), ...gatekeeper()] },
-      { id: idOf('hall'), type: 'group', name: 'Hall', children: hall() },
+      { id: idOf('hall'), type: 'group', name: 'Hall', children: [...hall(), ...talkers()] },
       collisionLayer('collision', walls, W),
     ],
   }
@@ -742,10 +805,15 @@ function labMap() {
 
 const DATABASE = path.join(PROJECT, 'database.json')
 const db = JSON.parse(fs.readFileSync(DATABASE, 'utf8'))
+const SPEAKERS = path.join(PROJECT, 'speakers.json')
+const speakers = fs.existsSync(SPEAKERS) ? JSON.parse(fs.readFileSync(SPEAKERS, 'utf8')).speakers : []
 const withRecord = (list, record) => (list.some((r) => r.id === record.id) ? list : [...list, record])
 writeOutputs([
   levelOutput(MAP_ID, labMap()),
   [path.join(PROJECT, 'common', `${TIP}.json`), json(tipFunction())],
-  [DATABASE, json({ ...db, switches: withRecord(db.switches, SWITCH), stages: withRecord(db.stages ?? [], STAGE) })],
+  [DATABASE, json({ ...db, switches: withRecord(db.switches, SWITCH), variables: withRecord(db.variables, STORIES), stages: withRecord(db.stages ?? [], STAGE) })],
+  ...DIALOGUES.map((d) => [path.join(PROJECT, 'dialogues', `${d.id}.json`), json(d)]),
+  [SPEAKERS, json({ version: 1, speakers: withRecord(speakers, STORYTELLER) })],
+  [path.join(PROJECT, 'graphics', STORYTELLER.portrait), portrait()],
   hubOutput(),
 ])

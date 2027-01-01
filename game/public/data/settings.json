@@ -14,6 +14,7 @@
     "turnDelayMs": 50
   },
   "player": {
+    "name": "Player",
     "scene": "player"
   },
   "sun": {
@@ -96,6 +97,140 @@
         "keys": [
           "X"
         ]
+      }
+    ]
+  },
+  "text": {
+    "languages": [
+      {
+        "id": "en",
+        "name": "English"
+      }
+    ]
+  },
+  "ui": {
+    "theme": "classic",
+    "playerPicks": true,
+    "themes": [
+      {
+        "id": "pixel",
+        "name": "Pixel",
+        "colors": {
+          "ink": "#28304a",
+          "paper": "#fbfcff",
+          "paperEdge": "#dfe6f2",
+          "plate": "#bcd6f2",
+          "muted": "#69738c",
+          "textShadow": "#c8cfde"
+        },
+        "layout": {
+          "lines": 2,
+          "dialogue": "screen",
+          "cursor": "arrow",
+          "letterMs": 22,
+          "menu": "side"
+        },
+        "frames": {
+          "window": {
+            "kind": "cut",
+            "picture": "ui/pixel/window.png",
+            "cut": {
+              "top": 8,
+              "right": 8,
+              "bottom": 8,
+              "left": 8
+            },
+            "repeat": false,
+            "padding": {
+              "top": 8,
+              "right": 9,
+              "bottom": 8,
+              "left": 9
+            }
+          },
+          "dialogue": {
+            "kind": "cut",
+            "picture": "ui/pixel/dialogue.png",
+            "cut": {
+              "top": 8,
+              "right": 8,
+              "bottom": 8,
+              "left": 8
+            },
+            "repeat": false,
+            "padding": {
+              "top": 11,
+              "right": 14,
+              "bottom": 10,
+              "left": 14
+            }
+          },
+          "plate": {
+            "kind": "cut",
+            "picture": "ui/pixel/plate.png",
+            "cut": {
+              "top": 6,
+              "right": 6,
+              "bottom": 6,
+              "left": 6
+            },
+            "repeat": false,
+            "padding": {
+              "top": 5,
+              "right": 8,
+              "bottom": 5,
+              "left": 8
+            }
+          },
+          "choice": {
+            "kind": "cut",
+            "picture": "ui/pixel/window.png",
+            "cut": {
+              "top": 8,
+              "right": 8,
+              "bottom": 8,
+              "left": 8
+            },
+            "repeat": false,
+            "padding": {
+              "top": 8,
+              "right": 9,
+              "bottom": 8,
+              "left": 8
+            }
+          },
+          "toast": {
+            "kind": "cut",
+            "picture": "ui/pixel/toast.png",
+            "cut": {
+              "top": 6,
+              "right": 6,
+              "bottom": 6,
+              "left": 6
+            },
+            "repeat": false,
+            "padding": {
+              "top": 5,
+              "right": 9,
+              "bottom": 5,
+              "left": 9
+            }
+          },
+          "battler": {
+            "kind": "whole",
+            "picture": "ui/pixel/battler.png",
+            "width": 128,
+            "height": 40,
+            "padding": {
+              "top": 6,
+              "right": 16,
+              "bottom": 10,
+              "left": 8
+            }
+          }
+        },
+        "cursorPicture": "ui/pixel/cursor.png",
+        "morePicture": "ui/pixel/more.png"
       }
     ]
   }

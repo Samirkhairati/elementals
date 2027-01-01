@@ -422,7 +422,7 @@ Adding Pokémon or Items later = add one entry; the shell, search, usage panel, 
 | **Design** (editable) | Characters | **editable** | everything in §8 |
 | | Flags (switches, variables, stages, common events) | editable | whatever the event-graph work's Database panel exports (§0.1), hosted in the shell unchanged |
 | **World** | Maps | readonly listing | name, size, entity count, tilesets & characters used, **Open in Map Editor** |
-| **Text** | Dialogue / strings | planned | — |
+| **Text** | Dialogues, Speakers, Translations | **editable** | conversations, who says them, every text in every language (docs/dialogues.md) |
 | **Game** | Items (core, planned); Elements, Species, Moves, Trainers come from the Creatures plugin (docs/plugins.md) | planned / plugin | — (a Pokémon will *reference* Characters/Graphics by id) |
 
 **Visual tables manage their library** (updated: they used to be read-only). Import, create folders, rename, move (by dialog or by

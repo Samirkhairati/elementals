@@ -1,9 +1,10 @@
-// The one font of the game's UI. The HTML parts (the menu, the debug panel) use it as a web font; the canvas parts (dialogue, choices,
-// battles) as a Phaser bitmap font drawn from the same file when the game starts, so a different font is a change of the file in
+// The one font of the game's UI. The windows (HTML, docs/ui.md) use it as a web font; what a Phaser scene writes in its canvas uses a
+// bitmap font drawn from the same file when the game starts, so a different font is a change of the file in
 // style.css (family `GameFont`) and of the design size here.
 
 import type { Scene } from "phaser";
-import { DIALOGUE_COLORS } from "@/components/dialoguePanel";
+import { FONT_DESIGN_SIZE } from "@shared/text/layout.ts";
+import { uiTheme } from "./theme";
 
 /** The CSS family, and the key of the bitmap font. */
 export const UI_FONT = "GameFont";
@@ -11,10 +12,30 @@ export const UI_FONT = "GameFont";
 export const UI_FONT_CSS = `${UI_FONT}, monospace`;
 
 /** The size the font's pixels are drawn at: text is sharp only at whole multiples of it. */
-export const FONT_PIXELS = 16;
+export const FONT_PIXELS = FONT_DESIGN_SIZE;
 
 /** The sharp text size nearest below `size` (at least the design size). */
 export const sharpSize = (size: number): number => Math.max(1, Math.floor(size / FONT_PIXELS)) * FONT_PIXELS;
+
+const advances = new Map<string, number>();
+let measuring: CanvasRenderingContext2D | null = null;
+
+/** How wide a text is with letters of `size`. Every letter moves on by whole font pixels, so lines break alike at every size. */
+export function textWidth(text: string, size: number): number {
+  let width = 0;
+  for (const char of text) {
+    let advance = advances.get(char);
+    if (advance === undefined) {
+      measuring ??= document.createElement("canvas").getContext("2d");
+      if (!measuring) return (text.length * size) / 2;
+      measuring.font = `${FONT_PIXELS}px ${UI_FONT_CSS}`;
+      advance = Math.round(measuring.measureText(char).width);
+      advances.set(char, advance);
+    }
+    width += advance;
+  }
+  return (width * size) / FONT_PIXELS;
+}
 
 /** The characters of the bitmap font: ASCII, the accented letters of European languages and the usual typographic signs. */
 export function fontCharacters(): string[] {
@@ -72,7 +93,7 @@ export async function addUiFont(scene: Scene): Promise<void> {
   const drawn = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const out = ctx.createImageData(canvas.width, canvas.height);
   const inked = (x: number, y: number) => x >= 0 && y >= 0 && drawn.data[(y * canvas.width + x) * 4 + 3] >= 128;
-  const { ink } = DIALOGUE_COLORS;
+  const ink = parseInt(uiTheme.current.colors.ink.slice(1), 16);
   const glyphs: Record<number, Glyph> = {};
   chars.forEach((char, i) => {
     const cellX = (i % COLUMNS) * CELL;

@@ -2,6 +2,7 @@
 // are in, then the sprites and the built-in scenes, the same place said once.
 
 import type { Reference } from '../../../shared/engine/references'
+import type { TextUse } from './textUses'
 
 export interface ReferenceRow {
   key: string
@@ -9,7 +10,7 @@ export interface ReferenceRow {
   name: string
   /** Where exactly: "State 2 › Change Sprite node", "sheet walk". */
   detail: string
-  kind: 'tiles' | 'pictures' | 'entity' | 'sprite' | 'builtin' | 'settings' | 'commonEvent'
+  kind: 'tiles' | 'pictures' | 'entity' | 'sprite' | 'builtin' | 'settings' | 'commonEvent' | 'speaker' | 'dialogue'
   /** How many times (several sprites of one Node, things with the same name). */
   count: number
   /** What a click opens: the map's (or scene's) file, the sprite's id. */
@@ -26,13 +27,16 @@ export interface ReferenceGroup {
 
 export interface ReferenceRows {
   groups: ReferenceGroup[]
-  /** Sprites, common events, the game settings and built-in scenes: in no map. */
+  /** Sprites, speakers, dialogues, common events, the game settings and built-in scenes: in no map. */
   others: ReferenceRow[]
 }
 
 /** What `projectDocuments` puts behind the name of a scene that is not a map. */
 const SCENE_SUFFIX = ' (scene)'
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name)
+
+// maps first, then scenes; a map's rows stay in the order of its Scene panel
+const sorted = (groups: Map<string, ReferenceGroup>) => [...groups.values()].sort((a, b) => (a.kind === b.kind ? byName(a, b) : a.kind === 'map' ? -1 : 1))
 
 export function referenceRows(refs: readonly Reference[]): ReferenceRows {
   const groups = new Map<string, ReferenceGroup>()
@@ -71,14 +75,34 @@ export function referenceRows(refs: readonly Reference[]): ReferenceRows {
     } else {
       const detail = parts.slice(1).join(' › ')
       if (s.table === 'character') add(others, { name: parts[0], detail, kind: 'sprite', id: s.id })
-      else if (s.id === 'settings') add(others, { name: parts[0], detail, kind: 'settings', id: s.id })
+      else if (s.table === 'speaker') add(others, { name: parts[0].replace(/^Speaker /, ''), detail, kind: 'speaker', id: s.id })
+      else if (s.table === 'uiTheme' || s.id === 'settings') add(others, { name: parts[0], detail, kind: 'settings', id: s.id })
       else if (s.id.startsWith('common:')) add(others, { name: parts[0], detail, kind: 'commonEvent', id: s.id })
       else add(others, { name: s.id, detail, kind: 'builtin' })
     }
   }
-  // maps first, then scenes; a map's rows stay in the order of its Scene panel
-  const list = [...groups.values()].sort((a, b) => (a.kind === b.kind ? byName(a, b) : a.kind === 'map' ? -1 : 1))
-  return { groups: list, others: others.sort(byName) }
+  return { groups: sorted(groups), others: others.sort(byName) }
+}
+
+/**
+ * The rows of a dialogue's or a speaker's uses (lib/textUses.ts): the events by the map or scene they are in, then the dialogues
+ * and the common events. `isMap`: whether a scene is a level.
+ */
+export function textUseRows(uses: readonly TextUse[], isMap: (scene: string) => boolean): ReferenceRows {
+  const groups = new Map<string, ReferenceGroup>()
+  const others: ReferenceRow[] = []
+  for (const u of uses) {
+    const [first, ...rest] = u.label.split(' › ')
+    const row = { key: u.label, count: 1 }
+    if (u.dialogue) others.push({ ...row, name: u.label, detail: '', kind: 'dialogue', id: u.dialogue })
+    else if (u.scene) {
+      let group = groups.get(u.scene)
+      if (!group) groups.set(u.scene, (group = { file: u.scene, name: first, kind: isMap(u.scene) ? 'map' : 'scene', rows: [] }))
+      group.rows.push({ ...row, name: rest[0] ?? first, detail: rest.slice(1).join(' › '), kind: 'entity', id: u.scene })
+    } else if (first.startsWith('Common event ')) others.push({ ...row, name: first, detail: rest.join(' › '), kind: 'commonEvent', id: first })
+    else others.push({ ...row, name: first, detail: rest.join(' › '), kind: 'entity' })
+  }
+  return { groups: sorted(groups), others: others.sort(byName) }
 }
 
 /** The rows a search leaves: a map found by its name keeps all of its rows. */
@@ -103,6 +127,8 @@ export function referenceSummary({ groups, others }: ReferenceRows): string {
     ...count(groups.filter((g) => g.kind === 'map').length, 'map'),
     ...count(groups.filter((g) => g.kind === 'scene').length, 'scene'),
     ...count(ids('sprite'), 'sprite'),
+    ...count(ids('speaker'), 'speaker'),
+    ...count(ids('dialogue'), 'dialogue'),
     ...count(ids('commonEvent'), 'common event'),
     ...(ids('settings') > 0 ? ['the game settings'] : []),
     ...count(ids('builtin'), 'built-in scene'),

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "lab-story-offer",
+  "name": "Story: the offer",
+  "folder": "Event Lab",
+  "play": "all",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "storyteller",
+      "text": "Ah, {player}! Sit down for a moment."
+    },
+    {
+      "id": "l2",
+      "speaker": "storyteller",
+      "text": "Shall I tell you about the {color:red}red gate{/color}?"
+    }
+  ],
+  "choices": [
+    {
+      "id": "yes",
+      "label": "Yes, please"
+    },
+    {
+      "id": "no",
+      "label": "Not now"
+    }
+  ],
+  "cancel": true
+}

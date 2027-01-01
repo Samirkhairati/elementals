@@ -7724,7 +7724,7 @@
                     "type": "showText",
                     "params": {
                       "speaker": "Script Lab",
-                      "text": "Every station here uses a script of project/scripts (open them on the Scripts page). Left: an elevator and a pond to surf. Right: a boulder puzzle. Top: a bell, an abacus, a save crystal, a summoning circle. Bottom right: a telescope, a breeder, a pedometer."
+                      "text": "Every station here uses a script of project/scripts (open them on the Scripts page). Left: an elevator and a pond to surf. Right: a boulder puzzle. Top: a bell, an abacus, a save crystal, a summoning circle. Bottom right: a telescope, a breeder, a pedometer. Bottom middle: a juke box."
                     },
                     "out": {
                       "next": "7eecd808-5183-4a5d-b450-e3a99cd4c957"
@@ -11915,6 +11915,198 @@
                     "params": {
                       "speaker": "Script packs",
                       "text": "demo2/pedometer reads it: this.game.pack<typeof StepCounter>(\"stepcounter\").settings.goal and this.game.autoload<typeof Counter>(\"steps\").count(), typed by their scripts."
+                    },
+                    "out": {},
+                    "x": 560,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4f1b8640-4239-4fbd-939a-2e8dfcd76a0e",
+      "name": "Juke box",
+      "x": 432,
+      "y": 640,
+      "components": {
+        "Transform": {
+          "x": 432,
+          "y": 640,
+          "depth": 20
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "6e185c95-3175-4a74-9024-76fc49b310b1",
+              "name": "Open",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "8110b0cf-e826-429d-a11d-7189c8762cef",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "afbb57e3-51cd-40df-841a-472fb7f15257"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "afbb57e3-51cd-40df-841a-472fb7f15257",
+                    "type": "callScript",
+                    "params": {
+                      "target": "self",
+                      "autoload": "",
+                      "method": "open",
+                      "values": {},
+                      "args": [],
+                      "wait": true,
+                      "result": null
+                    },
+                    "out": {},
+                    "x": 280,
+                    "y": 0
+                  }
+                ],
+                "frames": []
+              },
+              "solid": null,
+              "appearance": {}
+            }
+          ]
+        },
+        "Script": {
+          "script": "demo2/quickmenu",
+          "props": {}
+        }
+      }
+    },
+    {
+      "id": "5dcb6e19-eb53-4979-add3-ec95cec7e964",
+      "name": "Sign: Menus and effects",
+      "x": 432,
+      "y": 704,
+      "components": {
+        "Transform": {
+          "x": 432,
+          "y": 704,
+          "depth": 20
+        },
+        "Sprite": {
+          "asset": "objects/sign",
+          "facing": "down",
+          "animation": "",
+          "animSpeed": 1,
+          "frame": 0,
+          "offsetX": 0,
+          "offsetY": 0,
+          "scale": 1,
+          "flipX": false,
+          "tint": "",
+          "opacity": 1,
+          "visible": true
+        },
+        "Collider": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0,
+          "isSolid": true
+        },
+        "Area": {
+          "width": 32,
+          "height": 32,
+          "offsetX": 0,
+          "offsetY": 0
+        },
+        "Event": {
+          "states": [
+            {
+              "id": "b907ba52-5d0d-4915-a495-915bc1a99b0b",
+              "name": "Read",
+              "conditions": [],
+              "graph": {
+                "nodes": [
+                  {
+                    "id": "4da0f4e5-27fb-4bad-b5b4-4a7c14772910",
+                    "type": "onInteract",
+                    "params": {
+                      "area": "",
+                      "range": 1,
+                      "mustFace": false,
+                      "sides": [],
+                      "face": false,
+                      "blocks": true,
+                      "priority": 0
+                    },
+                    "out": {
+                      "next": "cdcbe7c1-07fb-4db5-adc5-336ef558a27f"
+                    },
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "cdcbe7c1-07fb-4db5-adc5-336ef558a27f",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Menus and effects",
+                      "text": "demo2/quickmenu: this.game.ui.menu(rows, options) opens a menu in the theme of the game's windows; its result is the row picked. The hotbar has keys: false, so you walk on with it in view and click its slots."
+                    },
+                    "out": {
+                      "next": "cbd01988-ef67-4de3-a93a-89e08651af02"
+                    },
+                    "x": 280,
+                    "y": 0
+                  },
+                  {
+                    "id": "cbd01988-ef67-4de3-a93a-89e08651af02",
+                    "type": "showText",
+                    "params": {
+                      "speaker": "Menus and effects",
+                      "text": "this.game.screen covers, flashes and shakes the whole screen, windows included, and lets sparks fly above them. Graphs have Fade Screen (Style) and Shake Screen (Windows too)."
                     },
                     "out": {},
                     "x": 560,

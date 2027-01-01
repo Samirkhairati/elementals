@@ -101,6 +101,10 @@ export interface SettingsPageDeps {
   frameRate: { get(): number; set(maxFps: number): void };
   /** null where the browser has no sound. */
   volume: { get(what: VolumeKey): number; set(what: VolumeKey, volume: number): void } | null;
+  /** The languages the player can pick; none are offered when there is only one. */
+  language: { list: readonly { id: string; name: string }[]; get(): string; set(id: string): void };
+  /** The themes of the windows the player can pick; none are offered when the game does not let them. */
+  theme: { list(): readonly { id: string; name: string }[]; get(): string; set(id: string): void };
   /** null where the browser has no full screen. */
   fullscreen: { get(): boolean; set(on: boolean): void } | null;
 }
@@ -113,14 +117,38 @@ const VOLUMES: readonly (readonly [VolumeKey, string])[] = [
   ["voices", "Voices"],
 ];
 
-export function settingsPage({ store, refreshView, frameRate, volume, fullscreen }: SettingsPageDeps): MenuPage {
+export function settingsPage({ store, refreshView, frameRate, volume, language, theme, fullscreen }: SettingsPageDeps): MenuPage {
   return {
     id: "settings",
     label: "Settings",
     icon: MENU_ICONS.settings,
     order: 80,
-    description: "Volumes are kept in this browser, the rest is for this session",
+    description: "How the game looks and plays",
     items: () => [
+      ...(language.list.length > 1
+        ? [
+            {
+              kind: "choice",
+              id: "language",
+              label: "Language",
+              options: language.list.map((l) => ({ value: l.id, label: l.name })),
+              get: language.get,
+              set: language.set,
+            } satisfies MenuItem,
+          ]
+        : []),
+      ...(theme.list().length > 0
+        ? [
+            {
+              kind: "choice",
+              id: "theme",
+              label: "Windows",
+              options: theme.list().map((t) => ({ value: t.id, label: t.name })),
+              get: theme.get,
+              set: theme.set,
+            } satisfies MenuItem,
+          ]
+        : []),
       ...(fullscreen ? [{ kind: "toggle", id: "fullscreen", label: "Full screen", get: fullscreen.get, set: fullscreen.set } satisfies MenuItem] : []),
       {
         kind: "choice",

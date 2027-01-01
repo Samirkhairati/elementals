@@ -118,7 +118,7 @@ export const imagePictureIds = (raw: unknown): string[] => [...new Set(readImage
 export const imageSpriteIds = (raw: unknown): string[] => [...new Set(readImageObjects(raw).flatMap((o) => (o.sprite ? [o.sprite] : [])))].sort();
 
 export const pictureTextureKey = (id: string): string => `picture:${id}`;
-export const pictureUrl = (id: string): string => `graphics/${id.split("/").map(encodeURIComponent).join("/")}`;
+export { pictureUrl } from "./pictureUrl";
 /** Phaser's frame for the whole picture. */
 export const WHOLE_PICTURE_FRAME = "__BASE";
 export const cropFrameName = (c: { x: number; y: number; w: number; h: number }): string => `crop:${c.x},${c.y},${c.w},${c.h}`;

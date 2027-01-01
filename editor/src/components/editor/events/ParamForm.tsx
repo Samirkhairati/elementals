@@ -24,6 +24,14 @@ import { SoundPicker } from '../audio/SoundPicker'
 import { useEventEnv } from './eventEnv'
 import { ScriptMethodPicker, useCalledMethod } from './ScriptMethodPicker'
 import { SourceControl, SourceMenu, sourceModeOf } from './ParamSource'
+import { DialogueField } from './DialogueField'
+import { SpeakerInput } from '../text/SpeakerInput'
+import { TranslationField } from '../text/TranslationField'
+import { findSpeaker } from '../../../../../shared/text/dialogues'
+import { speakerKey } from '../../../../../shared/text/languages'
+import { inlineEntry } from '@/lib/textPlaces'
+import { useTexts } from '@/lib/textProject'
+import { useTextLanguage } from '@/lib/textLanguage'
 import { useLookLibrary } from '@/lib/look/lookLibrary'
 import { useGameInputMap } from '@/lib/gameView'
 import { actionLabel, defaultInputMap, keyLabel } from '../../../../../shared/inputMap'
@@ -147,6 +155,8 @@ function StageCasesEditor({ stageId, cases, onChange }: { stageId: string; cases
 
 function FieldControl({ field, fields, defaults, commandType, params, onPatch, id }: FieldControlProps) {
   const env = useEventEnv()
+  const { speakers, translations } = useTexts()
+  const language = useTextLanguage()
   const raw = params[field.key] ?? defaults[field.key]
   const set = (value: unknown) => onPatch({ [field.key]: value })
 
@@ -166,6 +176,26 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
   if (field.multiple) {
     const list = Array.isArray(raw) ? raw.filter((x): x is string => typeof x === 'string') : []
     return <StringListEditor items={list} onChange={set} placeholder={PLACEHOLDERS[field.kind] ?? field.placeholder} label={`${field.label}: add`} />
+  }
+
+  // Another language is picked: the text's translation is written here, in the Translations table's row.
+  if (language && field.translate) {
+    const texts = field.kind === 'choices' ? (Array.isArray(raw) ? (raw as ChoiceOption[]) : []).map((o) => o.label) : [raw]
+    return (
+      <div className="space-y-1.5" data-testid={`translate-${field.key}`}>
+        {texts.map((text, i) => {
+          const known = field.kind === 'speaker' ? findSpeaker(speakers, asString(text)) : undefined
+          const entry = known ? { key: speakerKey(known.id), source: known.name } : inlineEntry(field, params, text)
+          const label = texts.length > 1 ? `${field.label} ${i + 1}, translated` : `${field.label}, translated`
+          return (
+            <div key={i} className="space-y-1">
+              <p className="whitespace-pre-wrap break-words px-2 text-xs text-muted-foreground">{known?.name ?? (asString(text) || '(empty)')}</p>
+              {entry && <TranslationField language={language} textKey={entry.key} source={entry.source} value={translations[language]?.[entry.key]} label={label} />}
+            </div>
+          )
+        })}
+      </div>
+    )
   }
 
   switch (field.kind) {
@@ -252,6 +282,10 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
       return <FacingPicker id={id} value={asString(raw)} onChange={set} />
     case 'map':
       return <MapPicker id={id} value={asString(raw)} onChange={set} />
+    case 'dialogue':
+      return <DialogueField id={id} value={asString(raw)} onChange={set} />
+    case 'speaker':
+      return <SpeakerInput id={id} value={asString(raw)} onChange={set} />
     case 'commonEvent':
       return <CommonEventPicker id={id} value={asString(raw)} onChange={set} />
     case 'scene':
@@ -434,7 +468,7 @@ export function ParamFields({ fields: all, params, defaults, onPatch, commandTyp
             </div>
           )
         }
-        const wide = ['textarea', 'route', 'choices', 'conditions', 'position', 'color', 'target', 'sprite', 'character', 'clip', 'switch', 'variable', 'stage', 'stageValue', 'map', 'commonEvent', 'scene', 'record', 'list'].includes(field.kind) || !!field.multiple
+        const wide = ['textarea', 'route', 'choices', 'conditions', 'position', 'color', 'target', 'sprite', 'character', 'clip', 'switch', 'variable', 'stage', 'stageValue', 'map', 'commonEvent', 'dialogue', 'speaker', 'scene', 'record', 'list'].includes(field.kind) || !!field.multiple
         return (
           <FieldRow key={field.key} label={field.label} help={field.help} required={field.required} unit={field.unit} extra={menu} inline={!wide && field.kind !== 'text' && field.kind !== 'select' && field.kind !== 'sound' && field.kind !== 'item'}>
             {(id) => <FieldControl field={field} fields={all} defaults={defaults} commandType={commandType} params={params} onPatch={onPatch} id={id} />}

@@ -654,6 +654,8 @@ export type FieldKind =
   | 'listValue' // a list typed in (`1, 2, (3, 4), ruby`), or a list from a variable or a wire
   | 'functionArgs' // Call Common Event: the values of the called function's declared parameters, by name (an object)
   | 'commonEvent' // common event picker
+  | 'dialogue' // a dialogue of Database › Dialogues (shared/text/dialogues.ts), by id
+  | 'speaker' // who says it: a speaker of Database › Speakers by id, or a name typed in
   | 'scene' // a scene of project/scenes (its id), as Spawn Scene places it
   | 'signal' // a signal name (built-in or sent by an Emit Signal somewhere)
   | 'signalSender' // who must send a signal: '' anyone, 'self', or a node id (an entity or one of its Areas)
@@ -713,6 +715,11 @@ export interface FieldDef {
   collection?: string;
   /** `list` fields: the fields of one entry. */
   fields?: FieldDef[];
+  /**
+   * The player reads this text, so it gets a row on the Translations page (`text`, `textarea`, `choices`, `speaker`). In a table's
+   * fields a `textarea` is one unless this is false.
+   */
+  translate?: boolean;
   /** The value of an unset field (node properties in shared/nodeTypes.ts; plugin components give theirs as `defaults`). */
   default?: unknown;
   /** false: the field always takes a plain value (never a variable, the signal's data or a wire), e.g. a count that shapes the node's outputs. */
@@ -835,6 +842,9 @@ export interface SummaryContext {
   stageValueName?: (stageId: string, valueId: string) => string | undefined;
   mapName?: (id: string) => string | undefined;
   commonEventName?: (id: string) => string | undefined;
+  dialogueName?: (id: string) => string | undefined;
+  /** Name of a speaker of the database (a name typed in has none). */
+  speakerName?: (id: string) => string | undefined;
   spriteName?: (id: string) => string | undefined;
   entityName?: (id: string) => string | undefined;
   /** Name of a record of a plugin collection (`<pluginId>.<collectionId>`). */
@@ -873,6 +883,8 @@ export interface ValidationContext {
   variableIds?: string[];
   stageIds?: string[];
   commonIds?: string[];
+  /** Ids of the project's dialogues, for `dialogue` fields. */
+  dialogueIds?: readonly string[];
   /** Value ids of each stage, for `stageValue` fields. */
   stageValues?: Record<string, string[]>;
   mapIds?: string[];

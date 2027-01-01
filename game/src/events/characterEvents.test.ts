@@ -33,7 +33,7 @@ const graph = (...nodes: GraphNode[]): EventGraph => ({ nodes, frames: [] });
 
 function interpret(g: EventGraph, entity: Entity): EventInterpreter {
   return new EventInterpreter(g, {
-    entity, entityId: 'hero', getMapId: () => 'test', flags: rig.runtime.flags, inventory: rig.runtime.inventory, ui: rig.ui,
+    entity, entityId: 'hero', getMapId: () => 'test', flags: rig.runtime.flags, inventory: rig.runtime.inventory, ui: rig.ui, texts: rig.texts,
     clock: rig.runtime.clock, ops: rig.runtime.ops, maps: rig.maps, emit: () => {}, warn: (m) => rig.warnings.push(m), warnOnce: (_k, m) => rig.warnings.push(m), random: () => 0,
   });
 }

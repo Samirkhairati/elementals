@@ -22,7 +22,7 @@ import type { DatabaseData } from './useDatabaseData'
 import { DetailHeader, DetailPage, DetailSplit, EmptyDetail } from './parts'
 import type { LibraryControls, TableProps } from './shared'
 
-const UNUSED = 'No sprite or map uses this picture'
+const UNUSED = 'Nothing uses this picture'
 
 export function GraphicsBrowser({ data, ...table }: TableProps) {
   const { graphics, images } = data.sprites
@@ -32,7 +32,7 @@ export function GraphicsBrowser({ data, ...table }: TableProps) {
   // Kept between renders: the rows of the list draw again only when this changes.
   const thumb = useCallback((item: LibraryItem, px: number) => <GraphicThumb graphic={byId.get(item.key)} url={images[item.key]} size={px} />, [byId, images])
   const hint = (id: string) => { const g = byId.get(id); return g?.gif ? `GIF · ${g.gif.frames} fr` : `${g?.width}×${g?.height}` }
-  return <LibraryTable {...table} actions={actions} used={used} thumb={thumb} hint={hint} users="Sprites and maps" unusedTitle={UNUSED} emptyText="No pictures yet. Import images, or drop them here." />
+  return <LibraryTable {...table} actions={actions} used={used} thumb={thumb} hint={hint} users="Sprites, maps, speakers and window themes" unusedTitle={UNUSED} emptyText="No pictures yet. Import images, or drop them here." />
 }
 
 export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: string; tab?: string; onSelect?: (id: string) => void }) {

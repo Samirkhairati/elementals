@@ -71,7 +71,7 @@ describe('Database shell', () => {
     expect(within(within(nav).getByRole('button', { name: /Sprites/ })).queryByLabelText('Read-only')).toBeNull()
     // the planned tables sit under their own heading, disabled
     const plannedList = within(nav).getByText('Planned').nextElementSibling as HTMLElement
-    for (const name of [/Dialogue & strings/, /Items/]) {
+    for (const name of [/Items/]) {
       expect(within(plannedList).getByRole('button', { name })).toBeDisabled()
     }
     expect(within(nav).getByRole('button', { name: /Graphics/ })).toBeEnabled()

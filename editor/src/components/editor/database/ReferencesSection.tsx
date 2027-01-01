@@ -1,13 +1,14 @@
-// The one "Used by" list of the Database (tilesets, graphics, sprites): a tree with the maps and scenes as folders and the
+// The one "Used by" list of the Database (tilesets, graphics, sprites, sounds, speakers, dialogues): a tree with the maps and scenes as folders and the
 // layers and entities in them as rows; a click opens the map in the Map Editor, or the sprite.
 
 import { useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { CircleCheck, ExternalLink, PersonStanding, Settings, Zap } from 'lucide-react'
+import { CircleCheck, ExternalLink, MessageSquareText, PersonStanding, Settings, UserRound, Zap } from 'lucide-react'
 import type { Reference } from '../../../../../shared/engine/references'
 import { requestOpenScene } from '@/lib/openSceneRequest'
-import { referenceRows, referenceSummary, searchReferenceRows, type ReferenceRow } from '@/lib/referenceRows'
+import { referenceRows, referenceSummary, searchReferenceRows, textUseRows, type ReferenceRow, type ReferenceRows } from '@/lib/referenceRows'
 import { sceneEntry } from '@/lib/sceneLibrary'
+import type { TextUse } from '@/lib/textUses'
 import { Badge } from '../ui/controls'
 import { NamedIcon } from '../ui/icons'
 import { SearchField } from '../ui/SearchField'
@@ -17,7 +18,6 @@ import { DetailSection } from './parts'
 
 interface Props {
   title?: string
-  refs: readonly Reference[]
   /** What to say when there are none. */
   empty: string
   /** Beside the title (a filter). */
@@ -28,12 +28,29 @@ interface Props {
 const SEARCH_FROM = 12
 
 const ICON = 'h-3.5 w-3.5 shrink-0'
-const rowIcon = (kind: ReferenceRow['kind']) =>
-  kind === 'sprite' ? <PersonStanding className={`${ICON} text-muted-foreground`} /> : kind === 'settings' ? <Settings className={`${ICON} text-muted-foreground`} /> : kind === 'commonEvent' ? <Zap className={`${ICON} text-amber-400`} /> : kind === 'builtin' ? <NamedIcon name="package" className={`${ICON} text-violet-400`} /> : <NodeTypeIcon type={kind === 'tiles' ? 'tile' : kind === 'pictures' ? 'picture' : 'entity'} className={ICON} />
+const ROW_ICONS: Record<ReferenceRow['kind'], React.ReactNode> = {
+  tiles: <NodeTypeIcon type="tile" className={ICON} />,
+  pictures: <NodeTypeIcon type="picture" className={ICON} />,
+  entity: <NodeTypeIcon type="entity" className={ICON} />,
+  sprite: <PersonStanding className={`${ICON} text-muted-foreground`} />,
+  speaker: <UserRound className={`${ICON} text-muted-foreground`} />,
+  dialogue: <MessageSquareText className={`${ICON} text-muted-foreground`} />,
+  settings: <Settings className={`${ICON} text-muted-foreground`} />,
+  commonEvent: <Zap className={`${ICON} text-amber-400`} />,
+  builtin: <NamedIcon name="package" className={`${ICON} text-violet-400`} />,
+}
 
-export function ReferencesSection({ title = 'Used by', refs, empty, actions }: Props) {
+export function ReferencesSection({ refs, ...rest }: Props & { refs: readonly Reference[] }) {
+  return <UsedBy {...rest} all={useMemo(() => referenceRows(refs), [refs])} count={refs.length} />
+}
+
+/** The same list for a dialogue or a speaker: the events and the dialogues it is in. */
+export function TextUsesSection({ uses, ...rest }: Props & { uses: readonly TextUse[] }) {
+  return <UsedBy {...rest} all={useMemo(() => textUseRows(uses, (id) => sceneEntry(id)?.file.level !== undefined), [uses])} count={uses.length} />
+}
+
+function UsedBy({ title = 'Used by', all, count, empty, actions }: Props & { all: ReferenceRows; count: number }) {
   const navigate = useNavigate()
-  const all = useMemo(() => referenceRows(refs), [refs])
   const [query, setQuery] = useState('')
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
   const shown = useMemo(() => searchReferenceRows(all, query), [all, query])
@@ -43,7 +60,7 @@ export function ReferencesSection({ title = 'Used by', refs, empty, actions }: P
     if (sceneEntry(file)) requestOpenScene(file)
     void navigate({ to: '/editor' })
   }
-  const openSprite = (id: string) => void navigate({ to: '/database', search: { table: 'characters', id } as never })
+  const openRecord = (table: string, id?: string) => void navigate({ to: '/database', search: { table, id } as never })
   const toggle = (file: string) =>
     setClosed((cur) => {
       const next = new Set(cur)
@@ -54,16 +71,18 @@ export function ReferencesSection({ title = 'Used by', refs, empty, actions }: P
   const row = (r: ReferenceRow, depth: number, flat: boolean) => {
     const [open, where] =
       r.id === undefined ? [] :
-      r.kind === 'sprite' ? [() => openSprite(r.id!), 'the sprite'] :
+      r.kind === 'sprite' ? [() => openRecord('characters', r.id), 'the sprite'] :
+      r.kind === 'speaker' ? [() => openRecord('speakers', r.id), 'the speaker'] :
+      r.kind === 'dialogue' ? [() => openRecord('dialogues', r.id), 'the dialogue'] :
       r.kind === 'settings' ? [() => void navigate({ to: '/game-settings' }), 'the game settings'] :
-      r.kind === 'commonEvent' ? [() => void navigate({ to: '/database', search: { table: 'flags' } as never }), 'the common events'] :
+      r.kind === 'commonEvent' ? [() => openRecord('flags'), 'the common events'] :
       [() => openMap(r.id!), 'in the Map Editor']
     return (
       <TreeItem
         key={r.key}
         depth={depth}
         flat={flat}
-        icon={rowIcon(r.kind)}
+        icon={ROW_ICONS[r.kind]}
         name={r.name}
         badges={
           <>
@@ -72,14 +91,14 @@ export function ReferencesSection({ title = 'Used by', refs, empty, actions }: P
           </>
         }
         trailing={r.detail ? <span className="max-w-64 truncate text-ed-label text-muted-foreground">{r.detail}</span> : undefined}
-        title={r.kind === 'builtin' ? `${r.name}: comes with the editor` : `${r.name}${r.detail ? ` › ${r.detail}` : ''}: open ${where}`}
+        title={r.kind === 'builtin' ? `${r.name}: comes with the editor` : `${r.name}${r.detail ? ` › ${r.detail}` : ''}${where ? `: open ${where}` : ''}`}
         onClick={() => open?.()}
       />
     )
   }
 
   return (
-    <DetailSection title={title} count={refs.length} actions={actions} data-testid="references">
+    <DetailSection title={title} count={count} actions={actions} data-testid="references">
       {rows === 0 ? (
         <p className="ed-hint flex items-center gap-1.5"><CircleCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />{empty}</p>
       ) : (

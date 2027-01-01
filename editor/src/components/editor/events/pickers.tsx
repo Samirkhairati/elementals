@@ -1,6 +1,7 @@
 // Searchable pickers for things that live elsewhere in the project: switches, variables, maps, sprites,
 // targets and facings. They show names (never raw ids alone) and can create switches/variables inline.
 
+import { addDialogue, useTexts } from '@/lib/textProject'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ChevronsUpDown, Plus, Search, X } from 'lucide-react'
 import type { CommandTarget, Facing } from '../../../../../shared/engine/types'
@@ -232,7 +233,7 @@ export function PickerField({ id, display, placeholder, invalid, title, width = 
 
 // ── inline creation ─────────────────────────────────────────────────────────────────────────────
 
-function NewEntry({ noun, query, onCreate }: { noun: 'switch' | 'variable' | 'stage'; query: string; onCreate: (name: string) => void }) {
+function NewEntry({ noun, query, suggestion = '', onCreate }: { noun: 'switch' | 'variable' | 'stage' | 'dialogue'; query: string; /** The name offered while nothing was searched. */ suggestion?: string; onCreate: (name: string) => void }) {
   const [editing, setEditing] = useState(false)
   const [name, setName] = useState('')
   if (!editing) {
@@ -240,7 +241,7 @@ function NewEntry({ noun, query, onCreate }: { noun: 'switch' | 'variable' | 'st
       <button
         type="button"
         onClick={() => {
-          setName(query)
+          setName(query.trim() || suggestion)
           setEditing(true)
         }}
         className="flex w-full items-center gap-1.5 rounded px-2 py-1 text-left text-xs text-primary hover:bg-accent"
@@ -462,6 +463,43 @@ export function CommonEventPicker({ value, onChange, id }: IdPickerProps) {
       display={value ? (found ? found.name : `Missing: ${value}`) : undefined}
       invalid={!!value && !found}
       title={value && !found ? `Common event "${value}" does not exist` : undefined}
+    />
+  )
+}
+
+/** A dialogue of Database › Dialogues, found by its name, folder or what is said in it; New makes one without leaving the event. */
+export function DialoguePicker({ value, onChange, id }: IdPickerProps) {
+  const env = useEventEnv()
+  const { dialogues, loaded } = useTexts()
+  const items = useMemo<PickerItem[]>(
+    () => dialogues.map((d) => ({ id: d.id, label: d.name, sub: d.folder, keywords: [...d.lines.map((l) => l.text), ...d.choices.map((c) => c.label)].join(' ') })),
+    [dialogues],
+  )
+  const found = dialogues.find((d) => d.id === value)
+  const missing = !!value && loaded && !found
+  return (
+    <PickerField
+      id={id}
+      label="Choose a dialogue"
+      items={items}
+      value={value}
+      onSelect={onChange}
+      placeholder="Choose dialogue…"
+      emptyText="No dialogues yet. Create one below."
+      display={value ? (found ? found.name : missing ? `Missing: ${value}` : value) : undefined}
+      invalid={missing}
+      title={missing ? `Dialogue "${value}" does not exist` : found?.id}
+      footer={({ query, close }) => (
+        <NewEntry
+          noun="dialogue"
+          query={query}
+          suggestion={env.entityName}
+          onCreate={(name) => {
+            onChange(addDialogue(name))
+            close()
+          }}
+        />
+      )}
     />
   )
 }

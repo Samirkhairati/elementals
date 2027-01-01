@@ -1,12 +1,17 @@
 // The battle scene of the Creatures plugin (`creatures:battle`, added with `ctx.scenes.add`, run by Start Battle over the
 // paused map): the foe at the top, the player's creature at the bottom, each with its level and an HP bar, and a box
-// that shows what happens line by line or the player's moves (up / down / left / right, Enter / Space / Z, or a click).
+// that shows what happens line by line or the player's moves (the keys of the Input Map, 1-4, or a click). The field and the
+// creatures are drawn here, the windows over them are the UI's (docs/ui.md), so they follow the theme.
 // It plays the battle with the pure model (shared/plugins/creatures/battle.ts) on the state it is handed, so the plugin
 // reads the HP back from it, and calls `finish("won" | "lost")` after the last line.
 import { Scene, GameObjects } from "phaser";
 import { active, battleRandom, playTurn, type BattleData, type BattleState, type Battler } from "@shared/plugins/creatures/battle.ts";
-import { drawDialoguePanel, drawSelection } from "@/components/dialoguePanel";
+import { dialogueBoxMetrics, dialogueStyleOf } from "@shared/text/layout.ts";
+import { keyCapture } from "@/input/keyCapture";
+import { ChoiceList, Gauge, uiWindow } from "@/ui/blocks";
+import { el, onUiChange, setText, uiLayer, uiSize } from "@/ui/domLayer";
 import { UI_FONT, sharpSize } from "@/ui/font";
+import { uiTheme } from "@/ui/theme";
 
 export interface BattleSceneData {
   state: BattleState;
@@ -20,6 +25,28 @@ export interface BattleSceneData {
 /** How long a line stays before the next one (a key or a click goes on sooner). */
 const LINE_MS = 1100;
 
+/** Room between the creature's box, the text box and the edge of the window. */
+const GAP = 16;
+
+/** A creature's name, level and HP. */
+class BattlerBox {
+  public readonly root: HTMLElement;
+  private readonly name = el("div", "ui-battler-name");
+  private readonly hp = new Gauge();
+
+  constructor(side: "foe" | "mine") {
+    this.root = uiWindow("battler", `ui-battler is-${side}`);
+    this.root.append(this.name, this.hp.root);
+  }
+
+  public show(b: Battler | undefined): void {
+    this.root.hidden = !b;
+    if (!b) return;
+    setText(this.name, `${b.name}  Lv${b.level}`);
+    this.hp.set(b.hp, b.maxHp);
+  }
+}
+
 export class CreaturesBattleScene extends Scene {
   private battle!: BattleSceneData;
   private random!: () => number;
@@ -29,9 +56,14 @@ export class CreaturesBattleScene extends Scene {
   private line = "";
   private lineTimer = 0;
   private shown = 0;
-  private selected = 0;
   private mode: "lines" | "menu" = "lines";
   private done = false;
+  private screen!: HTMLElement;
+  private box!: HTMLElement;
+  private message!: HTMLElement;
+  private list!: ChoiceList;
+  private foeBox!: BattlerBox;
+  private mineBox!: BattlerBox;
 
   constructor() {
     super({ key: "creatures:battle" });
@@ -44,22 +76,27 @@ export class CreaturesBattleScene extends Scene {
     this.shown = data.state.log.length;
     this.line = "";
     this.lineTimer = 0;
-    this.selected = 0;
     this.mode = "lines";
     this.done = false;
   }
 
   create(): void {
     this.g = this.add.graphics();
-    const onKey = (e: KeyboardEvent) => this.onKey(e.key);
-    const onPointer = (p: Phaser.Input.Pointer) => this.onPointer(p.x, p.y);
-    this.input.keyboard?.on("keydown", onKey);
-    this.input.on("pointerdown", onPointer);
-    this.scale.on("resize", this.draw, this);
+    this.screen = el("div", "ui-battle");
+    this.foeBox = new BattlerBox("foe");
+    this.mineBox = new BattlerBox("mine");
+    this.box = uiWindow("dialogue", "ui-battle-box");
+    this.message = el("p");
+    this.list = new ChoiceList({ columns: 2, onPick: (index) => this.choose(index) });
+    this.list.root.hidden = true;
+    this.box.append(this.message, this.list.root);
+    this.screen.append(this.foeBox.root, this.mineBox.root, this.box);
+    this.screen.addEventListener("pointerdown", () => this.mode === "lines" && !this.done && this.nextLine());
+    uiLayer().append(this.screen);
+    const ends = [keyCapture.push((key, actions, event) => this.onKey(key, actions, event)), onUiChange(() => this.draw())];
     this.events.once("shutdown", () => {
-      this.input.keyboard?.off("keydown", onKey);
-      this.input.off("pointerdown", onPointer);
-      this.scale.off("resize", this.draw, this);
+      for (const end of ends) end();
+      this.screen.remove();
       this.texts = [];
     });
     this.nextLine();
@@ -103,54 +140,25 @@ export class CreaturesBattleScene extends Scene {
     this.nextLine();
   }
 
-  private onKey(key: string): void {
-    if (this.done) return;
-    const confirm = key === "Enter" || key === " " || key === "z" || key === "Z";
+  private onKey(key: string, actions: readonly string[], event: KeyboardEvent): void {
+    if (this.done || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    const is = (action: string, fixed: string) => key === fixed || actions.includes(action);
+    if (this.mode === "menu") {
+      for (const d of ["up", "down", "left", "right"] as const) if (is(d, d.toUpperCase())) return this.list.move(d);
+    }
+    if (event.repeat) return;
+    const confirm = is("action", "ENTER");
     if (this.mode === "lines") {
       if (confirm) this.nextLine();
-      return;
-    }
-    const n = this.moves().length;
-    if (n === 0) return;
-    if (key === "ArrowDown" || key === "ArrowRight") this.selected = (this.selected + 1) % n;
-    else if (key === "ArrowUp" || key === "ArrowLeft") this.selected = (this.selected + n - 1) % n;
-    else if (/^[1-4]$/.test(key) && Number(key) <= n) this.choose(Number(key) - 1);
-    else if (confirm) this.choose(this.selected);
-    this.draw();
+    } else if (/^[1-4]$/.test(key) && Number(key) <= this.moves().length) this.choose(Number(key) - 1);
+    else if (confirm) this.list.confirm();
   }
 
-  private onPointer(x: number, y: number): void {
-    if (this.done) return;
-    if (this.mode === "lines") return this.nextLine();
-    const hit = this.menuRects().findIndex((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
-    if (hit >= 0) this.choose(hit);
-  }
-
-  private layout() {
-    const { width: w, height: h } = this.scale;
-    const size = sharpSize(Math.min(h / 14, w / 18));
-    const box = { x: w * 0.04, y: h * 0.7, w: w * 0.92, h: h * 0.26 };
-    return { w, h, size, box };
-  }
-
-  private menuRects() {
-    const { box } = this.layout();
-    const n = this.moves().length;
-    const cw = (box.w - 48) / 2;
-    const ch = (box.h - 48) / 2;
-    return Array.from({ length: n }, (_, i) => ({ x: box.x + 24 + (i % 2) * cw, y: box.y + 24 + Math.floor(i / 2) * ch, w: cw, h: ch }));
-  }
-
-  /** The font's own ink is in its picture, so texts are not tinted. */
-  private text(x: number, y: number, value: string, size: number): GameObjects.BitmapText {
-    const t = this.add.bitmapText(x, y, UI_FONT, value, sharpSize(size));
-    this.texts.push(t);
-    return t;
-  }
-
+  /** The field is drawn again and the windows say what is so now. */
   private draw(): void {
     if (!this.g) return;
-    const { w, h, size, box } = this.layout();
+    const { width: w, height: h } = this.scale;
     const g = this.g;
     g.clear();
     for (const t of this.texts) t.destroy();
@@ -168,23 +176,26 @@ export class CreaturesBattleScene extends Scene {
     g.fillEllipse(w * 0.26, h * 0.62, w * 0.34, h * 0.09);
     const foe = active(this.state.foe);
     const mine = active(this.state.player);
-    if (foe) this.creature(foe, w * 0.72, h * 0.27, h * 0.1, { x: w * 0.06, y: h * 0.08 }, size);
-    if (mine) this.creature(mine, w * 0.26, h * 0.52, h * 0.12, { x: w * 0.54, y: h * 0.48 }, size);
-    drawDialoguePanel(g, box.x, box.y, box.w, box.h);
-    if (this.mode === "lines") {
-      this.text(box.x + 28, box.y + 24, this.line, size);
-    } else {
-      this.menuRects().forEach((r, i) => {
-        const move = this.moves()[i];
-        const picked = i === this.selected;
-        const row = { y: r.y + (r.h - size * 1.3) / 2, h: size * 1.3 };
-        if (picked) drawSelection(g, r.x, row.y, r.w - 12, row.h);
-        this.text(r.x + size * 0.8, row.y + size * 0.15, move.name, size);
-      });
-    }
+    if (foe) this.creature(foe, w * 0.72, h * 0.27, h * 0.1);
+    if (mine) this.creature(mine, w * 0.26, h * 0.52, h * 0.12);
+    this.drawWindows(foe, mine);
   }
 
-  private creature(b: Battler, cx: number, cy: number, r: number, panel: { x: number; y: number }, size: number): void {
+  private drawWindows(foe: Battler | undefined, mine: Battler | undefined): void {
+    const { width, height } = uiSize();
+    const m = dialogueBoxMetrics(width, height, dialogueStyleOf(uiTheme.current));
+    Object.assign(this.box.style, { left: `${m.x}px`, top: `${m.y}px`, width: `${m.w}px`, height: `${m.h}px` });
+    this.mineBox.root.style.bottom = `${height - m.y + GAP}px`;
+    this.foeBox.show(foe);
+    this.mineBox.show(mine);
+    const picking = this.mode === "menu";
+    this.message.hidden = picking;
+    setText(this.message, this.line);
+    if (picking && this.list.root.hidden) this.list.set(this.moves().map((move) => move.name), this.list.selected);
+    this.list.root.hidden = !picking;
+  }
+
+  private creature(b: Battler, cx: number, cy: number, r: number): void {
     const g = this.g;
     const color = this.battle.colorOf?.(b.elements[0] ?? "") ?? 0xcccccc;
     g.fillStyle(0x000000, 0.15);
@@ -193,16 +204,7 @@ export class CreaturesBattleScene extends Scene {
     g.fillCircle(cx, cy, r);
     g.lineStyle(3, 0x333333, 0.8);
     g.strokeCircle(cx, cy, r);
-    this.text(cx, cy, (b.name[0] ?? "?").toUpperCase(), size).setOrigin(0.5);
-    const pw = this.scale.width * 0.4;
-    const ph = size * 2.6;
-    drawDialoguePanel(g, panel.x, panel.y, pw, ph, { radius: 12 });
-    this.text(panel.x + 20, panel.y + 12, `${b.name}  Lv${b.level}`, size);
-    const barW = pw - 40;
-    const frac = b.maxHp > 0 ? b.hp / b.maxHp : 0;
-    g.fillStyle(0x444444, 1);
-    g.fillRect(panel.x + 20, panel.y + ph - size * 0.8, barW, size * 0.35);
-    g.fillStyle(frac > 0.5 ? 0x4ade80 : frac > 0.2 ? 0xfacc15 : 0xef4444, 1);
-    g.fillRect(panel.x + 20, panel.y + ph - size * 0.8, barW * frac, size * 0.35);
+    // The font's own ink is in its picture, so the letter is not tinted.
+    this.texts.push(this.add.bitmapText(cx, cy, UI_FONT, (b.name[0] ?? "?").toUpperCase(), sharpSize(r)).setOrigin(0.5));
   }
 }
