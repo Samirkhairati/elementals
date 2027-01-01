@@ -108,11 +108,21 @@ const PINE_RECIPE = {
   spacingX: 74,
   spacingY: 50,
   jitter: 0.6,
-  wind: { style: 'wave', strength: 0.03, speed: 0.25, delay: 0.06, pixels: true },
+  wind: { style: 'wave', strength: 0.03, speed: 0.25, delay: 0.06, pixels: false },
   contact: { cover: 0, bend: 0 },
 }
+/** Dried meadow, bright yellow, of every height; light young grass; grass over one's head. Presets only: no field of this map has them. */
+const field = (plants, spacingX, spacingY, leaves, contact = {}) => ({ plants, spacingX, spacingY, contact: { cover: 0.1, bend: 0.7, reach: 22, leaves, ...contact }, ground: 'tall grass' })
+const GOLDEN_RECIPE = field([plant('grass-gold', 40), plant('grass-gold-high', 14), plant('grass-gold-short', 24), plant('grass-dry', 14)], 20, 11, '#c7b85b')
+const LIGHT_RECIPE = field([plant('grass-light', 40), plant('grass-light-high', 8), plant('grass-light-short', 30), plant('grass-tall', 8), plant('flower-blue', 3)], 20, 11, '#97b761')
+const WILD_RECIPE = field([plant('grass-giant', 26), plant('grass-high', 34), plant('grass-dry-giant', 8), plant('grass-tall', 20)], 20, 12, '#8fa36c', { cover: 0.35, reach: 26 })
+const SHORT_RECIPE = field([plant('grass-stubble', 40), plant('grass-short', 24), plant('grass-light-short', 14)], 20, 11, '', { cover: 0 })
 const PRESETS = [
   { id: 'demo-meadow', name: 'Meadow', recipe: MEADOW_RECIPE },
+  { id: 'demo-golden-meadow', name: 'Golden meadow', recipe: GOLDEN_RECIPE },
+  { id: 'demo-light-meadow', name: 'Light meadow', recipe: LIGHT_RECIPE },
+  { id: 'demo-wild-grass', name: 'Wild grass, very tall', recipe: WILD_RECIPE },
+  { id: 'demo-short-grass', name: 'Short grass', recipe: SHORT_RECIPE },
   { id: 'demo-pine-forest', name: 'Pine forest', recipe: PINE_RECIPE },
 ]
 
