@@ -44,7 +44,7 @@ export interface Surroundings {
   /** Where there is ground (the map and its connected ones); no light falls beside it. */
   grounds: readonly Rect[];
   maps: readonly MapBeside[];
-  /** The shadows of the vegetation of all of them. */
+  /** The shadows of the scattered plants of all of them. */
   plants?: readonly PlantShadow[];
   /** How much of somebody standing at a place the plants hide, pixels above the feet. */
   coverAt?: (x: number, y: number) => number;

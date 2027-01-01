@@ -113,7 +113,7 @@ describe('editing an Area through the collision tools', () => {
   })
 })
 
-describe('the area of a Vegetation node', () => {
+describe('the area of a Scatter node', () => {
   const recipe = { ground: 'tall grass' }
   const veg = { id: 'v', type: 'scatter', name: 'Meadow', opacity: 0.5, recipe, data: { 3: { tilesetId: '__collision__', x: 0, y: 0 } }, children: [] } as unknown as SceneNode
 

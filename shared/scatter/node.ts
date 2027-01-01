@@ -1,4 +1,4 @@
-// The area of a Vegetation node of the scene tree (docs/vegetation.md "The area"): its painted cells and its closed shapes. Pure.
+// The area of a Scatter node of the scene tree (docs/scatter.md "The area"): its painted cells and its closed shapes. Pure.
 
 import { cellPos } from '../cellKeys.ts'
 import { isUsableShape, type ShapePoint } from '../collisionShapes.ts'

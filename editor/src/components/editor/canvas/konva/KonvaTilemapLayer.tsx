@@ -22,7 +22,7 @@ import { pictureBox } from '@/lib/look/pictureBox'
 import { drawLayerShadow, drawPictureShadow } from '@/lib/look/shadowDraw'
 import { shadowFor } from '../../../../../../shared/look/shadow'
 import { recipeOf } from '../../../../../../shared/scatter/recipe'
-import { drawVegetation, sways, windTime } from '@/lib/vegetation'
+import { drawScatter, sways, windTime } from '@/lib/scatter'
 import { drawReach, drawTile, isAnimatedTile, isPlainTile, onPixels, tileDrawing, useTilesetLooksVersion, type DrawnTile } from '@/lib/tileDraw'
 
 const NO_ASSETS: Record<string, SpriteAssetInfo> = {}
@@ -245,7 +245,7 @@ export const KonvaTilemapLayer = React.memo(function KonvaTilemapLayer({
             if (layer.type === 'scatter') {
               const along = dragRef?.current?.along
               const blown = animate && sways(layer)
-              const shown = drawVegetation(ctx, layer, activeMap.width, { tilesets: images, assets: spriteAssets }, { time: blown ? windTime() : null, offset: along?.ids.includes(layer.id) ? { x: along.dx, y: along.dy } : undefined })
+              const shown = drawScatter(ctx, layer, activeMap.width, { tilesets: images, assets: spriteAssets }, { time: blown ? windTime() : null, offset: along?.ids.includes(layer.id) ? { x: along.dx, y: along.dy } : undefined })
               noteMoving(layer.id, blown && shown)
               return
             }

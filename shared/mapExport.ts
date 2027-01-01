@@ -88,7 +88,7 @@ function shapeObjects(layer: CollisionLayerNode, nextId: () => number): TiledObj
   })
 }
 
-/** Vegetation: its recipe and area; the plants are worked out by the game (scatter/exported.ts). */
+/** Scatter: its recipe and area; the plants are worked out by the game (scatter/exported.ts). */
 function scatterLayer(node: ScatterNode, map: Pick<EditorMap, 'width' | 'height'>, at: { id: number; visible: boolean; opacity: number; z: number; more: TiledProperty[] }): TiledLayer {
   const cells = Object.keys(node.data ?? {}).map(Number).filter((k) => k >= 0 && k < map.width * map.height).map((k) => ({ col: k % map.width, row: Math.floor(k / map.width) }))
   return {

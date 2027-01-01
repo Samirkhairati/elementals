@@ -1,4 +1,4 @@
-// How much of somebody standing among plants they hide (docs/vegetation.md "Shadows"): a character in tall grass throws only the
+// How much of somebody standing among plants they hide (docs/scatter.md "Shadows"): a character in tall grass throws only the
 // shadow of what stands out of it.
 import type { AtlasPlace } from './atlas.ts'
 import { TILE, inArea, type ScatterArea } from './place.ts'

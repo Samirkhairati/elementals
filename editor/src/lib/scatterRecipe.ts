@@ -1,4 +1,4 @@
-// Small edits of a Vegetation recipe (docs/vegetation.md): a new plant from a picture or a tileset, names. Pure.
+// Small edits of a Scatter recipe (docs/scatter.md): a new plant from a picture or a tileset, names. Pure.
 
 import { DEFAULT_PLANT, type ScatterPlant, type ScatterPreset } from '../../../shared/scatter/recipe'
 import { CELL, DEFAULT_ATLAS } from '../../../shared/tileset'

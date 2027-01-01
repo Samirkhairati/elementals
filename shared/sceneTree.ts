@@ -170,7 +170,7 @@ export interface CollisionLayerNode extends NodeBase, ContainerFields {
 }
 
 /**
- * Vegetation: an area plants grow in (docs/vegetation.md): painted tiles (`data`, `__collision__` markers like a StaticBody's) and
+ * Scatter: an area plants grow in (docs/scatter.md): painted tiles (`data`, `__collision__` markers like a StaticBody's) and
  * closed CollisionShapes in map pixels, with the `recipe` of what grows there. The plants are not nodes: they are worked out from
  * the recipe and the place (shared/scatter/place.ts), the same ones everywhere.
  */
@@ -344,7 +344,7 @@ export type BranchNode = GroupNode | EntityNode
 export type LayerNode = TileLayerNode | ScatterNode | CollisionLayerNode | TerrainNode | PluginLayerNode | ObjectsLayerNode
 /** Layers that hold painted cells of a tileset (everything but the static body). */
 export type CellLayerNode = TileLayerNode | TerrainNode | PluginLayerNode | ObjectsLayerNode
-/** Layers that hold painted cells (`data`): the cell layers, the static body and the vegetation's areas. */
+/** Layers that hold painted cells (`data`): the cell layers, the static body and the areas of Scatter nodes. */
 export type DataLayerNode = CellLayerNode | CollisionLayerNode | ScatterNode
 /** The nodes that are components of an entity. */
 export type ComponentNode = AnimatedSpriteNode | BodyNode | AreaNode
@@ -557,7 +557,7 @@ export function childTypesOf(parentPath: readonly SceneNode[]): SceneNodeType[] 
  *    Entity) and the map's Look; a Node hold them too, and Sprites (every sprite sits in one: its z, look and y-sort come
  *    from there);
  *  - a TileMap and a Sprite hold only a Look (a sprite inside a sprite makes no sense);
- *  - the map's StaticBody holds collision tiles and shapes, a Vegetation node the shapes of its area;
+ *  - the map's StaticBody holds collision tiles and shapes, a Scatter node the shapes of its area;
  *  - a Node (with or without components) also holds components: AnimatedSprite, StaticBody and Area (a Node given
  *    one becomes an entity, see `promoteNodes`);
  *  - an entity's StaticBody holds a CollisionShape, an Area collision tiles and shapes like the map's StaticBody;

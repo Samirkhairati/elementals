@@ -1,4 +1,4 @@
-// The pictures of a recipe's plants on one canvas, ready to become the texture they are drawn from (docs/vegetation.md "How it is
+// The pictures of a recipe's plants on one canvas, ready to become the texture they are drawn from (docs/scatter.md "How it is
 // drawn"): the empty space around each is left out, so no time goes into drawing nothing. The game and the editor hand in where a
 // picture comes from and how a canvas is made; no DOM access of its own.
 

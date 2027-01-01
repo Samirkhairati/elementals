@@ -136,8 +136,8 @@ export function demoKit(prefix) {
     return { id: idOf(seed), type: 'collision', name: 'collision', data, children: [{ id: group, type: 'collisionTiles', name: 'Tiles' }] }
   }
 
-  /** A Vegetation node: `cells` it is painted on, `recipe` what grows there (its plants get ids), `shapes` closed outlines in map pixels. */
-  function vegetation(seed, name, cells, width, recipe, { shapes = [], ...extra } = {}) {
+  /** A Scatter node: `cells` it is painted on, `recipe` what grows there (its plants get ids), `shapes` closed outlines in map pixels. */
+  function scatterNode(seed, name, cells, width, recipe, { shapes = [], ...extra } = {}) {
     const data = {}
     for (const [col, row] of cells) data[String(row * width + col)] = { tilesetId: '__collision__', x: 0, y: 0 }
     const plants = recipe.plants.map((p, i) => ({ id: idOf(`${seed}/plant/${i}`), ...p }))
@@ -145,7 +145,7 @@ export function demoKit(prefix) {
     return { id: idOf(`vegetation/${seed}`), type: 'scatter', name, data, ...extra, recipe: cleanRecipe({ ...recipe, plants }), children }
   }
 
-  return { idOf, state, choiceState, graphOf, graphState, placed, entity, sign, instance, wayOut, tileLayer, collisionLayer, vegetation }
+  return { idOf, state, choiceState, graphOf, graphState, placed, entity, sign, instance, wayOut, tileLayer, collisionLayer, scatterNode }
 }
 
 // ── commands ────────────────────────────────────────────────────────────────────────────────────

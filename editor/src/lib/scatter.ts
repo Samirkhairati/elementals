@@ -1,4 +1,4 @@
-// Vegetation nodes on the editor's canvas and in its previews (docs/vegetation.md "In the editor"): the game's own placement and
+// Scatter nodes on the editor's canvas and in its previews (docs/scatter.md "In the editor"): the game's own placement and
 // renderer (shared/scatter/), drawn on one hidden WebGL canvas and copied from there to where the caller draws. What is worked out
 // for a node (its plants, their pictures on one texture) is kept by its id, so painting only works out the rows it touches.
 
@@ -140,7 +140,7 @@ function drawingSurface(): Surface | null {
   return surface
 }
 
-export interface VegetationView {
+export interface ScatterView {
   /** Seconds; null = the plants stand still. */
   time: number | null
   /** Drawn this far from where it is (its Node is being dragged). */
@@ -238,7 +238,7 @@ function drawSheet({ canvas, gl, renderer }: Surface, id: string, m: DOMMatrix, 
 }
 
 /** Draws a node's plants; `ctx`'s transform maps map pixels to its canvas, its alpha is kept. Returns whether any of them are on it. */
-export function drawVegetation(ctx: CanvasRenderingContext2D, node: ScatterNode, mapWidth: number, sources: PlantSources, view: VegetationView = { time: null }): boolean {
+export function drawScatter(ctx: CanvasRenderingContext2D, node: ScatterNode, mapWidth: number, sources: PlantSources, view: ScatterView = { time: null }): boolean {
   const plants = grownPlants(node, mapWidth, sources) as Kept | null
   if (!plants || plants.pictures.atlas.places.every((p) => p === null)) return false
   const m = ctx.getTransform()
@@ -302,7 +302,7 @@ function drawFlat(ctx: CanvasRenderingContext2D, { field, pictures }: GrownPlant
 export const sways = (node: ScatterNode): boolean => blows(recipeOf(node.recipe).wind)
 
 /** Tests, and a closed project: forgets every node. */
-export function clearVegetation(): void {
+export function clearScatter(): void {
   for (const k of kept.values()) if (k.mesh) surface?.renderer.drop(k.mesh)
   kept.clear()
   lately.clear()

@@ -1,4 +1,4 @@
-// Draws the plants of Scatter nodes in plain WebGL 1 on a context it is given (docs/vegetation.md "How it is drawn"), so the game
+// Draws the plants of Scatter nodes in plain WebGL 1 on a context it is given (docs/scatter.md "How it is drawn"), so the game
 // (inside Phaser's) and the editor (a canvas of its own) show the same. The plants of a block are sent to the graphics card once;
 // a frame sends the time, the wind and who walks where. The caller keeps the context's own state: `draw` changes the program, the
 // buffers, the attributes and texture 0, and leaves blending as it is (what comes out is premultiplied).
@@ -179,11 +179,11 @@ function link(gl: WebGLRenderingContext, vert: string, frag: string): WebGLProgr
     const shader = made(gl.createShader(type), 'shader')
     gl.shaderSource(shader, source)
     gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(`Vegetation shader: ${gl.getShaderInfoLog(shader)}`)
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(`Scatter shader: ${gl.getShaderInfoLog(shader)}`)
     gl.attachShader(program, shader)
     gl.deleteShader(shader)
   }
   gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`Vegetation shader: ${gl.getProgramInfoLog(program)}`)
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(`Scatter shader: ${gl.getProgramInfoLog(program)}`)
   return program
 }

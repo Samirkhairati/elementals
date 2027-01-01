@@ -688,7 +688,7 @@ export function MapCanvas({
               {/* The active StaticBody's move handle (Move tool): drags all its shapes and tiles together */}
               <KonvaBodyAnchor
                 layer={!placingAnything && !selectedEntityId && activeTool === 'move' ? collisionTarget : null}
-                color={activeLayer?.type === 'area' ? ANCHOR_COLORS.area : activeLayer?.type === 'scatter' ? ANCHOR_COLORS.vegetation : undefined}
+                color={activeLayer?.type === 'area' ? ANCHOR_COLORS.area : activeLayer?.type === 'scatter' ? ANCHOR_COLORS.scatter : undefined}
                 mapWidth={activeMap.width}
                 snapToGrid={snapToGrid}
                 locked={!!activeLayer && lockedNode(index, activeLayer.id)}

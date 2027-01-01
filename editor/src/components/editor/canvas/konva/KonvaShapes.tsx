@@ -49,9 +49,9 @@ const STROKE = 'rgba(239,68,68,0.95)'
 const AREA_FILL = 'rgba(56,189,248,0.2)'
 const AREA_STROKE = 'rgba(56,189,248,0.95)'
 const AREA_DOT = 'rgba(186,230,253,0.95)'
-// The area of a Vegetation node: light green, faint, so what grows there is seen while it is painted.
-const PLANT_FILL = 'rgba(74,222,128,0.14)'
-const PLANT_STROKE = 'rgba(74,222,128,0.95)'
+// The area of a Scatter node: lime, faint, so what grows there is seen while it is painted.
+const PLANT_FILL = 'rgba(163,230,53,0.14)'
+const PLANT_STROKE = 'rgba(163,230,53,0.95)'
 type Tone = { fill: string; stroke: string }
 const BODY_TONE: Tone = { fill: FILL, stroke: STROKE }
 const AREA_TONE: Tone = { fill: AREA_FILL, stroke: AREA_STROKE }
@@ -714,7 +714,7 @@ export const KonvaShapes = React.memo(function KonvaShapes({
             }
             ctx.restore()
           }
-          // The painted tiles of the active Vegetation, with their outer edge.
+          // The painted tiles of the active Scatter, with their outer edge.
           if (activeNode?.type === 'scatter' && activeLayer && activeShown && mapWidth > 0) {
             const tiles = new Map(Object.keys(activeLayer.data ?? {}).flatMap((key) => {
               const at = cellPos(activeLayer, key, mapWidth)

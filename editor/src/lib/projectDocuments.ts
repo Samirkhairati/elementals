@@ -66,14 +66,14 @@ export function renameTilesetInPatterns(settings: TilesetSettings, from: string,
   return changed ? { ...next, patterns } : next
 }
 
-/** The saved Vegetation recipes with a picture or tileset renamed (the same settings when none uses it). */
+/** The saved Scatter recipes with a picture or tileset renamed (the same settings when none uses it). */
 export function renameInPresets(settings: TilesetSettings, key: 'graphicId' | 'tilesetId', from: string, to: string): TilesetSettings {
   let changed = false
-  const vegetation = settings.vegetation?.map((p) => {
+  const scatter = settings.scatter?.map((p) => {
     const recipe = mapPlants(p.recipe, (plant) => (plant[key] === from ? { ...plant, [key]: to } : plant))
     if (recipe === p.recipe) return p
     changed = true
     return { ...p, recipe }
   })
-  return changed ? { ...settings, vegetation } : settings
+  return changed ? { ...settings, scatter } : settings
 }

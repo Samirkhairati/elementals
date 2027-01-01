@@ -21,7 +21,7 @@ const SECTIONS: { label: string; entries: Entry[] }[] = [
     label: 'Nodes',
     entries: [
       { key: 'tiles', label: 'TileMaps', title: 'The painted tiles', icon: <NodeTypeIcon type="tile" /> },
-      { key: 'vegetation', label: 'Vegetation', title: 'The plants of the Vegetation nodes', icon: <NodeTypeIcon type="scatter" /> },
+      { key: 'scatter', label: 'Scatter', title: 'The plants of the Scatter nodes', icon: <NodeTypeIcon type="scatter" /> },
       { key: 'pictures', label: 'Sprites', title: 'The pictures placed on the map, and their shadows', icon: <NodeTypeIcon type="picture" /> },
       { key: 'sprites', label: 'AnimatedSprites', title: 'The characters and objects; without them their anchors and areas stay', icon: <NodeTypeIcon type="animatedSprite" /> },
       { key: 'collision', label: 'StaticBodies', title: 'Collision: painted tiles, shapes and what makes an entity solid', icon: <NodeTypeIcon type="collision" /> },

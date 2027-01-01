@@ -1,6 +1,6 @@
 // Polygon collision layers of a raw (exported) map: an `objectgroup` with the property `kind=collision`; each
 // object has x/y (its first point) and a `polygon` (closed) or `polyline` (open) of points relative to it.
-// Read whether or not the layer is visible. The solid plants of the map's Vegetation (trunks) are boxes among them.
+// Read whether or not the layer is visible. The solid plants of the map's Scatter (trunks) are boxes among them.
 
 import { cleanPoints, isUsableShape, type CollisionShape } from "@shared/collisionShapes.ts";
 import { scatterSolids } from "@shared/scatter/exported.ts";

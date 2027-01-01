@@ -159,7 +159,7 @@ export function listFilesDeep(dir, filter = () => true) {
 // ── pictures placed on image layers ────────────────────────────────────────
 
 /**
- * Pictures that the project's maps and scenes place or grow as vegetation (`graphicId`, one file each however many crops use it):
+ * Pictures that the project's maps and scenes place or scatter (`graphicId`, one file each however many crops use it):
  * { id: Buffer }. Ids that are invalid or missing are reported, not copied.
  */
 export function loadMapPictures(projectDir) {

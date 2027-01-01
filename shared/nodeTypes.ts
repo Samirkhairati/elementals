@@ -134,9 +134,9 @@ export const NODE_TYPES: Record<SceneNodeType, NodeTypeInfo> = {
   pluginNode: info('pluginNode', 'Plugin node', 'A node of a type a plugin adds: a box on the map with settings of its own', 'puzzle', '#a3a3a3', false, 'scene'),
   objects: info('objects', 'Objects Layer', 'Kept for old maps', 'box', '#fbbf24', false, 'drawing', true, false, LAYER_Z),
   picture: info('picture', 'Sprite', 'A picture or the first frame of a sprite, placed anywhere', 'image', '#a78bfa', true, 'drawing', true, true, SPRITE_PROPS),
-  scatter: info('scatter', 'Vegetation', 'Grass, flowers or trees that fill an area you paint or draw', 'sprout', '#4ade80', true, 'drawing', true, false, [
+  scatter: info('scatter', 'Scatter', 'Scatters grass, flowers, trees or any picture over an area you paint or draw', 'sprout', '#a3e635', true, 'drawing', true, false, [
     ...LAYER_Z,
-    opacityProp('Vegetation opacity'),
+    opacityProp('Scatter opacity'),
   ]),
   look: info('look', 'Look', 'Colour grading and drop shadow: of the TileMap or Sprite it is in, or of the rows above it in a Node or the map', 'palette', '#f472b6', false, 'drawing'),
   collision: info('collision', 'StaticBody', "The map's collision: painted tiles and shapes the player cannot cross", 'brick-wall', '#f87171', true, 'collision', true),

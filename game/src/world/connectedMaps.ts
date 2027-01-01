@@ -16,7 +16,7 @@ import { MapParser, type TilesetManager } from "@/world/tilemap";
 import { MapTilemaps } from "@/world/tilemap/fineMaps";
 import type { SpriteRegistry } from "@/data/spriteRegistry";
 import type { World } from "@/ecs/World";
-import type { MapVegetation, Vegetation } from "@/vegetation/Vegetation";
+import type { MapScatter, Scatter } from "@/scatter/Scatter";
 import { StillMap, type StateSource } from "@/world/stillMap";
 import { connectedViewBox, connectionAt, connectionsOf, mapsNear, reachableMaps, readGameMapGroups, type MapConnection, type MapSide, type PlacedMap } from "@shared/mapGroups.ts";
 
@@ -47,7 +47,7 @@ interface Neighbour {
   pictures: ImageLayerRenderer;
   collision: CollisionSystem;
   still: StillMap;
-  plants: MapVegetation | null;
+  plants: MapScatter | null;
 }
 
 export interface ConnectedMapsOptions {
@@ -58,7 +58,7 @@ export interface ConnectedMapsOptions {
   /** The event states of a neighbour's entities (EventRuntime.statesOf). */
   states: (key: string, raw: unknown, world: World) => StateSource;
   /** Grows what grows on a neighbour. */
-  vegetation?: Pick<Vegetation, "add">;
+  scatter?: Pick<Scatter, "add">;
 }
 
 export class ConnectedMaps {
@@ -197,7 +197,7 @@ export class ConnectedMaps {
       applyTileTints(made as unknown as TileLayerLike, layer.properties, layer.width ?? 0);
     });
     const pictures = new ImageLayerRenderer(this.scene as never, this.options.sprites);
-    const plants = this.options.vegetation?.add(raw, { x: ox, y: oy }) ?? null;
+    const plants = this.options.scatter?.add(raw, { x: ox, y: oy }) ?? null;
     pictures.show(raw, { ySortDepth, offset: { x: ox, y: oy }, guests: plants?.guests });
     const still = new StillMap(this.scene, key, raw, { x: ox, y: oy, pictures, ySort: this.options.pictures.ySort, states: (world) => this.options.states(key, raw, world) });
     const collision = new CollisionSystem();

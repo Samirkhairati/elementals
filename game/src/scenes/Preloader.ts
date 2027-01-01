@@ -76,7 +76,7 @@ export class Preloader extends Scene {
     this.scene.start("Game");
   }
 
-  /** The pictures placed on image layers and grown as vegetation, one texture per file for every map (crops are frames of it, see world/imageLayers.ts). */
+  /** The pictures placed on image layers and scattered, one texture per file for every map (crops are frames of it, see world/imageLayers.ts). */
   private loadPictures(): Promise<void> {
     const ids = new Set<string>();
     for (const map of MAPS) {

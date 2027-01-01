@@ -11,7 +11,7 @@ import { anchorCell, cellPos, cellSizeOf, cellsPerTile, isOffsetCellKey, offsetC
 
 const TILE = 32
 
-/** The layers a scene may hold painted cells in: a TileMap, the map's StaticBody and Vegetation. */
+/** The layers a scene may hold painted cells in: a TileMap, the map's StaticBody and a Scatter node. */
 export type SceneCellLayer = Extract<SceneNode, { type: 'tile' | 'collision' | 'scatter' }>
 
 export const isSceneCellLayer = (node: SceneNode): node is SceneCellLayer => node.type === 'tile' || node.type === 'collision' || node.type === 'scatter'

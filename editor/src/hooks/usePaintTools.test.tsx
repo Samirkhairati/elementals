@@ -173,7 +173,7 @@ describe('usePaintTools (StrictMode)', () => {
   })
 })
 
-describe('painting the area of a Vegetation node', () => {
+describe('painting the area of a Scatter node', () => {
   it('puts plain cells in it whatever tile is picked, and no tiles items', () => {
     const { result } = setup({ layer: { type: 'scatter', recipe: { ground: 'tall grass' }, children: [] } })
     act(() => result.current.tools.handlePaint(1, 2))

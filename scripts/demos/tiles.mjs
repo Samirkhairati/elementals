@@ -9,7 +9,7 @@
 //   Studio (bottom left)   pictures (flipped, cropped, turned), drop shadows, looks, shaders, and the time profiles of the whole map;
 //   Trails (bottom middle) TileMaps of 32, 16 and 8 px cells;
 //   Works (bottom right)   concrete walls, their stairs (saved patterns), a pipe walkway;
-//   Fields (below them)    vegetation: a meadow to walk through, the layouts and winds side by side, a pine wood.
+//   Fields (below them)    scatter: a meadow to walk through, the layouts and winds side by side, a pine wood.
 //
 // Past the left edge and above the map the editor shows sketches that the game does not get (docs/maps.md "The infinite canvas").
 // The right edge is connected to the Scene Village (scripts/demos/scenes.mjs, the map group in kit.mjs `NEIGHBOURS`).
@@ -40,7 +40,7 @@ const { w: W, h: H } = NEIGHBOURS[MAP_ID]
 const SETTINGS_FILE = path.join(PROJECT, 'tileset-settings.json')
 const FLOWER_SCENE = 'demo/garden-flower'
 const kit = demoKit('tile-valley')
-const { idOf, state, choiceState, graphState, entity, sign, wayOut, tileLayer, collisionLayer, vegetation } = kit
+const { idOf, state, choiceState, graphState, entity, sign, wayOut, tileLayer, collisionLayer, scatterNode } = kit
 
 // ── tools ───────────────────────────────────────────────────────────────────────────────────────
 
@@ -93,7 +93,7 @@ const FLOWER_BED = {
   // an empty cell keeps what is under it when the pattern is painted
   cells: { '0,0': garden(2, 1, 1), '1,0': garden(2, 1, 2), '2,0': garden(2, 1, 3), '0,1': garden(2, 1, 3), '2,1': garden(2, 1, 1) },
 }
-// ── What grows in the Fields, also saved as presets (Properties > Presets of a Vegetation node) ──
+// ── What grows in the Fields, also saved as presets (Properties > Presets of a Scatter node) ──
 const plant = (name, weight = 10, extra = {}) => ({ id: name, graphicId: `plants/${name}.png`, weight, ...extra })
 const pine = (name, extra) => ({ id: name, graphicId: `forest/${name}.png`, still: 0.3, solid: { width: 18, height: 10 }, shadow: 'outline', ...extra })
 const MEADOW_RECIPE = {
@@ -120,9 +120,9 @@ function settingsJson() {
   const s = cleanTilesetSettings(JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')))
   const customData = s.customData.some((l) => l.name === 'slow') ? s.customData : [...s.customData, { name: 'slow', type: 'bool' }]
   const kept = s.patterns.some((p) => p.id === FLOWER_BED.id) ? s.patterns.map((p) => (p.id === FLOWER_BED.id ? FLOWER_BED : p)) : [...s.patterns, FLOWER_BED]
-  const saved = s.vegetation ?? []
-  const vegetation = [...saved.map((p) => PRESETS.find((q) => q.id === p.id) ?? p), ...PRESETS.filter((q) => !saved.some((p) => p.id === q.id))]
-  return json(cleanTilesetSettings({ customData, patterns: kept, vegetation }))
+  const saved = s.scatter ?? []
+  const scatter = [...saved.map((p) => PRESETS.find((q) => q.id === p.id) ?? p), ...PRESETS.filter((q) => !saved.some((p) => p.id === q.id))]
+  return json(cleanTilesetSettings({ customData, patterns: kept, scatter }))
 }
 
 const potScene = {
@@ -467,10 +467,10 @@ function worksYard() {
   })
 }
 
-// ── fields: vegetation (rows 37-48) ───────────────────────────────────────────────────────────────
+// ── fields: scatter (rows 37-48) ───────────────────────────────────────────────────────────────
 
 function fieldsYard() {
-  const grow = (seed, name, cells, recipe, extra) => vegetation(`fields/${seed}`, name, cells, W, recipe, extra)
+  const grow = (seed, name, cells, recipe, extra) => scatterNode(`fields/${seed}`, name, cells, W, recipe, extra)
   const patch = (col) => rect(col, 38, col + 4, 41)
   // One tuft per spot, so the layout shows.
   const rows = { plants: [plant('grass-short')], spacingX: 32, spacingY: 16, flip: false, ground: 'tall grass' }
@@ -482,8 +482,8 @@ function fieldsYard() {
   return yard({
     things: [
       grow('meadow', 'Meadow', [...round(3, 39, 16, 46), ...rect(6, 47, 12, 47)], MEADOW_RECIPE),
-      sign('meadow-field', 2, 38, 'Fields: vegetation', [
-        'Nobody placed these tufts. This is one Vegetation node: an area painted with the brush, and a recipe of what grows there, how often, how close and how big.',
+      sign('meadow-field', 2, 38, 'Fields: Scatter', [
+        'Nobody placed these tufts. This is one Scatter node: an area painted with the brush, and a recipe of what grows there, how often, how close and how big.',
         'Walk in: the grass hides your legs, bends away and swings back. Its ground is "tall grass", so On Terrain and encounters know it, and bits fly up at each step.',
       ]),
       grow('aligned', 'Aligned, all in sync', patch(22), { ...rows, layout: 'aligned', wind: { style: 'sync', strength: 0.22, speed: 0.5 } }),

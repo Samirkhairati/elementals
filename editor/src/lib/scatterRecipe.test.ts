@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { cleanPlant, DEFAULT_RECIPE } from '../../../shared/scatter/recipe'
-import { newPlantOf, plantName, presetNamed, tilePlantOf } from './vegetationRecipe'
+import { newPlantOf, plantName, presetNamed, tilePlantOf } from './scatterRecipe'
 
 it('a tileset plant is its first tile, as big as it is painted', () => {
   const small = tilePlantOf({ fileName: 'garden16.png', atlas: { tileSize: { w: 16, h: 16 }, margin: { x: 1, y: 2 }, separation: { x: 0, y: 0 } } }, 'a')

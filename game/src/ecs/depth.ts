@@ -40,7 +40,7 @@ const overlaps = (a: DepthRect, b: DepthRect): boolean => a.left < b.right && b.
  * right for a character between them: it would be behind one of them however it stands. Kahn's topological sort with
  * the overlapping pairs as edges, always taking the free picture that stands highest (ties: the earlier one).
  *
- * The items from `looseFrom` on (the strips of vegetation, vegetation/) are stacked by nobody: they only go by their y.
+ * The items from `looseFrom` on (the strips of a Scatter, scatter/) are stacked by nobody: they only go by their y.
  */
 export function ySortDrawOrder(ys: readonly number[], rects: readonly DepthRect[], looseFrom = ys.length): number[] {
   const n = looseFrom;
@@ -116,7 +116,7 @@ export class YSortField {
   /**
    * The place (0..n, j = after the j-th picture) with the fewest wrong pictures for a character at `y`, counting only the ones
    * `box` overlaps when it is given; `low` / `high` are the places between which that stays the same, null when none counts.
-   * (Called for every character every frame, with a map full of vegetation over thousands of strips: no lists are made.)
+   * (Called for every character every frame, with a map full of plants over thousands of strips: no lists are made.)
    */
   private bestPlace(y: number, box?: DepthRect): { place: number; low: number; high: number } | null {
     const { ys, rects } = this;

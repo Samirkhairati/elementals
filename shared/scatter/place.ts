@@ -1,4 +1,4 @@
-// Where the plants of a Scatter node stand (docs/vegetation.md "Where the plants stand"). Everything comes from the seed and the place
+// Where the plants of a Scatter node stand (docs/scatter.md "Where the plants stand"). Everything comes from the seed and the place
 // itself: the same map always grows the same plants, painting one corner never moves the ones elsewhere, and any few rows can be
 // worked out without the rest. Pure.
 

@@ -246,7 +246,7 @@ describe("ImageLayerRenderer", () => {
     expect(r.ySort.entityDepth(20, 120)).toBeLessThan(a);
   });
 
-  it("strips of vegetation stand among the y-sorted pictures and the characters by their own y", () => {
+  it("strips of plants stand among the y-sorted pictures and the characters by their own y", () => {
     const { scene, added } = fakeScene({ [key]: sky });
     const r = new ImageLayerRenderer(scene, realSprites);
     const strip = (y: number) => {

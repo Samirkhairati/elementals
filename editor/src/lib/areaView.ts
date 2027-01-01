@@ -132,7 +132,7 @@ export function areaAnchorIn(nodes: readonly SceneNode[], id: string): Anchor | 
 
 const scatterViews = new WeakMap<ScatterNode, CollisionLayerNode>()
 
-/** The area of a Vegetation node as a collision layer: its cells and shapes are stored the same way (its cells are in no item). */
+/** The area of a Scatter node as a collision layer: its cells and shapes are stored the same way (its cells are in no item). */
 function scatterView(node: ScatterNode): CollisionLayerNode {
   let view = scatterViews.get(node)
   if (!view) {
@@ -142,7 +142,7 @@ function scatterView(node: ScatterNode): CollisionLayerNode {
   return view
 }
 
-/** The collision layer the collision tools work on for the active layer id: the map's StaticBody itself, or the view of an entity's Area or StaticBody, or of a Vegetation's area. */
+/** The collision layer the collision tools work on for the active layer id: the map's StaticBody itself, or the view of an entity's Area or StaticBody, or of a Scatter's area. */
 export function collisionTargetOf(index: SceneIndex, id: string | null | undefined, mapWidth: number): CollisionLayerNode | null {
   const entry = id ? index.byId.get(id) : undefined
   if (!entry) return null

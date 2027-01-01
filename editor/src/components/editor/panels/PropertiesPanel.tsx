@@ -38,7 +38,7 @@ import { SignalsCard } from './entity/SignalsCard'
 import { VariablesCard } from './entity/VariablesCard'
 import { TerrainKindsCard } from './TerrainKindsCard'
 import { TileMapCard } from './TileMapCard'
-import { VegetationCard } from './VegetationCard'
+import { ScatterCard } from './ScatterCard'
 import { LevelCard } from './LevelCard'
 import { storedCellSize } from '../../../../../shared/cellKeys'
 import { MAP_CELL_ANCHOR } from '../../../../../shared/sceneCells'
@@ -579,9 +579,9 @@ export function PropertiesPanel() {
       {/* a TileMap: where its grid starts, what is painted on it */}
       {node.type === 'tile' && <TileMapCard node={node} mapWidth={ctx.mapWidth} origin={ctx.cellOrigin} disabled={locked} onMove={(cellAnchor) => ctx.editNode(node.id, { cellAnchor })} onCellSize={(size) => ctx.editNode(node.id, { cellSize: storedCellSize(size) })} />}
 
-      {/* a Vegetation: what grows in its area */}
+      {/* a Scatter: what grows in its area */}
       {node.type === 'scatter' && (
-        <VegetationCard
+        <ScatterCard
           key={node.id}
           node={node}
           tilesets={ctx.tilesets}

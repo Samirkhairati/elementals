@@ -143,8 +143,8 @@ export interface TilePattern {
 export interface TilesetSettings {
   customData: CustomDataLayer[]
   patterns: TilePattern[]
-  /** Saved recipes of Vegetation nodes (docs/vegetation.md "Presets"); absent = none. */
-  vegetation?: ScatterPreset[]
+  /** Saved recipes of Scatter nodes (docs/scatter.md "Presets"); absent = none. */
+  scatter?: ScatterPreset[]
 }
 export const EMPTY_TILESET_SETTINGS: TilesetSettings = { customData: [], patterns: [] }
 
@@ -378,8 +378,9 @@ export function cleanTilesetSettings(raw: unknown): TilesetSettings {
       patterns.push({ id: p.id, name: cleanText(p.name) || 'Pattern', size: { w, h }, cells })
     }
   }
-  const vegetation = cleanPresets(raw.vegetation)
-  return { customData, patterns, ...(vegetation.length > 0 ? { vegetation } : {}) }
+  // (`vegetation`: what the presets were called before the node was named Scatter)
+  const scatter = cleanPresets(raw.scatter ?? raw.vegetation)
+  return { customData, patterns, ...(scatter.length > 0 ? { scatter } : {}) }
 }
 
 /** Every custom data layer: the built-in ones first. */

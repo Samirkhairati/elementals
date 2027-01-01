@@ -101,10 +101,10 @@ it('renameTilesetInPatterns points the saved patterns at the new file', () => {
   expect(renameTilesetInPatterns(settings, 'other.png', 'x.png')).toBe(settings)
 })
 
-it('a renamed picture or tileset is renamed in the saved Vegetation recipes', () => {
-  const vegetation = [{ id: 'm', name: 'Meadow', recipe: cleanRecipe({ plants: [{ id: 'a', graphicId: 'plants/a.png' }, { id: 'b', tilesetId: 'grass.png' }] }) }]
-  const settings = { customData: [], patterns: [], vegetation }
-  expect(renameInPresets(settings, 'graphicId', 'plants/a.png', 'green/a.png').vegetation?.[0].recipe.plants.map((p) => p.graphicId)).toEqual(['green/a.png', undefined])
-  expect(renameTilesetInPatterns(settings, 'grass.png', 'meadow.png').vegetation?.[0].recipe.plants[1].tilesetId).toBe('meadow.png')
+it('a renamed picture or tileset is renamed in the saved Scatter recipes', () => {
+  const scatter = [{ id: 'm', name: 'Meadow', recipe: cleanRecipe({ plants: [{ id: 'a', graphicId: 'plants/a.png' }, { id: 'b', tilesetId: 'grass.png' }] }) }]
+  const settings = { customData: [], patterns: [], scatter }
+  expect(renameInPresets(settings, 'graphicId', 'plants/a.png', 'green/a.png').scatter?.[0].recipe.plants.map((p) => p.graphicId)).toEqual(['green/a.png', undefined])
+  expect(renameTilesetInPatterns(settings, 'grass.png', 'meadow.png').scatter?.[0].recipe.plants[1].tilesetId).toBe('meadow.png')
   expect(renameInPresets(settings, 'graphicId', 'x.png', 'y.png')).toBe(settings)
 })

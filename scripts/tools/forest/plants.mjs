@@ -140,7 +140,7 @@ function blades(g, cx, foot, count, tall, spread, colours, rnd) {
 }
 
 /**
- * Meadow grass for a field of vegetation (docs/vegetation.md): a band of thin upright blades with a ragged top, flat muted
+ * Meadow grass for a field of a Scatter node (docs/scatter.md): a band of thin upright blades with a ragged top, flat muted
  * colours and one pale pixel on every tip. Only blades: the ground shows between them, and there is no mat or shadow at the
  * foot. It stands on the lower edge of its picture. `colours` from dark to light: the blades', the last one for the tips.
  * `heads`: `stalks` stalks (their own ramp `stalk`) stand out of it with a loose spike of that ramp; `tall` = how high the

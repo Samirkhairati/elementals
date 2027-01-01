@@ -1,4 +1,4 @@
-// The Properties panel's cards of a Vegetation node (docs/vegetation.md "In the editor"): its recipe. Which plants grow in the
+// The Properties panel's cards of a Scatter node (docs/scatter.md "In the editor"): its recipe. Which plants grow in the
 // area and how often, how they are laid out, how the wind moves them, what happens where somebody walks through, and the saved
 // recipes of the project. The area itself is painted and drawn on the map. A slider shows its result while it is dragged
 // (`done` false) and is one undo step when it is let go.
@@ -33,7 +33,7 @@ import { fitZoom, prepareCanvas } from '@/lib/canvas2d'
 import { stillGraphics } from '@/lib/characterEdit'
 import { usePicture } from '@/lib/tilesetPictures'
 import { updateTilesetSettings, useTilesetSettings } from '@/lib/tilesetSettings'
-import { newPlantOf, plantName, presetNamed, tilePlantOf } from '@/lib/vegetationRecipe'
+import { newPlantOf, plantName, presetNamed, tilePlantOf } from '@/lib/scatterRecipe'
 import { CropImageDialog } from '../dialogs/CropImageDialog'
 import { PicturePicker } from '../dialogs/PicturePicker'
 import { Card, EdButton, Field, FieldRow, IconButton, NumberField, Segmented, Toggle } from '../ui/controls'
@@ -87,7 +87,7 @@ function PlantThumb({ url, crop, size = 24 }: { url: string | undefined; crop: S
   return <canvas ref={ref} className="block shrink-0 rounded-sm border border-border/60" style={{ width: size, height: size, imageRendering: 'pixelated' }} />
 }
 
-export interface VegetationCardProps {
+export interface ScatterCardProps {
   node: ScatterNode
   tilesets: readonly TilesetData[]
   graphics: GraphicInfo[]
@@ -100,7 +100,7 @@ export interface VegetationCardProps {
   onEdit: Edit
 }
 
-export function VegetationCard({ node, tilesets, graphics, graphicImages, grounds, disabled, onEdit }: VegetationCardProps) {
+export function ScatterCard({ node, tilesets, graphics, graphicImages, grounds, disabled, onEdit }: ScatterCardProps) {
   const recipe = recipeOf(node.recipe)
   const [adding, setAdding] = useState(false)
   const set = (patch: Partial<ScatterRecipe>, done = true) => onEdit({ ...recipe, ...patch }, done)
@@ -114,13 +114,13 @@ export function VegetationCard({ node, tilesets, graphics, graphicImages, ground
   const delayed = recipe.wind.style === 'rows' || recipe.wind.style === 'wave'
 
   return (
-    <div className="flex flex-col gap-2" data-testid="vegetation-card">
+    <div className="flex flex-col gap-2" data-testid="scatter-card">
       <PresetsCard recipe={recipe} name={node.name} disabled={disabled} onApply={(r) => onEdit(r, true)} />
       <Card
         caps
         collapsible
         defaultOpen
-        openKey="props.card.VegetationPlants"
+        openKey="props.card.ScatterPlants"
         title="Plants"
         summary={recipe.plants.length > 0 ? `${recipe.plants.length} kind${recipe.plants.length === 1 ? '' : 's'}` : undefined}
         info="What grows here: pictures of the graphics library, or parts of a tileset. How often each is picked is its weight next to the others' (the percentage). The plants are not nodes: they are worked out from this recipe, the same ones every time. A tree with an event of its own is placed as a scene instead. Paint the area with the brush, or draw it with the Pen and Rectangle shape tools."
@@ -173,7 +173,7 @@ export function VegetationCard({ node, tilesets, graphics, graphicImages, ground
         />
       </Card>
 
-      <Card caps collapsible defaultOpen openKey="props.card.VegetationLayout" title="Layout" summary={LAYOUTS.find((l) => l.value === recipe.layout)?.label}>
+      <Card caps collapsible defaultOpen openKey="props.card.ScatterLayout" title="Layout" summary={LAYOUTS.find((l) => l.value === recipe.layout)?.label}>
         <Field label="Pattern">
           <Segmented aria-label="Layout" value={recipe.layout} options={LAYOUTS} onChange={(layout) => !disabled && set({ layout })} />
         </Field>
@@ -204,7 +204,7 @@ export function VegetationCard({ node, tilesets, graphics, graphicImages, ground
         </Field>
       </Card>
 
-      <Card caps collapsible defaultOpen openKey="props.card.VegetationWind" title="Wind" summary={WINDS.find((w) => w.value === recipe.wind.style)?.label}>
+      <Card caps collapsible defaultOpen openKey="props.card.ScatterWind" title="Wind" summary={WINDS.find((w) => w.value === recipe.wind.style)?.label}>
         <Field label="Sway">
           <Select aria-label="Wind" value={recipe.wind.style} options={WINDS} disabled={disabled} onChange={(style) => wind({ style })} />
         </Field>
@@ -232,7 +232,7 @@ export function VegetationCard({ node, tilesets, graphics, graphicImages, ground
         caps
         collapsible
         defaultOpen
-        openKey="props.card.VegetationContact"
+        openKey="props.card.ScatterContact"
         title="Walking through"
         info="What happens around whoever walks through, the player and everybody else. It shows in the game (Play), not on this canvas."
       >
@@ -298,11 +298,11 @@ function PlantCard({ plant, share, tileset, graphic, graphicUrl, disabled, onEdi
     <>
       <Card
         collapsible
-        openKey={`props.vegetation.plant.${plant.id}`}
+        openKey={`props.scatter.plant.${plant.id}`}
         icon={<PlantThumb url={url} crop={plant.crop} />}
         title={name}
         summary={`${Math.round(share * 100)} %${missing ? ' · missing' : ''}`}
-        data-testid="vegetation-plant"
+        data-testid="scatter-plant"
         actions={
           <>
             <IconButton title="Crop: which part of the picture" aria-label={`Crop ${name}`} disabled={disabled || !img} onClick={() => setCropping(true)}>
@@ -359,9 +359,9 @@ function PlantCard({ plant, share, tileset, graphic, graphicUrl, disabled, onEdi
 
 /** The project's saved recipes: a click copies one into the node. */
 function PresetsCard({ recipe, name, disabled, onApply }: { recipe: ScatterRecipe; name: string; disabled?: boolean; onApply: (recipe: ScatterRecipe) => void }) {
-  const presets = useTilesetSettings().vegetation ?? []
+  const presets = useTilesetSettings().scatter ?? []
   const [renaming, setRenaming] = useState<string | null>(null)
-  const change = (fn: (list: typeof presets) => typeof presets) => updateTilesetSettings((s) => ({ ...s, vegetation: fn(s.vegetation ?? []) }))
+  const change = (fn: (list: typeof presets) => typeof presets) => updateTilesetSettings((s) => ({ ...s, scatter: fn(s.scatter ?? []) }))
   const save = () => {
     const id = crypto.randomUUID()
     change((list) => [...list, { id, name: presetNamed(list, name), recipe }])
@@ -372,11 +372,11 @@ function PresetsCard({ recipe, name, disabled, onApply }: { recipe: ScatterRecip
       caps
       collapsible
       defaultOpen
-      openKey="props.card.VegetationPresets"
+      openKey="props.card.ScatterPresets"
       title="Presets"
       summary={presets.length > 0 ? String(presets.length) : undefined}
       info="Recipes saved for the whole project. A click copies one into this node; the node keeps its own copy, so changing the preset later does not change maps that used it. Double-click renames."
-      data-testid="vegetation-presets"
+      data-testid="scatter-presets"
     >
       <EdButton size="sm" disabled={recipe.plants.length === 0} onClick={save}>
         <Save /> Save as preset
@@ -384,7 +384,7 @@ function PresetsCard({ recipe, name, disabled, onApply }: { recipe: ScatterRecip
       {presets.length === 0 ? (
         <div className="ed-empty">No presets yet.</div>
       ) : (
-        <Tree label="Vegetation presets">
+        <Tree label="Scatter presets">
           {presets.map((p) => (
             <TreeItem
               key={p.id}

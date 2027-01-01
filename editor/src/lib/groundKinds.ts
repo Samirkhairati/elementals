@@ -1,4 +1,4 @@
-// The kinds of ground a map can name (On Terrain, encounters): what its nodes name (the old Terrain node, Vegetation) and the
+// The kinds of ground a map can name (On Terrain, encounters): what its nodes name (the old Terrain node, Scatter) and the
 // `ground` custom data of the tilesets' tiles (docs/tilesets.md).
 
 import type { SceneNode } from '../../../shared/sceneTree'

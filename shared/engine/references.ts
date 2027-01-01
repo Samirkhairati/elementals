@@ -218,7 +218,7 @@ export function buildReferenceIndex(input: ReferenceInput): ReferenceIndex {
         else if (item.assetId) addCharacter(item.assetId, '', source, 'image-layer', label);
       }
     }
-    // What grows in its vegetation.
+    // What grows in its Scatter nodes.
     for (const { node } of treesOf(map).flatMap((nodes) => walk(nodes))) {
       if (node.type !== 'scatter') continue;
       const source = { table: 'map' as const, mapFile: map.fileName, mapName, entityId: node.id, entityName: node.name };
@@ -393,7 +393,7 @@ export function rewriteMapGraphicId<M extends RefMap>(map: M, from: string, to: 
   return { map: images.map, changed: plants.changed || images.changed };
 }
 
-/** Points the plants of every Vegetation node that use the picture or tileset `from` at `to`. */
+/** Points the plants of every Scatter node that use the picture or tileset `from` at `to`. */
 function rewritePlants<M extends RefMap>(map: M, key: 'graphicId' | 'tilesetId', from: string, to: string): { map: M; changed: boolean } {
   if (!map.nodes) return { map, changed: false };
   const typed = typedNodes(map.nodes, map.schemaVersion);

@@ -38,7 +38,7 @@ export function terrainTilesOf(node: Pick<TerrainNode, 'data'>): { key: string; 
   return [...seen.values()].sort((a, b) => b.count - a.count || a.key.localeCompare(b.key))
 }
 
-/** The kind names a map's Terrain and Vegetation nodes give (sorted, each once): what On Terrain can listen for. */
+/** The kind names a map's Terrain and Scatter nodes give (sorted, each once): what On Terrain can listen for. */
 export function terrainKindNames(nodes: readonly SceneNode[]): string[] {
   const names = new Set<string>()
   const visit = (list: readonly SceneNode[]) => {

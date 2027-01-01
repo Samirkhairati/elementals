@@ -1,4 +1,4 @@
-// How plants move (docs/vegetation.md "Wind", "Walking through"): the swing of the wind and the push of whoever walks by. The numbers
+// How plants move (docs/scatter.md "Wind", "Walking through"): the swing of the wind and the push of whoever walks by. The numbers
 // here say when and how hard, once per frame; the shader (shaders.ts) does the same for every plant. `windShift` is that part of
 // the shader in TypeScript: the tests hold it to what the styles promise. Pure.
 

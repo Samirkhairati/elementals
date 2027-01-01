@@ -165,7 +165,7 @@ export interface ImageSceneLike {
   add: { image(x: number, y: number, texture: string, frame?: string | number): ImageObject };
 }
 
-/** Something else that stands among the characters by its y and is stacked by nobody: a strip of vegetation (vegetation/). */
+/** Something else that stands among the characters by its y and is stacked by nobody: a strip of a Scatter (scatter/). */
 export interface LooseGuest {
   y: number;
   box: DepthRect;
@@ -220,7 +220,7 @@ export class ImageLayerRenderer {
    * picture keeps its place in the draw order of its layer (and of the layers, by z) against the pictures it overlaps
    * (others go by anchor y, see `ySortDrawOrder`); y-sorting only decides, per
    * picture, whether a character is in front of it or behind it, by comparing the character's y with that picture's
-   * anchor y (see `YSortField`). `guests` stand among them (the map's vegetation).
+   * anchor y (see `YSortField`). `guests` stand among them (the strips of the map's Scatter nodes).
    */
   show(raw: unknown, options: { ySortDepth?: number; offset?: { x: number; y: number }; guests?: readonly LooseGuest[] } = {}): void {
     this.clear();

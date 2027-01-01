@@ -311,7 +311,7 @@ export function nodesOfMap(map: unknown): SceneNode[] {
   return layersToNodes(map)
 }
 
-/** Every picture of the graphics library a map draws, each once: its Sprites and the plants of its Vegetation. */
+/** Every picture of the graphics library a map draws, each once: its Sprites and the plants of its Scatter. */
 export function graphicIdsOfMap(map: unknown): string[] {
   const nodes = nodesOfMap(map)
   const plants = walk(nodes).flatMap(({ node }) => (node.type === 'scatter' ? recipeOf(node.recipe).plants : []))

@@ -241,9 +241,9 @@ An entity's **Area** node holds the same kinds of items as a StaticBody: painted
 
 Selecting an Area or an entity's StaticBody (or one of its items) makes it the active "layer" of the collision tools (`areaAt` in `lib/sceneSelection.ts`; a StaticBody gets the StaticBody tools, without painting, and a shape drawn on it replaces its one shape; the entity's own eight box handles, `KonvaEntityResize`, show only while the entity itself is selected): the Collision panel, Move, Edit points, Pen, the paint tools and the move handle all work on it through a collision-layer view in map pixels (`lib/areaView.ts`: `areaView` / `areaFromView`, `editCollisionTarget`; tiles left of, above or right of the map are kept untouched; a box shape stays a box while it is still an axis-aligned rectangle, so moving or resizing a body keeps a plain box Collider). Areas draw light blue with a dot in each tile (a StaticBody is red with crosses), always by the shape layer: the entity's own box is drawn only for a solid Collider (an entity StaticBody). A shape added to an Area starts empty and counts for nothing until it is drawn (`shapesIn` in `shared/sceneEntity.ts`). While a Node is dragged (by its anchor, as an entity, or as a placed prefab by one of its sprites) everything in it is drawn moving: sprites, entities, their Areas, the StaticBodies inside it (shapes, and painted tiles by whole tiles) and the Node's anchor (`onCarry` in `MapCanvas.tsx`, `Visuals.carry`). The **Tile Event** prefab is a Node with an Area of one painted tile under its anchor and an event that starts when the player steps on it.
 
-### Vegetation
+### Scatter
 
-A `scatter` node (docs/vegetation.md) keeps its area the same way: painted cells in `data` and `collisionShape` children, edited with
+A `scatter` node (docs/scatter.md) keeps its area the same way: painted cells in `data` and `collisionShape` children, edited with
 the same tools (green). It exports as an empty object group with `kind=scatter`: the recipe and the area, not the plants.
 
 ## Entities: one kind

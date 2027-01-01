@@ -5,7 +5,7 @@
 //   1. Ranger: the Creatures plugin's Trainer prefab, its Trainer Team (a trainer of the database) and Start Battle.
 //   2. Keeper: Give Creature and Heal Party (a partner to battle with; healing sets where a lost battle sends you).
 //   3. Meadow: encounter ground: a terrain kind ("grove grass") that an Encounter table names.
-//      Glade: the same ground from a Vegetation node (docs/vegetation.md): what grows there names it.
+//      Glade: the same ground from a Scatter node (docs/scatter.md): what grows there names it.
 //   4. Thicket: the Encounters map layer the Creatures plugin adds, painted cells that an Encounter table names.
 //   5. Reeds: an Area with the Wild Encounters component and its own On Wild Encounter (the species from its data).
 //
@@ -29,7 +29,7 @@ const W = 30
 const H = 20
 const ROW = 8
 const kit = demoKit('plugin-grove')
-const { idOf, state, choiceState, entity, sign, wayOut, tileLayer, collisionLayer, vegetation } = kit
+const { idOf, state, choiceState, entity, sign, wayOut, tileLayer, collisionLayer, scatterNode } = kit
 
 /** The terrain kind of the meadow's tufts: only this map has it, so no other demo meets wild creatures. */
 const GROVE_GRASS = 'grove grass'
@@ -99,15 +99,15 @@ function encounterSigns() {
 function glade() {
   const plant = (name, weight) => ({ id: name, graphicId: `plants/${name}.png`, weight })
   return [
-    vegetation('glade', 'Glade', rect(10, 14, 13, 17), W, {
+    scatterNode('glade', 'Glade', rect(10, 14, 13, 17), W, {
       plants: [plant('grass-tall', 30), plant('grass-wide', 40), plant('grass-short', 30)],
       spacingX: 18,
       spacingY: 10,
       contact: { cover: 0.1, bend: 0.7, reach: 22, leaves: '#8fa36c' },
       ground: GROVE_GRASS,
     }),
-    sign('glade', 9, 17, 'Encounters in Vegetation', [
-      'The grass to the right is a Vegetation node. Its Ground (Properties > Walking through) is "grove grass" too, so the same Encounter table, Grove meadow, finds it: wild creatures without a layer of their own.',
+    sign('glade', 9, 17, 'Encounters in a Scatter', [
+      'The grass to the right is a Scatter node. Its Ground (Properties > Walking through) is "grove grass" too, so the same Encounter table, Grove meadow, finds it: wild creatures without a layer of their own.',
     ]),
   ]
 }

@@ -30,7 +30,7 @@ export function graphicActions(data: DatabaseData) {
   const run = async (p: AssetPlan, diskOp: () => Promise<OpResult>, what: string): Promise<Outcome> => {
     const r = await applyAssetPlan(p, diskOp, io)
     if (r.ok) {
-      // the saved Vegetation recipes name their pictures too
+      // the saved Scatter recipes name their pictures too
       await loadTilesetSettings()
       updateTilesetSettings((s) => p.changes.reduce((next, c) => renameInPresets(next, 'graphicId', c.from, c.to), s))
     }

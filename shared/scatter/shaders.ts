@@ -1,4 +1,4 @@
-// The shaders of the plants (docs/vegetation.md "How it is drawn"), the same in the game and the editor. The vertex shader finds how
+// The shaders of the plants (docs/scatter.md "How it is drawn"), the same in the game and the editor. The vertex shader finds how
 // far a plant's top goes to the side (the wind, motion.ts `windShift`, and who walks through) and makes its box that much wider; the
 // fragment shader moves every row of the picture by its share, more the higher up, by whole pixels of the picture when asked to.
 

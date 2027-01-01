@@ -1,4 +1,4 @@
-// The shadows of plants (docs/vegetation.md "Shadows"), for the light renderer: an outline plant is an upright picture like a tree
+// The shadows of plants (docs/scatter.md "Shadows"), for the light renderer: an outline plant is an upright picture like a tree
 // with a Shadow Body, a spot plant has a soft oval under its foot. They stand still while the plants sway.
 import type { ShadowOval } from '../engine/shadowBody.ts'
 import type { LightPicture } from '../light/frame.ts'

@@ -1,6 +1,6 @@
-# Vegetation
+# Scatter
 
-A **Vegetation** node (type `scatter`, Add Child Node › Vegetation) fills an area with grass, flowers or trees. It keeps two
+A **Scatter** node (type `scatter`, Add Child Node › Scatter) fills an area with grass, flowers or trees. It keeps two
 things: the **area**, which you paint or draw, and a **recipe** of what grows there. The plants themselves are not saved and are not
 nodes: they are worked out from the recipe and its seed, the same ones every time, by the editor and by the game.
 
@@ -8,13 +8,13 @@ It is core, not a plugin. What happens in the grass (wild creatures, for example
 
 A special tree, one with an event or a script of its own, is a scene you place, not a plant.
 
-New to it? [vegetation-tutorial.md](vegetation-tutorial.md) walks through it step by step, with pictures.
+New to it? [scatter-tutorial.md](scatter-tutorial.md) walks through it step by step, with pictures.
 
 Demo: the **Fields** of Tile Valley (`demo-tiles`, the bottom row) and the glade of the Plugin Grove (`demo-plugins`).
 
 ## In the editor
 
-1. Add Child Node › **Vegetation**, on the map or in a Node. The brush is picked: paint the area (green). Line, eraser, rectangle
+1. Add Child Node › **Scatter**, on the map or in a Node. The brush is picked: paint the area (lime). Line, eraser, rectangle
    and bucket work as on a TileMap; the Pen and the Rectangle shape draw an area that does not follow the tiles.
 2. In the Properties panel pick a **preset**, or add plants of your own.
 
@@ -26,16 +26,16 @@ Demo: the **Fields** of Tile Valley (`demo-tiles`, the bottom row) and the glade
 | **Wind** | none, all in sync, row by row, a wave, each on its own; strength, speed, delay, whole pixels |
 | **Walking through** | standing among the plants, hidden legs, bending and its reach, the bits that fly up, the ground kind |
 
-A slider shows its result while it is dragged and is one undo step. The **View** menu hides Vegetation; **Animation** in the
+A slider shows its result while it is dragged and is one undo step. The **View** menu hides Scatter; **Animation** in the
 toolbar moves it, with everything else that moves by itself (off at first: a map that stands still costs next to nothing). Bending and
 hidden legs are only seen in the game (Play).
 
-Code: `panels/VegetationCard.tsx`, `lib/vegetation.ts` (drawing), `lib/areaView.ts` (the area as a collision layer, so the collision
+Code: `panels/ScatterCard.tsx`, `lib/scatter.ts` (drawing), `lib/areaView.ts` (the area as a collision layer, so the collision
 tools edit it), tool context `scatter` in `lib/canvasTools.ts`.
 
 ## Presets
 
-`vegetation` in `project/tileset-settings.json`, beside the saved patterns: `[{ id, name, recipe }]`. Renaming a picture or a tileset
+`scatter` in `project/tileset-settings.json`, beside the saved patterns: `[{ id, name, recipe }]`. Renaming a picture or a tileset
 rewrites them. The project comes with **Meadow** and **Pine forest**. The pictures of
 the Meadow (`plants/`) are drawn by `scripts/tools/draw-plants.mjs`: bands of thin upright blades with pale tips and nothing under them,
 so the map's own ground shows between the tufts.
@@ -69,7 +69,7 @@ column and row, so painting one corner never moves the plants elsewhere, and a f
   back a moment later (`Footprints`).
 * **Leaves**: at each step a few bits of that colour fly up.
 * **Ground**: the kind of ground, as if the tiles had it. On Terrain event nodes, Encounter tables and `terrain.kindAt` read it.
-  Sounds of steps belong to whatever plays them by ground kind; Vegetation has no sound of its own.
+  Sounds of steps belong to whatever plays them by ground kind; Scatter has no sound of its own.
 
 ## Trees
 
@@ -105,15 +105,15 @@ Measured in the dev build on an Apple laptop:
 | Editor, painting a cell | 23,700 | 5.5 ms |
 
 In the editor the plants are drawn on a hidden WebGL canvas and copied to the map's. The copy is what costs (1 to 2 ms each, however
-little is on it), so all nodes in view are drawn together on one **sheet** (`drawSheet` in `lib/vegetation.ts`), which stays until the view, a
+little is on it), so all nodes in view are drawn together on one **sheet** (`drawSheet` in `lib/scatter.ts`), which stays until the view, a
 recipe or the wind's time changes: plants that stand still are only a picture. The wind redraws the map 15 times a second (24 when it does
 not move by whole pixels), and only while plants that sway are in view. What the map's light costs then: docs/looks.md "What an open map
 costs". Without WebGL they are drawn standing still.
 
 ## In the game
 
-`game/src/vegetation/Vegetation.ts`, made by the Game scene, also for the connected maps around the current one. With
-`?renderer=canvas` the plants stand still and do not bend. Hidden vegetation neither blocks nor names its ground.
+`game/src/scatter/Scatter.ts`, made by the Game scene, also for the connected maps around the current one. With
+`?renderer=canvas` the plants stand still and do not bend. Hidden scatter neither blocks nor names its ground.
 
 ## In the exported map
 

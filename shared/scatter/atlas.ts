@@ -1,4 +1,4 @@
-// All pictures of a recipe on one texture (docs/vegetation.md "How it is drawn"): the plants of one node are drawn in one go
+// All pictures of a recipe on one texture (docs/scatter.md "How it is drawn"): the plants of one node are drawn in one go
 // whatever mix of pictures they are. Where each part goes is worked out here; the game and the editor draw them there. Pure.
 
 export interface AtlasPlace {

@@ -1,4 +1,4 @@
-// The recipe of a Scatter node (docs/vegetation.md): which plants grow in its area, how they are laid out, how the wind and the
+// The recipe of a Scatter node (docs/scatter.md): which plants grow in its area, how they are laid out, how the wind and the
 // people walking through move them, and what ground they are. The node keeps the recipe and the area; the plants themselves are
 // worked out from it (place.ts), the same ones every time, by the editor, the export and the game. Pure; type-strippable.
 
@@ -197,7 +197,7 @@ export function cleanPresets(raw: unknown): ScatterPreset[] {
     if (!isRecord(p) || typeof p.id !== 'string' || p.id === '' || seen.has(p.id)) return []
     seen.add(p.id)
     const name = typeof p.name === 'string' ? p.name.trim() : ''
-    return [{ id: p.id, name: name || 'Vegetation', recipe: cleanRecipe(p.recipe) }]
+    return [{ id: p.id, name: name || 'Scatter', recipe: cleanRecipe(p.recipe) }]
   })
 }
 

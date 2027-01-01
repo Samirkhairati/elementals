@@ -66,7 +66,7 @@ function locatePaintableLayer(index: SceneIndex, layerId: string, mapWidth = 0):
   if (node.type === 'group') return 'Node hold nodes, not tiles'
   if (!isDataLayer(node)) return 'Only layers can be painted'
   if (lockedNode(index, layerId) || !shown(index, layerId)) return 'Layer locked/hidden'
-  // The area of a Vegetation node is painted like a StaticBody's.
+  // The area of a Scatter node is painted like a StaticBody's.
   if (node.type === 'scatter') return collisionTargetOf(index, layerId, mapWidth) ?? 'Only layers can be painted'
   return node
 }

@@ -71,7 +71,7 @@ export class MapSystem {
     this.collisionSystem.setMap(this.currentMap, { width: this.currentProps.pixelWidth, height: this.currentProps.pixelHeight });
 
     this.collisionSystem.setShapes(readCollisionShapes(rawData));
-    // What grows there (docs/vegetation.md), else the kinds of the old Terrain node, else the tiles' `ground` custom data (docs/tilesets.md).
+    // What grows there (docs/scatter.md), else the kinds of the old Terrain node, else the tiles' `ground` custom data (docs/tilesets.md).
     const nodeTerrain = readTerrain(rawData);
     const tileData = readTileData(rawData);
     this.currentTileData = tileData;

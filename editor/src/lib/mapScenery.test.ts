@@ -41,7 +41,7 @@ const image = (id: string, pictures: { id: string; graphicId: string; x: number;
 }) as SceneNode
 
 describe('LAYER_SCENERY', () => {
-  it('says what every layer type contributes: tiles and vegetation are drawn, gameplay data is not (sprites are drawn as runs)', () => {
+  it('says what every layer type contributes: tiles and plants are drawn, gameplay data is not (sprites are drawn as runs)', () => {
     const all: LayerType[] = ['tile', 'scatter', 'collision', 'terrain', 'objects', 'pluginLayer']
     expect(Object.keys(LAYER_SCENERY).sort()).toEqual([...all].sort())
     expect(all.filter((t) => LAYER_SCENERY[t] !== 'none').sort()).toEqual(['scatter', 'tile'])

@@ -1,4 +1,4 @@
-// Vegetation in an exported map (docs/vegetation.md "In the exported map"): an empty object group with `kind=scatter` whose
+// Scatter in an exported map (docs/scatter.md "In the exported map"): an empty object group with `kind=scatter` whose
 // property `scatter` holds the recipe and the area. The plants are not written: the game works them out like the editor does.
 // The editor's side writes (mapExport.ts), the game's reads; both here, so they cannot drift apart. Pure.
 
@@ -46,7 +46,7 @@ function readShapes(raw: unknown): ShapePoint[][] {
 
 const read = new WeakMap<object, readonly ExportedScatter[]>()
 
-/** The Vegetation of a raw exported map, in file order (top first); read once per map. */
+/** The Scatter of a raw exported map, in file order (top first); read once per map. */
 export function readScatters(raw: unknown): readonly ExportedScatter[] {
   if (!isRecord(raw) || !Array.isArray(raw.layers)) return []
   let out = read.get(raw)
@@ -78,7 +78,7 @@ function readLayer(layer: unknown, topIndex: number): ExportedScatter | null {
   }
 }
 
-/** The kind of ground a map's Vegetation gives a tile: the topmost one's that covers it; null = none. (Hidden = nothing grows.) */
+/** The kind of ground a map's Scatter gives a tile: the topmost one's that covers it; null = none. (Hidden = nothing grows.) */
 export function scatterGroundAt(raw: unknown, col: number, row: number): string | null {
   for (const s of readScatters(raw)) if (s.visible && s.recipe.ground && tileInArea(s.area, col, row)) return s.recipe.ground
   return null

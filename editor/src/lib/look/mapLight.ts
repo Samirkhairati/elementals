@@ -15,7 +15,7 @@ import { sunAt } from '../../../../shared/sun'
 import type { SunPreview } from '../gameView'
 import { resolveImageItem } from '../imageItems'
 import { shown, type SceneIndex } from '../sceneIndex'
-import { grownPlants } from '../vegetation'
+import { grownPlants } from '../scatter'
 import { getCanvasViewRect } from './lookView'
 import { resolveSprite, type ResolvedSprite } from '../spriteImages'
 
@@ -34,7 +34,7 @@ export interface MapLights {
   outlines: (Standing & { props: ShadowBodyProps; picture: PictureNode | null })[]
   /** Entities with a sprite and no Shadow Body anywhere in them: they throw one when the light says so. */
   characters: Standing[]
-  /** The shown Vegetation some of whose plants throw shadows. */
+  /** The shown Scatter nodes some of whose plants throw shadows. */
   plants: ScatterNode[]
 }
 
@@ -43,7 +43,7 @@ function picturesOf(nodes: readonly SceneNode[]): PictureNode[] {
   return nodes.flatMap((n) => (n.visible === false ? [] : n.type === 'picture' ? [n] : n.type === 'group' ? picturesOf(n.children) : []))
 }
 
-/** The shown Vegetation nodes with a plant that throws a shadow. */
+/** The shown Scatter nodes with a plant that throws a shadow. */
 const shadyPlants = (index: SceneIndex): ScatterNode[] =>
   index.layers.filter((l): l is ScatterNode => l.type === 'scatter' && shown(index, l.id) && recipeOf(l.recipe).plants.some((p) => p.shadow !== 'none'))
 

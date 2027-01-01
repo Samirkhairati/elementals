@@ -1,4 +1,4 @@
-// The plants of the running map and of the maps connected to it (docs/vegetation.md "In the game"). The shared renderer
+// The plants of the running map and of the maps connected to it (docs/scatter.md "In the game"). The shared renderer
 // (shared/scatter/renderer.ts, the one the editor draws with) draws them on Phaser's own WebGL context. A node whose plants stand
 // among the characters is cut into strips, one Phaser object each, so its place in the draw order is decided like a picture's
 // (ecs/depth.ts); strips with nothing between them are drawn in one go. The canvas renderer draws them standing still.
@@ -35,7 +35,7 @@ interface RendererState {
 }
 
 /** Phaser draws neighbours of one type in one batch: this one says strips may wait for each other. */
-const STRIP_TYPE = "Vegetation";
+const STRIP_TYPE = "Scatter";
 /** Around the view: the camera moves on before the next look at what shows. */
 const VIEW_MARGIN = 48;
 /** Things outside the view still throw shadows into it. */
@@ -46,7 +46,7 @@ interface Strip {
   object: Phaser.GameObjects.Extern;
 }
 
-/** One Vegetation node. */
+/** One Scatter node. */
 interface Meadow {
   def: ExportedScatter;
   field: ScatterField;
@@ -63,13 +63,13 @@ interface Meadow {
   last: number;
 }
 
-/** The vegetation of one map; `guests` go to its ImageLayerRenderer, which puts them among the characters. */
-export interface MapVegetation {
+/** The plants of one map; `guests` go to its ImageLayerRenderer, which puts them among the characters. */
+export interface MapScatter {
   readonly guests: readonly LooseGuest[];
   destroy(): void;
 }
 
-export class Vegetation {
+export class Scatter {
   private readonly scene: Phaser.Scene;
   private readonly renderer: Phaser.Renderer.WebGL.WebGLRenderer | null;
   private drawer: ScatterRenderer | null = null;
@@ -89,8 +89,8 @@ export class Vegetation {
     this.renderer?.on(Phaser.Renderer.Events.RESTORE_WEBGL, this.forget);
   }
 
-  /** The vegetation of a map, its first pixel at `offset` of the map being played. */
-  add(raw: unknown, offset = { x: 0, y: 0 }): MapVegetation {
+  /** The plants of a map, its first pixel at `offset` of the map being played. */
+  add(raw: unknown, offset = { x: 0, y: 0 }): MapScatter {
     const own = readScatters(raw).flatMap((def) => (def.visible && def.area.box ? (this.grow(def, offset) ?? []) : []));
     for (const m of own) this.meadows.add(m);
     const guests = own.flatMap((m) =>
@@ -184,7 +184,7 @@ export class Vegetation {
   private pictureOf(plant: ScatterPlant, name: string) {
     const key = plant.graphicId ? pictureTextureKey(plant.graphicId) : plant.tilesetId!;
     if (!this.scene.textures.exists(key)) {
-      console.warn(`[Vegetation] "${name}": ${plant.graphicId ? "picture" : "tileset"} "${plant.graphicId ?? plant.tilesetId}" is not loaded (run \`npm run assets:sync\`); it does not grow`);
+      console.warn(`[Scatter] "${name}": ${plant.graphicId ? "picture" : "tileset"} "${plant.graphicId ?? plant.tilesetId}" is not loaded (run \`npm run assets:sync\`); it does not grow`);
       return null;
     }
     const image = this.scene.textures.get(key).getSourceImage() as HTMLImageElement;
@@ -211,7 +211,7 @@ export class Vegetation {
     return { x: v.x - m.offset.x - margin, y: v.y - m.offset.y - margin, width: v.width + 2 * margin, height: v.height + 2 * margin };
   }
 
-  private showStrips(m: Meadow, view: ReturnType<Vegetation["viewOf"]>): void {
+  private showStrips(m: Meadow, view: ReturnType<Scatter["viewOf"]>): void {
     const { first, last } = m.field.stripsIn(view);
     if (last >= first) this.ahead(m, first, last);
     if (first === m.first && last === m.last) return;
@@ -263,7 +263,7 @@ export class Vegetation {
     else if (!this.failed) this.drawAll(this.renderer, waiting, matrix, camera);
   }
 
-  private drawAll(renderer: Phaser.Renderer.WebGL.WebGLRenderer, waiting: Vegetation["waiting"], m: Matrix, camera: Camera): void {
+  private drawAll(renderer: Phaser.Renderer.WebGL.WebGLRenderer, waiting: Scatter["waiting"], m: Matrix, camera: Camera): void {
     const { width, height } = renderer;
     // (what takes the map's look off things draws them with a blend mode of its own, LookReach.ts)
     const blend = (renderer as unknown as RendererState).currentBlendMode;
@@ -281,7 +281,7 @@ export class Vegetation {
     } catch (err) {
       // No plants rather than a game that does not draw.
       this.failed = true;
-      console.warn("[Vegetation] cannot be drawn:", err);
+      console.warn("[Scatter] cannot be drawn:", err);
     }
     renderer.pipelines.rebind();
   }
@@ -300,7 +300,7 @@ export class Vegetation {
   }
 
   /** The canvas renderer: the plants as they are painted. */
-  private drawStill(waiting: Vegetation["waiting"], matrix: Matrix, camera: Camera): void {
+  private drawStill(waiting: Scatter["waiting"], matrix: Matrix, camera: Camera): void {
     const ctx = (this.scene.game.renderer as Phaser.Renderer.Canvas.CanvasRenderer).currentContext;
     ctx.save();
     // (set, not multiplied: Phaser leaves the last camera on the context)

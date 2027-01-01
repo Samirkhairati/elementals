@@ -1,4 +1,4 @@
-// The plants of one Scatter node, ready to be drawn (docs/vegetation.md "How it is drawn"). They are sorted into **strips**, narrow
+// The plants of one Scatter node, ready to be drawn (docs/scatter.md "How it is drawn"). They are sorted into **strips**, narrow
 // bands of the ground, because characters stand between them: a strip is drawn before or after a character as a whole. Strips are
 // worked out in blocks of a few rows of tiles, the first time one of them comes into view. Pure.
 

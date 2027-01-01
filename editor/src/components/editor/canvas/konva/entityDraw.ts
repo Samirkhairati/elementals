@@ -108,7 +108,7 @@ export interface AnchorStyle {
 }
 
 /** Ring colours of the anchor handles, one per kind of thing they move. */
-export const ANCHOR_COLORS = { node: '#fbbf24', body: '#f87171', area: '#38bdf8', vegetation: '#4ade80', sprite: '#facc15' } as const
+export const ANCHOR_COLORS = { node: '#fbbf24', body: '#f87171', area: '#38bdf8', scatter: '#a3e635', sprite: '#facc15' } as const
 
 /** Radius of the full anchor handle in screen pixels (handles grab a little beyond it). */
 export const ANCHOR_RADIUS = 7

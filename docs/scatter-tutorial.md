@@ -1,15 +1,15 @@
-# Vegetation tutorial: from a first meadow to a wood with wild creatures
+# Scatter tutorial: from a first meadow to a wood with wild creatures
 
-This walks through the Vegetation node step by step. Each lesson says where to click and what you should see. The reference
-(what each part does in the code, the file format, what it costs) is [vegetation.md](vegetation.md).
+This walks through the Scatter node step by step. Each lesson says where to click and what you should see. The reference
+(what each part does in the code, the file format, what it costs) is [scatter.md](scatter.md).
 
-![Walking through the meadow of Tile Valley](images/vegetation/meadow-game.webp)
+![Walking through the meadow of Tile Valley](images/scatter/meadow-game.webp)
 
 Nobody placed the plants in this picture. It is **one node**: an area, and a description of what grows in it.
 
 ## Words used below
 
-* **Vegetation**: the node (a green sprout in the Scene panel). It holds an area and a recipe.
+* **Scatter**: the node (a lime sprout in the Scene panel). It holds an area and a recipe.
 * **Area**: where things grow. You paint it on tiles or draw it as a shape.
 * **Plant**: one picture that grows there: a tuft, a flower, a tree.
 * **Recipe**: everything else you set: the plants and how often each comes, how they are laid out, the wind, and what happens when
@@ -25,22 +25,22 @@ Nobody placed the plants in this picture. It is **one node**: an area, and a des
 * **Plugin Grove** (`demo-plugins`): a small glade where wild creatures live. The pad at **(7, 8)**.
 
 In the game you can also open both from the menu (Enter) › **Maps**. Every field has a sign that says how it was made. In the editor,
-click a Vegetation row of those maps to see its settings.
+click a Scatter row of those maps to see its settings.
 
 ---
 
 ## Lesson 1: A meadow in a minute
 
 1. Open a map, or make one: **+** in the Scenes panel › **New Map…**. Give it some ground on a TileMap.
-2. In the Scene panel, right-click the map's top row › **Add Child Node** › **Vegetation**. Type a name, press Enter.
+2. In the Scene panel, right-click the map's top row › **Add Child Node** › **Scatter**. Type a name, press Enter.
 
-   ![Add Child Node › Vegetation](images/vegetation/add-node.webp)
+   ![Add Child Node › Scatter](images/scatter/add-node.webp)
 
-3. The **Brush** is already picked. Paint where the meadow should be. The area shows in green. Nothing grows yet, because the recipe
+3. The **Brush** is already picked. Paint where the meadow should be. The area shows in lime. Nothing grows yet, because the recipe
    has no plants.
 4. In the Properties panel, card **Presets**, click **Meadow**.
 
-![The meadow of Tile Valley, with its recipe on the right](images/vegetation/first-meadow.webp)
+![The meadow of Tile Valley, with its recipe on the right](images/scatter/first-meadow.webp)
 
 The whole area fills up. Keep painting and the meadow grows with the brush. The plants that are already there stay where
 they are.
@@ -48,7 +48,7 @@ they are.
 The tools are those of a TileMap: **Brush**, **Line**, **Eraser**, **Rectangle**, **Bucket**. Take the Eraser to cut a path through.
 
 > To see them sway, press **Animation** in the top toolbar. It is off at first, which is easiest on the computer. To see the ground without
-> the plants for a moment: **View** › Vegetation. Both change only what the editor shows; in the game the wind always blows.
+> the plants for a moment: **View** › Scatter. Both change only what the editor shows; in the game the wind always blows.
 
 ## Lesson 2: See it in the game
 
@@ -62,7 +62,7 @@ To only update the game's copy of the map, select the map's top row and click **
 
 ## Lesson 3: Your own mix of plants
 
-Make a second Vegetation node and paint a patch. This time leave the presets alone.
+Make a second Scatter node and paint a patch. This time leave the presets alone.
 
 1. Card **Plants** › **Add picture**. Click a picture: it is added at once. Take `plants/grass-short`.
 2. Add `plants/flower-red` the same way. Now half of the plants are flowers: each plant shows its share in %.
@@ -83,14 +83,14 @@ Grass needs none of the last three. They are for trees (Lesson 8).
 **A plant from a tileset:** **Add from tileset** and click a tileset. The plant starts as the tileset's first tile. Click the **Crop**
 button on its row, drag a box around the part you want, and **Apply crop**.
 
-![Cropping the mushroom out of a tileset](images/vegetation/crop.webp)
+![Cropping the mushroom out of a tileset](images/scatter/crop.webp)
 
 **How the Meadow is made:** four kinds of grass and two flowers that are rare. Raise the weight of `grass-dry` for a more golden field, of
 the flowers for a brighter one.
 
 ## Lesson 4: Layout and density
 
-![Aligned, shifted and random, with a drawn flower bed below](images/vegetation/layouts.webp)
+![Aligned, shifted and random, with a drawn flower bed below](images/scatter/layouts.webp)
 
 Card **Layout**:
 
@@ -107,7 +107,7 @@ closed carpet.
 
 ## Lesson 5: Wind
 
-![The Layout, Wind and Walking through cards](images/vegetation/wind-walking.webp)
+![The Layout, Wind and Walking through cards](images/scatter/wind-walking.webp)
 
 Press **Animation** in the top toolbar to see it here. Card **Wind**, the field **Sway**:
 
@@ -141,7 +141,7 @@ These work for every character, not only the player.
 
 Painted areas follow the tiles. For a round flower bed or the bank of a river, draw the area:
 
-1. Select the Vegetation node and pick the **Pen** in the top toolbar.
+1. Select the Scatter node and pick the **Pen** in the top toolbar.
 2. Click the corners one by one, then click the **first corner** again to close the shape. The plants appear when it is closed.
 3. **Edit points** moves the corners later. The **Rectangle shape** tool draws a box.
 
@@ -149,10 +149,10 @@ A node can have painted tiles and several shapes at once. An open line grows not
 
 ## Lesson 8: Trees
 
-1. Add a Vegetation node, draw or paint a large area.
+1. Add a Scatter node, draw or paint a large area.
 2. Preset **Pine forest**.
 
-![The pine wood of Tile Valley, with the settings of one tree](images/vegetation/wood.webp)
+![The pine wood of Tile Valley, with the settings of one tree](images/scatter/wood.webp)
 
 It is the same node with other numbers. To set up trees of your own, take these from it:
 
@@ -164,7 +164,7 @@ It is the same node with other numbers. To set up trees of your own, take these 
 
 If a trunk stands in the way, click the dice beside Seed, or erase that bit of the area.
 
-![The pine wood of Tile Valley in the game](images/vegetation/wood-game.webp)
+![The pine wood of Tile Valley in the game](images/scatter/wood-game.webp)
 
 > One special tree, one you can talk to or cut down, is not a plant. Make it a scene and place it. Plants are only drawn, so they
 > cannot have an event or a script of their own.
@@ -226,7 +226,7 @@ colours there.
 
 | What you see | Why, and what to do |
 |---|---|
-| The area is green but nothing grows | The recipe has no plants yet (Lesson 1, step 4), or every weight or the Density is 0 |
+| The area is lime but nothing grows | The recipe has no plants yet (Lesson 1, step 4), or every weight or the Density is 0 |
 | I drew a shape and nothing grows | The line is still open. Click its first corner with the Pen |
 | The ground shows between the tufts | Lower **Across** and **Down**, or raise Density |
 | The plants stand in visible rows | Pattern Random, Scatter 100 %, Turn half on, and a second or third picture |
@@ -238,9 +238,9 @@ colours there.
 | The game still shows the old meadow | The game has its own copy of the map: Play, or Export to Game |
 | Only my head shows in the grass | Lower **Hide legs**, or use lower pictures |
 | No wild creatures | No creature able to fight in your party; or the table's Ground is not spelled exactly like the node's; or the plugin is off |
-| A Look does not colour the plants | A Look inside a Node does not reach that Node's vegetation. The map's Look does |
+| A Look does not colour the plants | A Look inside a Node does not reach that Node's scatter. The map's Look does |
 | Some trees have no shadow | One node gives at most 400 outline shadows in view. Use Spot or None for small plants |
-| The wrong tools are in the toolbar | They belong to the selected node. Select the Vegetation row |
+| The wrong tools are in the toolbar | They belong to the selected node. Select the Scatter row |
 
 ## How it works, in short
 
@@ -249,4 +249,4 @@ the map and not thousands of nodes.
 
 The graphics card draws them: each plant is sent to it once, and the swaying and bending are calculated there. A field of 7,000 plants over
 the whole view made no measurable difference to the game's frame time. What does cost something is outline shadows, so keep those for
-trees. The numbers are in [vegetation.md](vegetation.md#how-it-is-drawn).
+trees. The numbers are in [scatter.md](scatter.md#how-it-is-drawn).

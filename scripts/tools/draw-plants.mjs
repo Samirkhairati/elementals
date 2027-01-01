@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Draws the small plants of the vegetation demo (project/graphics/plants/): bands of thin upright grass and flowering stalks that fill a field
-// (docs/vegetation.md).
+// Draws the small plants of the Scatter demo (project/graphics/plants/): bands of thin upright grass and flowering stalks that fill a field
+// (docs/scatter.md).
 //
 //   node scripts/tools/draw-plants.mjs [--out <dir>]
 import path from 'node:path'

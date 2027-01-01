@@ -77,7 +77,7 @@ describe('the tools', () => {
   })
 })
 
-it('a Vegetation starts with the brush and has the shape tools too', () => {
+it('a Scatter starts with the brush and has the shape tools too', () => {
   const grass = sceneIndex([{ id: 'v', type: 'scatter', name: 'Meadow', data: {}, recipe: {}, children: [{ id: 's', type: 'collisionShape', name: '', points: [], closed: true }] }] as unknown as SceneNode[])
   expect(toolContextOf(grass, 'v', 'v', false)).toBe('scatter')
   expect(toolContextOf(grass, 's', 'v', false)).toBe('scatter')
