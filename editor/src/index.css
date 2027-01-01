@@ -181,6 +181,11 @@
   *::-webkit-scrollbar-corner {
     background: transparent;
   }
+  /* The window itself never scrolls (nor rubber-bands): each column of a page does. */
+  html, body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
   body {
     @apply bg-background text-foreground select-none;
     font-family: var(--font-ui);
@@ -223,6 +228,47 @@
     @apply h-full min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-card/40 text-muted-foreground;
     padding: var(--side-panel-pad);
     font-size: var(--text-body);
+  }
+
+  /* A detail page whose columns scroll on their own while its picture stays put (database/parts.tsx DetailSplit): settings |
+     picture | more. Without the room for three, "more" goes under the settings; on a narrow page the picture goes on top. */
+  .ed-split {
+    container: ed-split / inline-size;
+    @apply min-h-0 flex-1;
+  }
+  .ed-split-grid {
+    @apply grid h-full gap-4;
+    grid-template: 'stage' minmax(200px, 45%) 'side' minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .ed-split-grid[data-extra='true'] {
+    grid-template: 'stage' minmax(0, 1fr) 'extra' fit-content(45%) / minmax(0, 1fr);
+  }
+  .ed-split-grid[data-side='true'][data-extra='true'] {
+    grid-template: 'stage' minmax(200px, 40%) 'side' minmax(0, 1fr) 'extra' minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  @container ed-split (min-width: 560px) {
+    .ed-split-grid {
+      grid-template: 'side stage' minmax(0, 1fr) / 288px minmax(0, 1fr);
+    }
+    .ed-split-grid[data-extra='true'] {
+      grid-template: 'stage extra' minmax(0, 1fr) / minmax(0, 1fr) 288px;
+    }
+    .ed-split-grid[data-side='true'][data-extra='true'] {
+      grid-template: 'side stage' fit-content(60%) 'extra stage' minmax(0, 1fr) / 288px minmax(0, 1fr);
+    }
+  }
+  @container ed-split (min-width: 1100px) {
+    .ed-split-grid[data-side='true'][data-extra='true'] {
+      grid-template: 'side stage extra' minmax(0, 1fr) / 264px minmax(0, 1fr) 288px;
+    }
+  }
+  /* A column that scrolls on its own; room is kept for its scrollbar, so nothing shifts when it appears. */
+  .ed-column {
+    @apply flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto overscroll-contain;
+    scrollbar-gutter: stable;
+  }
+  .ed-column > * {
+    flex-shrink: 0;
   }
 
   /* Tree / list row: 28px, 8px padding, 14px icons, selected + hover states */

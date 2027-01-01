@@ -627,14 +627,14 @@ the game*. Initial copy (Appendix A has the full list):
 * **Pixel grid**: a thin line around every source pixel, drawn from 400% up (counting and aligning pixels).
 * **Sprite cut**: pick a character's sheet to lay its frames over the image, outlined and numbered like animations count them, with a
   summary (columns × rows, frame size, margin, spacing), a warning when the frames do not fill the picture, and a link to edit the cut.
-* **Used by**: character sheets and map image layers that use the picture (with *Open* links), and **Ends up in**: the maps that show a
+* **Used by** (beside the picture): character sheets and map image layers that use the picture, and **Ends up in**: the maps that show a
   sprite cut from it. `unused` badge otherwise.
 * A GIF graphic shows as its first frame in lists and pickers; its detail has an animated preview at its own speed (play / pause), "GIF · N frames of W×H px · about X fps", and the sheet of frames in the viewer.
 * Toolbar: *Import…* (pick several PNGs or GIFs), *Import folder…* (every PNG and GIF below a picked folder, nested folders kept; a folder dragged in from the OS does the same; the folder's own name and its sub-folders are created under the destination, and clashes are checked per folder), *New folder…*. The folder you clicked last is highlighted and is where imports go; files dragged in from the OS onto the list (or onto a folder) open the same *Import N pictures* dialog: a preview per file and its name (the file name by default, editable; clashes inside the batch or with the library block the button), plus the destination folder. Per picture: *Rename / move…*, *Delete*. Per folder (hover): new folder inside, rename / move, delete.
 
 ### 9.2 Tilesets
 
-* The same folder tree, with the image, tile size, columns × rows, tile count and a **Used by** list of maps (and which layers).
+* The same folder tree, with the image, tile size, columns × rows, tile count and a **Used by** tab: the maps and scenes, and which layers of them.
 * Opening one shows the image in the zoom pane with the tile grid. *Rename / move…* edits the name, the file name (the id maps use,
   rewritten everywhere) and the folder.
 
@@ -760,7 +760,8 @@ Every list row and header shows a count from `index.counts`. Clip rows show per-
 ### 11.3 The Used-by UI
 
 * **Popover** (header chip): top 8 grouped by map › entity, "See all" → the **Used by** tab.
-* **Used by tab**: grouped by map, then entity, then location (`Sprite`, `State 2 appearance`, `Change Sprite node`,
+* **One list everywhere** (`database/ReferencesSection.tsx`, rows `lib/referenceRows.ts`: sprites, graphics, tilesets): a tree, maps and scenes as folders, a click on a row opens it, a search when it is long.
+* **Used by tab**: grouped by map, then entity and location (`Sprite`, `State 2 appearance`, `Change Sprite node`,
   `Condition`). A filter by clip and a "Group by: map / kind" toggle.
 * Each row has **Open**: opens the map editor, selects the entity (`openEventEditor` for event locations), and for graphics/
   tilesets opens the owning character/map.

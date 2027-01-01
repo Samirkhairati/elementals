@@ -60,7 +60,7 @@ export function PluginsPage() {
       : { text: 'Changes are saved in the project and reach the game the next time it loads.', tone: 'text-muted-foreground' }
 
   return (
-    <div className="mx-auto h-full w-full max-w-2xl overflow-y-auto p-12 pt-14 text-xs" data-testid="plugins-page">
+    <div className="mx-auto h-full w-full max-w-2xl overflow-y-auto overscroll-contain p-12 pt-14 text-xs" data-testid="plugins-page">
       <KeepScroll />
       <div className="mb-6">
         <h1 className="text-3xl font-bold tracking-tight">Plugins</h1>

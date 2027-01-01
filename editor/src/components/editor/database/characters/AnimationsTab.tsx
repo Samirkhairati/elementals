@@ -58,8 +58,9 @@ export function AnimationsTab({ def, onChange, images, sizes, graphics = [], cli
   const gifOf = (sheetKey: string) => graphics.find((g) => g.id === def.sheets[sheetKey]?.image && g.gif)
 
   return (
-    <div className="flex min-h-0 gap-4" data-testid="animations-tab">
-      <aside className="flex w-48 shrink-0 flex-col gap-1">
+    // the list, the frames and the settings scroll on their own; on a narrow page the settings go under the frames
+    <div className="flex min-h-0 flex-1 gap-4" data-testid="animations-tab">
+      <aside className="flex min-h-0 w-48 shrink-0 flex-col gap-1 overflow-y-auto overscroll-contain">
         <div className="flex items-center justify-between">
           <span className="ed-section-title">Animations ({names.length})</span>
           <IconButton title="Add an animation" aria-label="Add animation" disabled={sheetKeys.length === 0} onClick={() => run(() => { const r = addClip(def, 'animation', sheetKeys[0]); setSelected(r.name); const g = gifOf(sheetKeys[0]); return g ? resetGifClip(r.def, r.name, g) : r.def })}><Plus className="h-3.5 w-3.5" /></IconButton>
@@ -81,7 +82,7 @@ export function AnimationsTab({ def, onChange, images, sizes, graphics = [], cli
       </aside>
 
       {!clip || !sheet ? <p className="ed-hint">Pick or add an animation.</p> : (
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
           {error && <p role="alert" className="text-destructive">{error}</p>}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <div className="flex items-center gap-1.5">
@@ -97,47 +98,49 @@ export function AnimationsTab({ def, onChange, images, sizes, graphics = [], cli
             <IconButton tone="danger" className="ml-auto" title="Delete this animation" aria-label="Delete animation" onClick={() => run(() => { const r = deleteClip(def, current); return r.def })}><Trash2 className="h-3.5 w-3.5" /></IconButton>
           </div>
 
-          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-            <Card title={isGif ? 'GIF' : 'Frames'} note={isGif ? (gif?.gif ? `${gif.gif.frames} frame${gif.gif.frames === 1 ? '' : 's'} · ${gif.gif.frameWidth}×${gif.gif.frameHeight} px` : undefined) : grid ? `${sheet.frameWidth}×${sheet.frameHeight} px · ${grid.columns}×${grid.rows} grid` : undefined} actions={onOpenSheets ? <EdButton size="sm" onClick={onOpenSheets} title={isGif ? 'Change which GIF this sheet plays' : 'Change how this sheet is cut into frames'}>{isGif ? 'Edit GIF…' : 'Edit cut…'}</EdButton> : undefined}>
-              {isGif ? (
-                <div className="flex flex-col gap-2" data-testid="gif-frames">
-                  <p className="ed-hint">{gif?.gif ? `Plays all ${gif.gif.frames} frames of ${sheet.image} in order.` : 'This sheet’s GIF is missing.'} Set the speed under Playback; to play something else, use a spritesheet.</p>
-                  {gif && (
-                    <FieldRow>
-                      <EdButton size="sm" title={`Play every frame at ${gifFps(gif)} fps, as the GIF was made`} onClick={() => run(() => resetGifClip(def, current, gif))}>Use the GIF’s speed ({gifFps(gif)} fps)</EdButton>
-                      <InfoTip>Puts the speed back to what the GIF’s own frame delays add up to, and every frame back in the animation.</InfoTip>
-                    </FieldRow>
-                  )}
-                </div>
-              ) : <>
-              {clip.directional && (
-                <FieldRow>
-                  <Segmented<Facing> aria-label="Direction" value={facing} options={FACINGS.map((f) => ({ value: f, label: FACING_LABEL[f] }))} onChange={setFacing} />
-                  <span className="ed-label">Use</span>
-                  <Select aria-label="Use frames of" className="w-auto min-w-[120px]" value={mirrored ?? ''} options={[{ value: '', label: 'own frames' }, ...FACINGS.filter((f) => f !== facing).map((f) => ({ value: f as string, label: `mirror of ${FACING_LABEL[f]}` }))]} onChange={(v) => run(() => setMirror(def, current, facing, (v || null) as Facing | null))} />
-                  <InfoTip>Re-use another direction’s frames flipped sideways, e.g. left = right flipped. Saves drawing both.</InfoTip>
-                  <EdButton size="sm" className="ml-auto" title="Gives the first four rows to down, left, right and up in that order. You can change any row afterwards." onClick={() => size && run(() => autoAssignRows(def, current, sheetGrid(sheet, size.width, size.height).columns))}><Wand2 /> Auto-assign rows</EdButton>
-                </FieldRow>
-              )}
-
-              {mirrored ? <p className="ed-hint">{FACING_LABEL[facing]} shows the frames of {FACING_LABEL[mirrored]}, flipped.</p> : (
-                <>
-                  <div className="flex flex-wrap items-center gap-1" aria-label="Chosen frames">
-                    <span className="ed-label mr-1">Plays</span>
-                    {shownFrames.map((f, i) => (
-                      <button key={i} type="button" className="ed-badge" title="Remove this frame" aria-label={`Remove frame ${f}`} onClick={() => editFrames(shownFrames.filter((_, n) => n !== i))}>{f}</button>
-                    ))}
-                    {shownFrames.length === 0 && <span className="ed-hint">No frames chosen. Click frames on the sheet below.</span>}
-                    <EdButton size="sm" className="ml-auto" onClick={() => editFrames([])}>Clear</EdButton>
-                    <InfoTip>Click a frame to add it · ctrl/cmd-click removes the last one · shift-click adds a range · drag draws a box · a row number adds the whole row.</InfoTip>
+          <div className="grid min-h-0 flex-1 content-start items-start gap-4 overflow-y-auto overscroll-contain xl:grid-cols-[minmax(0,1fr)_300px] xl:grid-rows-[minmax(0,1fr)] xl:content-stretch xl:items-stretch xl:overflow-hidden">
+            <div className="ed-column max-xl:overflow-visible">
+              <Card title={isGif ? 'GIF' : 'Frames'} note={isGif ? (gif?.gif ? `${gif.gif.frames} frame${gif.gif.frames === 1 ? '' : 's'} · ${gif.gif.frameWidth}×${gif.gif.frameHeight} px` : undefined) : grid ? `${sheet.frameWidth}×${sheet.frameHeight} px · ${grid.columns}×${grid.rows} grid` : undefined} actions={onOpenSheets ? <EdButton size="sm" onClick={onOpenSheets} title={isGif ? 'Change which GIF this sheet plays' : 'Change how this sheet is cut into frames'}>{isGif ? 'Edit GIF…' : 'Edit cut…'}</EdButton> : undefined}>
+                {isGif ? (
+                  <div className="flex flex-col gap-2" data-testid="gif-frames">
+                    <p className="ed-hint">{gif?.gif ? `Plays all ${gif.gif.frames} frames of ${sheet.image} in order.` : 'This sheet’s GIF is missing.'} Set the speed under Playback; to play something else, use a spritesheet.</p>
+                    {gif && (
+                      <FieldRow>
+                        <EdButton size="sm" title={`Play every frame at ${gifFps(gif)} fps, as the GIF was made`} onClick={() => run(() => resetGifClip(def, current, gif))}>Use the GIF’s speed ({gifFps(gif)} fps)</EdButton>
+                        <InfoTip>Puts the speed back to what the GIF’s own frame delays add up to, and every frame back in the animation.</InfoTip>
+                      </FieldRow>
+                    )}
                   </div>
-                  {url && size ? <FramePicker url={url} sheet={sheet} size={size} frames={shownFrames} zoom={fitZoom(size.width, size.height, 460, 560, 3)} onChange={editFrames} /> : <p className="ed-hint">The sheet’s image is missing.</p>}
-                </>
-              )}
-              </>}
-            </Card>
+                ) : <>
+                {clip.directional && (
+                  <FieldRow>
+                    <Segmented<Facing> aria-label="Direction" value={facing} options={FACINGS.map((f) => ({ value: f, label: FACING_LABEL[f] }))} onChange={setFacing} />
+                    <span className="ed-label">Use</span>
+                    <Select aria-label="Use frames of" className="w-auto min-w-[120px]" value={mirrored ?? ''} options={[{ value: '', label: 'own frames' }, ...FACINGS.filter((f) => f !== facing).map((f) => ({ value: f as string, label: `mirror of ${FACING_LABEL[f]}` }))]} onChange={(v) => run(() => setMirror(def, current, facing, (v || null) as Facing | null))} />
+                    <InfoTip>Re-use another direction’s frames flipped sideways, e.g. left = right flipped. Saves drawing both.</InfoTip>
+                    <EdButton size="sm" className="ml-auto" title="Gives the first four rows to down, left, right and up in that order. You can change any row afterwards." onClick={() => size && run(() => autoAssignRows(def, current, sheetGrid(sheet, size.width, size.height).columns))}><Wand2 /> Auto-assign rows</EdButton>
+                  </FieldRow>
+                )}
 
-            <div className="flex flex-col gap-4">
+                {mirrored ? <p className="ed-hint">{FACING_LABEL[facing]} shows the frames of {FACING_LABEL[mirrored]}, flipped.</p> : (
+                  <>
+                    <div className="flex flex-wrap items-center gap-1" aria-label="Chosen frames">
+                      <span className="ed-label mr-1">Plays</span>
+                      {shownFrames.map((f, i) => (
+                        <button key={i} type="button" className="ed-badge" title="Remove this frame" aria-label={`Remove frame ${f}`} onClick={() => editFrames(shownFrames.filter((_, n) => n !== i))}>{f}</button>
+                      ))}
+                      {shownFrames.length === 0 && <span className="ed-hint">No frames chosen. Click frames on the sheet below.</span>}
+                      <EdButton size="sm" className="ml-auto" onClick={() => editFrames([])}>Clear</EdButton>
+                      <InfoTip>Click a frame to add it · ctrl/cmd-click removes the last one · shift-click adds a range · drag draws a box · a row number adds the whole row.</InfoTip>
+                    </div>
+                    {url && size ? <FramePicker url={url} sheet={sheet} size={size} frames={shownFrames} zoom={fitZoom(size.width, size.height, 460, 560, 3)} onChange={editFrames} /> : <p className="ed-hint">The sheet’s image is missing.</p>}
+                  </>
+                )}
+                </>}
+              </Card>
+            </div>
+
+            <div className="ed-column max-xl:overflow-visible">
               {url && size && <Card title="Preview"><AnimationPreview def={def} clipName={current} facing={facing} url={url} size={size} /></Card>}
               <Card title="Playback">
                 <Field label="Loop" info="On: the animation repeats forever. Off: it plays once and stops on its last frame.">

@@ -25,7 +25,7 @@ export function GameSettingsPage() {
   const view = settings ? viewSizeForTiles(settings.display.visibleTilesX) : null
 
   return (
-    <div className="mx-auto h-full w-full max-w-2xl overflow-y-auto p-12 pt-14 text-xs" data-testid="game-settings">
+    <div className="mx-auto h-full w-full max-w-2xl overflow-y-auto overscroll-contain p-12 pt-14 text-xs" data-testid="game-settings">
       <KeepScroll />
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Save, Undo2 } from 'lucide-react'
 import { validateCharacter, type CharacterDef } from '../../../../../../shared/engine/characters'
+import { cn } from '@/lib/utils'
 import { Badge, EdButton, Segmented } from '../../ui/controls'
 import type { DatabaseData } from '../useDatabaseData'
 import { planClipRenames } from '@/lib/renameFlow'
@@ -76,10 +77,11 @@ export function CharacterEditor({ data, id, tab: tabParam, onSelect }: { data: D
       </header>
       {error && <p role="alert" className="px-4 py-1 text-destructive">{error}</p>}
       <div className="px-4 py-2"><Segmented<Tab> aria-label="Sprite sections" value={tab} options={(Object.keys(TAB_LABELS) as Tab[]).map((t) => ({ value: t, label: TAB_LABELS[t] }))} onChange={setTab} /></div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
-        <KeepScroll />
+      {/* Animations has columns that scroll on their own; the other tabs scroll as a whole */}
+      <div className={cn('min-h-0 flex-1 px-4 pb-4', tab === 'animations' ? 'flex flex-col overflow-hidden' : 'overflow-y-auto overscroll-contain')}>
+        {tab !== 'animations' && <KeepScroll key={tab} />}
         {check.issues.length > 0 && (
-          <ul aria-label="Problems" className="mb-3 text-ed-label">
+          <ul aria-label="Problems" className="mb-3 max-h-24 shrink-0 overflow-y-auto text-ed-label">
             {check.issues.map((i, n) => <li key={n} data-severity={i.severity} className={i.severity === 'error' ? 'text-destructive' : 'text-muted-foreground'}>{i.severity === 'error' ? '✕' : i.severity === 'warning' ? '!' : 'i'} {i.message}</li>)}
           </ul>
         )}

@@ -28,7 +28,7 @@ export function FlagsTable({ data }: { data: DatabaseData }) {
   )
   return (
     <EditorProvider value={value}>
-      <div className="h-full min-h-0 overflow-y-auto p-2 text-xs" data-testid="flags-table">
+      <div className="h-full min-h-0 overflow-y-auto overscroll-contain p-2 text-xs" data-testid="flags-table">
         <KeepScroll />
         <DatabasePanel
           switches={db.switches} variables={db.variables} stages={db.stages} maps={data.documents}

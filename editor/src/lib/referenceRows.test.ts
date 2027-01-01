@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+import type { Reference, RefSource, RefWhere } from '../../../shared/engine/references'
+import { referenceRows, referenceSummary, searchReferenceRows } from './referenceRows'
+
+const ref = (source: RefSource, where: RefWhere, label: string): Reference => ({ target: { table: 'tileset', id: 'a.png' }, source, where, label })
+const inMap = (mapName: string, rest: Partial<Extract<RefSource, { table: 'map' }>>, label: string, where: RefWhere = 'tileset-layer') =>
+  ref({ table: 'map', mapFile: mapName.toLowerCase(), mapName, entityId: '', entityName: '', ...rest }, where, `${mapName} › ${label}`)
+
+const refs = [
+  inMap('House (scene)', { layer: 'walls' }, 'layer walls'),
+  inMap('Town', { layer: 'ground' }, 'layer ground'),
+  inMap('Town', { layer: 'trees', entityId: 'i1', entityName: 'image in trees' }, 'layer trees › image', 'image-layer'),
+  inMap('Town', { layer: 'trees', entityId: 'i2', entityName: 'image in trees' }, 'layer trees › image', 'image-layer'),
+  inMap('Town', { entityId: 'e1', entityName: 'Old man' }, 'Old man › Talk › Change Sprite node', 'node'),
+  ref({ table: 'character', id: 'hero', sheet: 'walk' }, 'sheet', 'Hero › sheet walk'),
+  ref({ table: 'prefab', id: 'npc' }, 'sprite', 'Prefab npc › Sprite'),
+]
+
+describe('referenceRows', () => {
+  it('groups by map, maps before scenes, and counts the same place once', () => {
+    const { groups, others } = referenceRows(refs)
+    expect(groups.map((g) => [g.name, g.kind])).toEqual([['Town', 'map'], ['House', 'scene']])
+    expect(groups[0].rows.map((r) => [r.name, r.detail, r.kind, r.count])).toEqual([
+      ['ground', '', 'tiles', 1],
+      ['trees', '', 'pictures', 2],
+      ['Old man', 'Talk › Change Sprite node', 'entity', 1],
+    ])
+    expect(others.map((r) => [r.name, r.detail, r.kind, r.id])).toEqual([['Hero', 'sheet walk', 'sprite', 'hero'], ['npc', 'Sprite', 'builtin', undefined]])
+  })
+
+  it('says what there is in one line', () => {
+    expect(referenceSummary(referenceRows(refs))).toBe('1 map, 1 scene, 1 sprite, 1 built-in scene')
+  })
+
+  it('a search keeps the whole map it names, else the rows that match', () => {
+    const rows = referenceRows(refs)
+    expect(searchReferenceRows(rows, 'town').groups[0].rows).toHaveLength(3)
+    const old = searchReferenceRows(rows, 'old man')
+    expect(old.groups.map((g) => g.rows.map((r) => r.name))).toEqual([['Old man']])
+    expect(old.others).toEqual([])
+  })
+})

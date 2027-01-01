@@ -5,7 +5,7 @@
 // cover the session. The terrains (peering bits) are the Terrains tab (AutotileEditor).
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Combine, FlipHorizontal2, FlipVertical2, Plus, Redo2, RotateCw, Scissors, Trash2, Undo2 } from 'lucide-react'
+import { Combine, FlipHorizontal2, FlipVertical2, Lock, Plus, Redo2, RotateCw, Scissors, Trash2, Undo2 } from 'lucide-react'
 import type { TilesetData } from '@/types/editor'
 import { trackWindowDrag } from '@/lib/windowDrag'
 import { cn } from '@/lib/utils'
@@ -46,9 +46,10 @@ import {
 import type { CellSize } from '../../../../../shared/cellKeys'
 import { patchTilesetLook } from '@/lib/tileDraw'
 import { updateTilesetSettings, useTilesetSettings } from '@/lib/tilesetSettings'
-import { Card, EdButton, Field, FieldRow, IconButton, InfoTip, NumberField, Segmented, SectionTitle, TextField, useAnimationClock } from '../ui/controls'
+import { Card, EdButton, Field, IconButton, PairField, InfoTip, NumberField, Segmented, SectionTitle, TextField, useAnimationClock } from '../ui/controls'
 import { Checkbox, ColorField, Select } from '../ui/fields'
 import { CellSizeChecks } from '../ui/cellSize'
+import { DetailSplit } from './parts'
 import { ZoomPane } from '../ui/ZoomPane'
 import { TileCanvas } from '../panels/AlternativesStrip'
 import { TextureOriginField } from './TextureOriginField'
@@ -268,124 +269,118 @@ export function TileSetEditor({ tileset, width, height, mode, onSave }: Props) {
   )
 
   return (
-    <div className="flex min-h-[460px] flex-[1_0_auto] flex-wrap gap-4" data-testid="tileset-editor">
-      {/* the left column: what the mode edits */}
-      <div className="flex w-64 shrink-0 flex-col gap-3">
-        {mode === 'setup' && (
-          <>
-            <SectionTitle info="Godot's atlas source: the size of one tile in the picture, the empty border and the gap between tiles.">Atlas</SectionTitle>
-            <Field label="Tile size" info="One tile in the picture's pixels. 16 px tiles are drawn twice as big on 32 px cells, at their own size on 16 px ones.">
-              <FieldRow>
-                <NumberField aria-label="Tile width" size="xs" min={1} max={1024} integer value={atlas.tileSize.w} onCommit={(w) => setAtlas((a) => ({ ...a, tileSize: { ...a.tileSize, w } }))} />
-                ×
-                <NumberField aria-label="Tile height" size="xs" min={1} max={1024} integer value={atlas.tileSize.h} onCommit={(h) => setAtlas((a) => ({ ...a, tileSize: { ...a.tileSize, h } }))} />
-              </FieldRow>
-            </Field>
-            <Field label="Margins" info="Empty pixels left of and above the first tile.">
-              <FieldRow>
-                <NumberField aria-label="Margin x" size="xs" min={0} max={256} integer value={atlas.margin.x} onCommit={(x) => setAtlas((a) => ({ ...a, margin: { ...a.margin, x } }))} />
-                <NumberField aria-label="Margin y" size="xs" min={0} max={256} integer value={atlas.margin.y} onCommit={(y) => setAtlas((a) => ({ ...a, margin: { ...a.margin, y } }))} />
-              </FieldRow>
-            </Field>
-            <Field label="Separation" info="Empty pixels between two tiles.">
-              <FieldRow>
-                <NumberField aria-label="Separation x" size="xs" min={0} max={256} integer value={atlas.separation.x} onCommit={(x) => setAtlas((a) => ({ ...a, separation: { ...a.separation, x } }))} />
-                <NumberField aria-label="Separation y" size="xs" min={0} max={256} integer value={atlas.separation.y} onCommit={(y) => setAtlas((a) => ({ ...a, separation: { ...a.separation, y } }))} />
-              </FieldRow>
-            </Field>
+    <DetailSplit
+      data-testid="tileset-editor"
+      sidePage={mode}
+      side={
+        <>
+          {mode === 'setup' && (
+            <>
+              <Card title="Atlas" info="Godot's atlas source: the size of one tile in the picture, the empty border and the gap between tiles.">
+                <PairField label="Tile size" info="One tile in the picture's pixels. 16 px tiles are drawn twice as big on 32 px cells, at their own size on 16 px ones.">
+                  <NumberField aria-label="Tile width" unit="w" min={1} max={1024} integer value={atlas.tileSize.w} onCommit={(w) => setAtlas((a) => ({ ...a, tileSize: { ...a.tileSize, w } }))} />
+                  <NumberField aria-label="Tile height" unit="h" min={1} max={1024} integer value={atlas.tileSize.h} onCommit={(h) => setAtlas((a) => ({ ...a, tileSize: { ...a.tileSize, h } }))} />
+                </PairField>
+                <PairField label="Margins" info="Empty pixels left of and above the first tile.">
+                  <NumberField aria-label="Margin x" unit="x" min={0} max={256} integer value={atlas.margin.x} onCommit={(x) => setAtlas((a) => ({ ...a, margin: { ...a.margin, x } }))} />
+                  <NumberField aria-label="Margin y" unit="y" min={0} max={256} integer value={atlas.margin.y} onCommit={(y) => setAtlas((a) => ({ ...a, margin: { ...a.margin, y } }))} />
+                </PairField>
+                <PairField label="Separation" info="Empty pixels between two tiles.">
+                  <NumberField aria-label="Separation x" unit="x" min={0} max={256} integer value={atlas.separation.x} onCommit={(x) => setAtlas((a) => ({ ...a, separation: { ...a.separation, x } }))} />
+                  <NumberField aria-label="Separation y" unit="y" min={0} max={256} integer value={atlas.separation.y} onCommit={(y) => setAtlas((a) => ({ ...a, separation: { ...a.separation, y } }))} />
+                </PairField>
+                <Field label="Cell sizes" info="The TileMaps this tileset is listed for in the map editor's Tiles and Terrains tabs, by the size of their cells. What is painted already stays as it is.">
+                  <CellSizeChecks value={cellSizes} onChange={(sizes) => change((s) => ({ ...s, cellSizes: cleanCellSizes(sizes) }))} />
+                </Field>
+              </Card>
 
-            <Field label="Cell sizes" info="The TileMaps this tileset is listed for in the map editor's Tiles and Terrains tabs, by the size of their cells. What is painted already stays as it is.">
-              <CellSizeChecks value={cellSizes} onChange={(sizes) => change((s) => ({ ...s, cellSizes: cleanCellSizes(sizes) }))} />
-            </Field>
+              <Card title="Big tiles" info="Drag over cells on the picture first. A big tile is one tile: painted from one cell, drawn up and to the right from there (trees, houses, tall cliff pieces).">
+                <span className="ed-hint" data-testid="setup-selection">{sel ? `${sel.w}×${sel.h} cells from ${sel.x}, ${sel.y}` : 'No cells selected'}</span>
+                <div className="flex gap-1.5">
+                  <EdButton size="sm" className="flex-1" disabled={!sel || (sel.w === 1 && sel.h === 1) || isBig} onClick={() => sel && change((s) => ({ ...s, tiles: mergeTiles(s.tiles, sel.x, sel.y, sel.w, sel.h) }))} title="Make the selected cells one tile (drag over them on the picture first)">
+                    <Combine /> Merge into one tile
+                  </EdButton>
+                  <EdButton size="sm" disabled={!splitAt} onClick={() => splitAt && change((s) => ({ ...s, tiles: mergeTiles(s.tiles, splitAt.x, splitAt.y, 1, 1) }))} title="Make the big tile single cells again">
+                    <Scissors /> Split
+                  </EdButton>
+                </div>
+              </Card>
 
-            <SectionTitle info="Drag over cells on the picture first. A big tile is one tile: painted from one cell, drawn up and to the right from there (trees, houses, tall cliff pieces).">Big tiles</SectionTitle>
-            <div className="flex flex-wrap gap-1.5">
-              <EdButton size="sm" disabled={!sel || (sel.w === 1 && sel.h === 1) || isBig} onClick={() => sel && change((s) => ({ ...s, tiles: mergeTiles(s.tiles, sel.x, sel.y, sel.w, sel.h) }))} title="Make the selected cells one tile">
-                <Combine /> Merge into one tile
-              </EdButton>
-              <EdButton size="sm" disabled={!splitAt} onClick={() => splitAt && change((s) => ({ ...s, tiles: mergeTiles(s.tiles, splitAt.x, splitAt.y, 1, 1) }))} title="Make the big tile single cells again">
-                <Scissors /> Split
-              </EdButton>
-            </div>
-            {sel && <span className="ed-hint" data-testid="setup-selection">{sel.w}×{sel.h} cells from {sel.x}, {sel.y}</span>}
+              <CustomDataLayers />
+            </>
+          )}
 
-            <CustomDataLayers />
-          </>
-        )}
-
-        {mode === 'select' && (
-          picked ? (
-            <TileInspector
-              key={tileKey(picked.x, picked.y)}
-              tileset={liveTileset}
-              at={picked}
-              data={pickedData}
-              layers={layers}
-              cols={cols}
-              rows={rows}
-              onPatch={patchPicked}
-            />
-          ) : (
-            <div className="ed-empty">Click a tile on the picture.</div>
-          )
-        )}
-
-        {mode === 'paint' && (
-          <PaintControls layers={layers} prop={prop} value={value} onProp={(p, v) => { setProp(p); setValue(v) }} onValue={setValue} movement={movement} onMovement={setMovement} />
-        )}
-      </div>
-
-      {/* the picture: a height of its own, and in view while the cards scroll, so it never moves under the pointer */}
-      <div className="sticky top-0 flex h-[72vh] min-h-[380px] min-w-[300px] flex-1 basis-[360px] flex-col gap-2 self-start">
-        <ZoomPane width={shownW} height={shownH} hint={false} toolbar={toolbar}>
-          {(zoom) => {
-            zoomRef.current = zoom
-            const Z = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x * zoom, y: b.y * zoom, width: b.w * zoom, height: b.h * zoom })
-            return (
-              <div className="relative" style={{ width: shownW * zoom, height: shownH * zoom }}>
-                <img src={tileset.dataUrl} alt={tileset.name} width={shownW * zoom} height={shownH * zoom} draggable={false} style={{ imageRendering: 'pixelated' }} />
-                <svg className="pointer-events-none absolute inset-0" width={shownW * zoom} height={shownH * zoom} data-testid="tileset-overlay" aria-hidden>
-                  {Array.from({ length: cols * rows }, (_, i) => {
-                    const x = i % cols
-                    const y = Math.floor(i / cols)
-                    if (tileOwnerAt(tiles, x, y).x !== x || tileOwnerAt(tiles, x, y).y !== y) return null
-                    return <rect key={i} {...Z(box(x, y, sizeOf(tiles[tileKey(x, y)])))} fill="none" stroke="rgba(0,0,0,.35)" />
-                  })}
-                  {Object.entries(tiles).map(([key, d]) => {
-                    const at = parseTileKey(key)
-                    if (!at) return null
-                    const b = Z(box(at.x, at.y, sizeOf(d)))
-                    return (
-                      <g key={key} data-tile={key}>
-                        {d.size && <rect {...b} fill="none" stroke="#7dd3fc" strokeWidth={2} data-testid="big-tile-outline" />}
-                        {mode === 'paint' && <PaintOverlay prop={prop} data={d} b={b} zoom={zoom} />}
-                        {mode !== 'paint' && d.movement && <MovementMark movement={d.movement} box={{ x: b.x, y: b.y, w: b.width, h: b.height }} />}
-                        {mode !== 'paint' && d.collision && <rect x={b.x + 2} y={b.y + 2} width={6} height={6} fill="#ef4444" />}
-                        {mode !== 'paint' && d.animation && <circle cx={b.x + b.width - 5} cy={b.y + 5} r={3} fill="#a855f7" />}
-                      </g>
-                    )
-                  })}
-                  {hover && <rect {...Z(box(tileOwnerAt(tiles, hover.x, hover.y).x, tileOwnerAt(tiles, hover.x, hover.y).y, sizeOf(tileOwnerAt(tiles, hover.x, hover.y).data)))} fill="rgba(250,204,21,.12)" stroke="#facc15" />}
-                  {mode === 'select' && picked && <rect {...Z(box(picked.x, picked.y, sizeOf(pickedData)))} fill="none" stroke="#3b82f6" strokeWidth={3} data-testid="picked-tile" />}
-                  {mode === 'select' && picked && <AnimationFrames data={pickedData} at={picked} cols={cols} rows={rows} place={(c) => Z(box(c.x, c.y, sizeOf(pickedData)))} />}
-                  {mode === 'setup' && sel && <rect {...Z(box(sel.x, sel.y, { w: sel.w, h: sel.h }))} fill="rgba(59,130,246,.18)" stroke="#3b82f6" strokeWidth={2} />}
-                </svg>
-                <div
-                  ref={overlay}
-                  className={cn('absolute inset-0', mode === 'paint' ? 'cursor-crosshair' : 'cursor-cell')}
-                  data-testid="tileset-canvas"
-                  onMouseDown={onMouseDown}
-                  onMouseMove={(e) => setHover(cellOf(e))}
-                  onMouseLeave={() => setHover(null)}
-                  onContextMenu={(e) => e.preventDefault()}
-                />
-              </div>
+          {mode === 'select' && (
+            picked ? (
+              <TileInspector
+                key={tileKey(picked.x, picked.y)}
+                tileset={liveTileset}
+                at={picked}
+                data={pickedData}
+                layers={layers}
+                cols={cols}
+                rows={rows}
+                onPatch={patchPicked}
+              />
+            ) : (
+              <div className="ed-empty">Click a tile on the picture.</div>
             )
-          }}
-        </ZoomPane>
-        {error && <p role="alert" className="text-destructive">{error}</p>}
-      </div>
-    </div>
+          )}
+
+          {mode === 'paint' && (
+            <PaintControls layers={layers} prop={prop} value={value} onProp={(p, v) => { setProp(p); setValue(v) }} onValue={setValue} movement={movement} onMovement={setMovement} />
+          )}
+        </>
+      }
+    >
+      <ZoomPane width={shownW} height={shownH} hint={false} toolbar={toolbar}>
+        {(zoom) => {
+          zoomRef.current = zoom
+          const Z = (b: { x: number; y: number; w: number; h: number }) => ({ x: b.x * zoom, y: b.y * zoom, width: b.w * zoom, height: b.h * zoom })
+          return (
+            <div className="relative" style={{ width: shownW * zoom, height: shownH * zoom }}>
+              <img src={tileset.dataUrl} alt={tileset.name} width={shownW * zoom} height={shownH * zoom} draggable={false} style={{ imageRendering: 'pixelated' }} />
+              <svg className="pointer-events-none absolute inset-0" width={shownW * zoom} height={shownH * zoom} data-testid="tileset-overlay" aria-hidden>
+                {Array.from({ length: cols * rows }, (_, i) => {
+                  const x = i % cols
+                  const y = Math.floor(i / cols)
+                  if (tileOwnerAt(tiles, x, y).x !== x || tileOwnerAt(tiles, x, y).y !== y) return null
+                  return <rect key={i} {...Z(box(x, y, sizeOf(tiles[tileKey(x, y)])))} fill="none" stroke="rgba(0,0,0,.35)" />
+                })}
+                {Object.entries(tiles).map(([key, d]) => {
+                  const at = parseTileKey(key)
+                  if (!at) return null
+                  const b = Z(box(at.x, at.y, sizeOf(d)))
+                  return (
+                    <g key={key} data-tile={key}>
+                      {d.size && <rect {...b} fill="none" stroke="#7dd3fc" strokeWidth={2} data-testid="big-tile-outline" />}
+                      {mode === 'paint' && <PaintOverlay prop={prop} data={d} b={b} zoom={zoom} />}
+                      {mode !== 'paint' && d.movement && <MovementMark movement={d.movement} box={{ x: b.x, y: b.y, w: b.width, h: b.height }} />}
+                      {mode !== 'paint' && d.collision && <rect x={b.x + 2} y={b.y + 2} width={6} height={6} fill="#ef4444" />}
+                      {mode !== 'paint' && d.animation && <circle cx={b.x + b.width - 5} cy={b.y + 5} r={3} fill="#a855f7" />}
+                    </g>
+                  )
+                })}
+                {hover && <rect {...Z(box(tileOwnerAt(tiles, hover.x, hover.y).x, tileOwnerAt(tiles, hover.x, hover.y).y, sizeOf(tileOwnerAt(tiles, hover.x, hover.y).data)))} fill="rgba(250,204,21,.12)" stroke="#facc15" />}
+                {mode === 'select' && picked && <rect {...Z(box(picked.x, picked.y, sizeOf(pickedData)))} fill="none" stroke="#3b82f6" strokeWidth={3} data-testid="picked-tile" />}
+                {mode === 'select' && picked && <AnimationFrames data={pickedData} at={picked} cols={cols} rows={rows} place={(c) => Z(box(c.x, c.y, sizeOf(pickedData)))} />}
+                {mode === 'setup' && sel && <rect {...Z(box(sel.x, sel.y, { w: sel.w, h: sel.h }))} fill="rgba(59,130,246,.18)" stroke="#3b82f6" strokeWidth={2} />}
+              </svg>
+              <div
+                ref={overlay}
+                className={cn('absolute inset-0', mode === 'paint' ? 'cursor-crosshair' : 'cursor-cell')}
+                data-testid="tileset-canvas"
+                onMouseDown={onMouseDown}
+                onMouseMove={(e) => setHover(cellOf(e))}
+                onMouseLeave={() => setHover(null)}
+                onContextMenu={(e) => e.preventDefault()}
+              />
+            </div>
+          )
+        }}
+      </ZoomPane>
+      {error && <p role="alert" className="text-destructive">{error}</p>}
+    </DetailSplit>
   )
 }
 
@@ -476,36 +471,42 @@ function AnimationFrames({ data, at, cols, rows, place }: { data: TileData | und
 
 // ── Custom data layers (project-wide) ─────────────────────────────────────────────────────────────
 
+/** A layer's row: its name, its type, a button. */
+const DATA_ROW = 'grid h-row grid-cols-[minmax(0,1fr)_88px_24px] items-center gap-1.5 text-ed-body'
+
 function CustomDataLayers() {
   const settings = useTilesetSettings()
   const [name, setName] = useState('')
+  const taken = dataLayersOf(settings).some((l) => l.name === name.trim())
   const add = () => {
     const n = name.trim()
-    if (!n || dataLayersOf(settings).some((l) => l.name === n)) return
+    if (!n || taken) return
     updateTilesetSettings((s) => ({ ...s, customData: [...s.customData, { name: n, type: 'string' }] }))
     setName('')
   }
   const setType = (i: number, type: CustomDataType) => updateTilesetSettings((s) => ({ ...s, customData: s.customData.map((l, j) => (j === i ? { ...l, type } : l)) }))
   const remove = (i: number) => updateTilesetSettings((s) => ({ ...s, customData: s.customData.filter((_, j) => j !== i) }))
   return (
-    <div className="flex flex-col gap-1.5" data-testid="custom-data-layers">
-      <SectionTitle info="Godot's custom data layers, for every tileset of the project: a name and a type. Give tiles values in Select or Paint; the game reads them where the tiles are painted (scripts: game.map.tileData). ground is built in: the kind of ground (On Terrain, wild encounters).">Custom data layers</SectionTitle>
-      <div className="flex items-center gap-1.5 text-ed-body">
-        <code className="flex-1">{GROUND_LAYER}</code>
-        <span className="ed-hint">string · built in</span>
+    <Card title="Custom data layers" data-testid="custom-data-layers" info="Godot's custom data layers, for every tileset of the project: a name and a type. Give tiles values in Select or Paint; the game reads them where the tiles are painted (scripts: game.map.tileData). ground is built in: the kind of ground (On Terrain, wild encounters).">
+      <ul className="flex flex-col gap-1" aria-label="Custom data layers">
+        <li className={DATA_ROW}>
+          <code className="truncate">{GROUND_LAYER}</code>
+          <span className="truncate px-2 font-mono text-muted-foreground">string</span>
+          <Lock className="mx-auto h-3 w-3 text-muted-foreground/70" aria-label="Built in"><title>Built in: every project has it</title></Lock>
+        </li>
+        {settings.customData.map((l, i) => (
+          <li key={l.name} className={DATA_ROW}>
+            <code className="truncate" title={l.name}>{l.name}</code>
+            <Select<CustomDataType> aria-label={`${l.name} type`} value={l.type} options={CUSTOM_DATA_TYPES.map((t) => ({ value: t }))} onChange={(t) => setType(i, t)} />
+            <IconButton tone="danger" title={`Delete ${l.name}`} aria-label={`Delete ${l.name}`} onClick={() => remove(i)}><Trash2 /></IconButton>
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-center gap-1.5 border-t border-border/40 pt-2">
+        <input className="ed-input min-w-0 flex-1" aria-label="New data layer name" placeholder="New layer, e.g. footsteps" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
+        <EdButton size="sm" title={taken ? `There is a layer called ${name.trim()} already` : 'Add data layer'} aria-label="Add data layer" disabled={!name.trim() || taken} onClick={add}><Plus /> Add</EdButton>
       </div>
-      {settings.customData.map((l, i) => (
-        <div key={l.name} className="flex items-center gap-1.5">
-          <code className="min-w-0 flex-1 truncate">{l.name}</code>
-          <Select<CustomDataType> className="w-20 shrink-0" aria-label={`${l.name} type`} value={l.type} options={CUSTOM_DATA_TYPES.map((t) => ({ value: t }))} onChange={(t) => setType(i, t)} />
-          <IconButton title={`Delete ${l.name}`} aria-label={`Delete ${l.name}`} onClick={() => remove(i)}><Trash2 /></IconButton>
-        </div>
-      ))}
-      <div className="flex items-center gap-1.5">
-        <input className="ed-input min-w-0 flex-1" aria-label="New data layer name" placeholder="e.g. footsteps" value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
-        <IconButton title="Add data layer" aria-label="Add data layer" disabled={!name.trim()} onClick={add}><Plus /></IconButton>
-      </div>
-    </div>
+    </Card>
   )
 }
 

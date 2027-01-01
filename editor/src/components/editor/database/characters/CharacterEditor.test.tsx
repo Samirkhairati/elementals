@@ -331,12 +331,11 @@ describe('Used by', () => {
   it('lists the maps, entities and events that use the character, filters by animation, and shows the header count', async () => {
     setup(undefined, '/database?table=characters&id=characters/hero&tab=used-by', [townMap()])
     const tab = await screen.findByTestId('used-by-tab')
-    await waitFor(() => expect(within(tab).getByText('Old man')).toBeInTheDocument())
+    await waitFor(() => expect(within(tab).getAllByText('Old man')).toHaveLength(2)) // Sprite + Play Animation node
     expect(within(tab).getByText('Town')).toBeInTheDocument()
-    expect(within(tab).getAllByRole('link', { name: 'Open' }).length).toBe(2) // Sprite + Play Animation node
     expect(screen.getByRole('button', { name: /Used in \d+/ })).toHaveTextContent(/Used in [2-9]/) // includes the NPC prefab
     chooseOption(within(tab).getByRole('combobox', { name: 'Filter by animation' }), 'walk')
-    expect(within(tab).getAllByRole('link', { name: 'Open' }).length).toBe(1)
+    expect(within(tab).getAllByText('Old man')).toHaveLength(1)
     expect(within(tab).getByText(/Play Animation node/)).toBeInTheDocument()
     chooseOption(within(tab).getByRole('combobox', { name: 'Filter by animation' }), 'idle')
     expect(within(tab).getByText(/No map or event plays “idle”/)).toBeInTheDocument()

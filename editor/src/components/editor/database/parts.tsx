@@ -5,12 +5,54 @@ import { cn } from '@/lib/utils'
 import { Badge } from '../ui/controls'
 import { KeepScroll } from '../ui/KeepScroll'
 
-/** A detail page: scrolls, with the standard inset and gap. */
-export function DetailPage({ children, className, page, ...rest }: { children: React.ReactNode; className?: string; /** The tab shown: another one starts at the top. */ page?: string } & React.HTMLAttributes<HTMLDivElement>) {
+interface DetailPageProps extends React.HTMLAttributes<HTMLDivElement> {
+  children: React.ReactNode
+  /** The tab shown: another one starts at the top. */
+  page?: string
+  /** The page keeps still and its parts scroll (`DetailSplit`, `DetailColumn`): for a page with a picture or a canvas on it. */
+  fixed?: boolean
+}
+
+/** A detail page with the standard inset and gap: scrolls as a whole, unless it is `fixed`. */
+export function DetailPage({ children, className, page, fixed, ...rest }: DetailPageProps) {
   return (
-    <div className={cn('flex h-full min-h-0 flex-col gap-4 overflow-y-auto p-4', className)} {...rest}>
+    <div className={cn('flex h-full min-h-0 flex-col gap-4 p-4', fixed ? 'overflow-hidden [&>header]:shrink-0' : 'overflow-y-auto overscroll-contain', className)} {...rest}>
+      {!fixed && <KeepScroll page={page} />}
+      {children}
+    </div>
+  )
+}
+
+/** A part of a `fixed` page that scrolls on its own. */
+export function DetailColumn({ children, className, page, ...rest }: { children: React.ReactNode; page?: string } & React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn('ed-column', className)} {...rest}>
       <KeepScroll page={page} />
       {children}
+    </div>
+  )
+}
+
+interface DetailSplitProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** The settings on the left, in a column that scrolls on its own. */
+  side?: React.ReactNode
+  /** What `side` shows, when that can change altogether: another one starts at the top. */
+  sidePage?: string
+  /** A second column: right of the picture, or under the settings when the page is narrow. */
+  extra?: React.ReactNode
+  /** The picture: takes the room that is left and never scrolls away. */
+  children: React.ReactNode
+}
+
+/** A picture with its settings beside it: every column scrolls on its own (`.ed-split` in index.css). */
+export function DetailSplit({ side, sidePage, extra, children, className, ...rest }: DetailSplitProps) {
+  return (
+    <div className={cn('ed-split', className)} {...rest}>
+      <div className="ed-split-grid" data-side={side ? 'true' : undefined} data-extra={extra ? 'true' : undefined}>
+        {side && <DetailColumn page={sidePage} className="[grid-area:side]">{side}</DetailColumn>}
+        <div className="flex min-h-0 min-w-0 flex-col gap-2 [grid-area:stage]">{children}</div>
+        {extra && <DetailColumn className="[grid-area:extra]">{extra}</DetailColumn>}
+      </div>
     </div>
   )
 }

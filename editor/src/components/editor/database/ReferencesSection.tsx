@@ -1,8 +1,18 @@
-import { useMemo } from 'react'
-import { Link } from '@tanstack/react-router'
+// The one "Used by" list of the Database (tilesets, graphics, sprites): a tree with the maps and scenes as folders and the
+// layers and entities in them as rows; a click opens the map in the Map Editor, or the sprite.
+
+import { useMemo, useState } from 'react'
+import { useNavigate } from '@tanstack/react-router'
+import { CircleCheck, ExternalLink, PersonStanding } from 'lucide-react'
 import type { Reference } from '../../../../../shared/engine/references'
 import { requestOpenScene } from '@/lib/openSceneRequest'
+import { referenceRows, referenceSummary, searchReferenceRows, type ReferenceRow } from '@/lib/referenceRows'
 import { sceneEntry } from '@/lib/sceneLibrary'
+import { Badge } from '../ui/controls'
+import { NamedIcon } from '../ui/icons'
+import { SearchField } from '../ui/SearchField'
+import { Tree, TreeFolder, TreeItem, TreeRowButton } from '../ui/tree'
+import { NodeTypeIcon } from '../panels/SceneTree'
 import { DetailSection } from './parts'
 
 interface Props {
@@ -10,34 +20,87 @@ interface Props {
   refs: readonly Reference[]
   /** What to say when there are none. */
   empty: string
+  /** Beside the title (a filter). */
+  actions?: React.ReactNode
 }
 
-/** Where something is used: sprites (with a link to the sprite) and maps (with a link to the Map Editor), one line each. */
-export function ReferencesSection({ title = 'Used by', refs, empty }: Props) {
-  const rows = useMemo(() => {
-    const seen = new Set<string>()
-    const out: { key: string; label: string; kind: 'sprite' | 'map' | 'other'; id?: string }[] = []
-    for (const r of refs) {
-      if (seen.has(r.label)) continue
-      seen.add(r.label)
-      if (r.source.table === 'character') out.push({ key: r.label, label: r.label, kind: 'sprite', id: r.source.id })
-      else if (r.source.table === 'map') out.push({ key: r.label, label: r.label, kind: 'map', id: r.source.mapFile })
-      else out.push({ key: r.label, label: r.label, kind: 'other' })
-    }
-    return out
-  }, [refs])
+/** More rows than this get a search field. */
+const SEARCH_FROM = 12
+
+const ICON = 'h-3.5 w-3.5 shrink-0'
+const rowIcon = (kind: ReferenceRow['kind']) =>
+  kind === 'sprite' ? <PersonStanding className={`${ICON} text-muted-foreground`} /> : kind === 'builtin' ? <NamedIcon name="package" className={`${ICON} text-violet-400`} /> : <NodeTypeIcon type={kind === 'tiles' ? 'tile' : kind === 'pictures' ? 'picture' : 'entity'} className={ICON} />
+
+export function ReferencesSection({ title = 'Used by', refs, empty, actions }: Props) {
+  const navigate = useNavigate()
+  const all = useMemo(() => referenceRows(refs), [refs])
+  const [query, setQuery] = useState('')
+  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set())
+  const shown = useMemo(() => searchReferenceRows(all, query), [all, query])
+  const rows = all.groups.reduce((n, g) => n + g.rows.length, 0) + all.others.length
+
+  const openMap = (file: string) => {
+    if (sceneEntry(file)) requestOpenScene(file)
+    void navigate({ to: '/editor' })
+  }
+  const openSprite = (id: string) => void navigate({ to: '/database', search: { table: 'characters', id } as never })
+  const toggle = (file: string) =>
+    setClosed((cur) => {
+      const next = new Set(cur)
+      if (!next.delete(file)) next.add(file)
+      return next
+    })
+
+  const row = (r: ReferenceRow, depth: number, flat: boolean) => {
+    const open = r.id === undefined ? undefined : r.kind === 'sprite' ? () => openSprite(r.id!) : () => openMap(r.id!)
+    return (
+      <TreeItem
+        key={r.key}
+        depth={depth}
+        flat={flat}
+        icon={rowIcon(r.kind)}
+        name={r.name}
+        badges={
+          <>
+            {r.count > 1 && <Badge title={`${r.count} times`}>×{r.count}</Badge>}
+            {r.kind === 'builtin' && <Badge title="A scene that comes with the editor, defined in code">built in</Badge>}
+          </>
+        }
+        trailing={r.detail ? <span className="max-w-64 truncate text-ed-label text-muted-foreground">{r.detail}</span> : undefined}
+        title={r.kind === 'builtin' ? `${r.name}: comes with the editor` : `${r.name}${r.detail ? ` › ${r.detail}` : ''}: open ${r.kind === 'sprite' ? 'the sprite' : 'in the Map Editor'}`}
+        onClick={() => open?.()}
+      />
+    )
+  }
+
   return (
-    <DetailSection title={title} count={rows.length} data-testid="references">
-      {rows.length === 0 ? <p className="ed-hint">{empty}</p> : (
-        <ul className="flex flex-col gap-0.5">
-          {rows.map((r) => (
-            <li key={r.key} className="flex items-center gap-2 text-ed-label">
-              <span className="min-w-0 flex-1 truncate" title={r.label}>{r.label}</span>
-              {r.kind === 'sprite' && <Link to="/database" search={{ table: 'characters', id: r.id } as never} className="ed-hint underline" title="Open this sprite">Open sprite</Link>}
-              {r.kind === 'map' && <Link to="/editor" className="ed-hint underline" title="Open it in the Map Editor" onClick={() => { if (r.id && sceneEntry(r.id)) requestOpenScene(r.id) }}>Open editor</Link>}
-            </li>
-          ))}
-        </ul>
+    <DetailSection title={title} count={refs.length} actions={actions} data-testid="references">
+      {rows === 0 ? (
+        <p className="ed-hint flex items-center gap-1.5"><CircleCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />{empty}</p>
+      ) : (
+        <>
+          <span className="ed-hint" data-testid="references-summary">{referenceSummary(all)}</span>
+          {rows > SEARCH_FROM && <SearchField label={`Search ${title.toLowerCase()}`} placeholder="Search maps and layers…" value={query} onChange={setQuery} />}
+          <Tree label={title}>
+            {shown.groups.map((g) => (
+              <TreeFolder
+                key={g.file}
+                depth={0}
+                name={g.name}
+                title={g.file}
+                count={g.rows.length}
+                icon={<NamedIcon name={g.kind === 'map' ? 'map' : 'package'} className={`${ICON} ${g.kind === 'map' ? 'text-emerald-400' : 'text-violet-400'}`} />}
+                open={!closed.has(g.file) || query.trim() !== ''}
+                onToggle={() => toggle(g.file)}
+                actions={<TreeRowButton title={`Open ${g.name} in the Map Editor`} onClick={() => openMap(g.file)}><ExternalLink /></TreeRowButton>}
+              >
+                {g.rows.map((r) => row(r, 1, false))}
+              </TreeFolder>
+            ))}
+            {shown.others.map((r) => row(r, 0, all.groups.length === 0))}
+          </Tree>
+          {shown.groups.length + shown.others.length === 0 && <p className="ed-hint">Nothing matches.</p>}
+        </>
       )}
     </DetailSection>
   )

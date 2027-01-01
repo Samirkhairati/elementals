@@ -19,7 +19,7 @@ import { ReplaceGraphicDialog } from './ReplaceGraphicDialog'
 import { StatusLine } from './StatusLine'
 import { FOLDER_NAME, graphicActions, type Outcome } from './graphicActions'
 import type { DatabaseData } from './useDatabaseData'
-import { DetailHeader, DetailPage, EmptyDetail } from './parts'
+import { DetailHeader, DetailPage, DetailSplit, EmptyDetail } from './parts'
 import type { LibraryControls, TableProps } from './shared'
 
 type FolderDialog = { kind: 'new'; parent: string } | { kind: 'item'; id: string } | { kind: 'many'; selection: LibrarySelection } | { kind: 'change'; folder: string } | { kind: 'delete'; folder: string } | null
@@ -186,7 +186,7 @@ export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: 
   const unused = refs.length === 0
 
   return (
-    <DetailPage data-testid="graphic-detail">
+    <DetailPage fixed data-testid="graphic-detail">
       <DetailHeader
         title={leafOfId(id)}
         badges={unused && <Badge title="No sprite or map uses this picture">unused</Badge>}
@@ -213,7 +213,14 @@ export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: 
 
       {graphic.gif && images[id] && <GifPreview graphic={graphic} url={images[id]} />}
 
-      <div className="flex min-h-[320px] flex-1 flex-col">
+      <DetailSplit
+        extra={
+          <>
+            <ReferencesSection refs={refs} empty="Nothing uses this picture. It is safe to rename, move or delete." />
+            {reach.length > 0 && <ReferencesSection title="Ends up in" refs={reach} empty="" />}
+          </>
+        }
+      >
         <ImageViewer
           key={id}
           url={images[id]}
@@ -225,10 +232,7 @@ export function GraphicDetail({ data, id, onSelect }: { data: DatabaseData; id: 
             <> <Link to="/database" search={{ table: 'characters', id: cut.key.split(':')[0], tab: 'sheets' } as never} className="underline">Edit this cut</Link></>
           )}
         />
-      </div>
-
-      <ReferencesSection refs={refs} empty="Nothing uses this picture. It is safe to rename, move or delete." />
-      {reach.length > 0 && <ReferencesSection title="Ends up in" refs={reach} empty="" />}
+      </DetailSplit>
 
       {dialog === 'replace' && (
         <ReplaceGraphicDialog
