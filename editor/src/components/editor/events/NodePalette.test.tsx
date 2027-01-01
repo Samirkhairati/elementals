@@ -41,6 +41,14 @@ describe('NodePalette categories', () => {
     expect(shown).toContain(paletteEntries().find((e) => e.type === 'setVar')!.group)
   })
 
+  it('a search starts on the node named so, not on one that only mentions the words', () => {
+    const { onPick } = setup()
+    const search = screen.getByRole('textbox', { name: 'Search nodes' })
+    fireEvent.change(search, { target: { value: 'show dia' } })
+    fireEvent.keyDown(search, { key: 'Enter' })
+    expect(onPick).toHaveBeenCalledWith('showDialogue')
+  })
+
   it('the plugins come last, below a Plugins divider, each in one section of its own with its event nodes first', () => {
     const entries = paletteEntries()
     const firstPlugin = entries.findIndex((e) => e.plugin)
