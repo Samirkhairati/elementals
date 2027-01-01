@@ -268,6 +268,7 @@ Stairs straight up or down the screen need nothing: paint them on a TileMap and 
 tiles at once, use the **Paint** tab and drag over them):
 
 * **Slope**, for sideways stairs: pick the high side and how steep it is. Walking sideways then also goes up or down.
+  Draw the tiles' collision as a straight line along the slope, at the lower side and at the upper one, or one can walk off there.
 * **Ledge**: pick the way one hops off it. It is solid from every other side.
 * **Climb**, for ladders and vines: pick the speed.
 
