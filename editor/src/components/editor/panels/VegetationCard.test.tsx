@@ -6,7 +6,12 @@ import type { ScatterNode } from '../../../../../shared/sceneTree'
 import { openByDefaultInTests } from '@/lib/openState'
 import { getTilesetSettings, resetTilesetSettingsForTests } from '@/lib/tilesetSettings'
 
+/** What every picture is loaded as (null = not loaded yet, as jsdom leaves it). */
+const loaded = vi.hoisted(() => ({ picture: null as HTMLImageElement | null }))
+vi.mock('@/lib/tilesetPictures', async (actual) => ({ ...(await actual<object>()), usePicture: () => loaded.picture }))
+
 beforeEach(() => {
+  loaded.picture = null
   openByDefaultInTests()
   resetTilesetSettingsForTests()
 })
@@ -33,6 +38,15 @@ describe('VegetationCard', () => {
     fireEvent.click(screen.getByLabelText('Remove red'))
     expect(onEdit.mock.calls[0][0].plants.map((p) => p.id)).toEqual(['a'])
     expect(onEdit.mock.calls[0][1]).toBe(true)
+  })
+
+  it('crops a plant whose card is closed', () => {
+    loaded.picture = { naturalWidth: 32, naturalHeight: 16 } as HTMLImageElement
+    show()
+    fireEvent.click(screen.getByText('tall'))
+    expect(screen.queryByLabelText('tall weight')).toBeNull()
+    fireEvent.click(screen.getByLabelText('Crop tall'))
+    expect(screen.getByRole('dialog')).toHaveTextContent('Crop picture')
   })
 
   it('changes one number and keeps the rest of the recipe', () => {

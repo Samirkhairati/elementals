@@ -295,50 +295,53 @@ function PlantCard({ plant, share, tileset, graphic, graphicUrl, disabled, onEdi
   const name = plantName(plant, tileset?.name)
   const missing = plant.tilesetId ? !tileset : !graphic
   return (
-    <Card
-      collapsible
-      openKey={`props.vegetation.plant.${plant.id}`}
-      icon={<PlantThumb url={url} crop={plant.crop} />}
-      title={name}
-      summary={`${Math.round(share * 100)} %${missing ? ' · missing' : ''}`}
-      data-testid="vegetation-plant"
-      actions={
-        <>
-          <IconButton title="Crop: which part of the picture" aria-label={`Crop ${name}`} disabled={disabled || !img} onClick={() => setCropping(true)}>
-            <Crop />
-          </IconButton>
-          <IconButton tone="danger" title={`Remove ${name}`} aria-label={`Remove ${name}`} disabled={disabled} onClick={onRemove}>
-            <Trash2 />
-          </IconButton>
-        </>
-      }
-    >
-      <Field label="Weight" info="How often it is picked next to the others: 20 grows twice as often as 10.">
-        <Amount label={`${name} weight`} value={plant.weight} min={0} max={100} limit={1000} step={1} disabled={disabled} onEdit={(weight, done) => onEdit({ weight }, done)} />
-      </Field>
-      <Field label="Size" info="Each one gets a random size between the two (1 = the picture's own pixels).">
-        <div className="grid w-full grid-cols-2 gap-1">
-          <NumberField value={plant.scaleMin} min={0.1} max={16} step={0.1} unit="min" disabled={disabled} aria-label={`${name} smallest size`} onCommit={(v) => onEdit({ scaleMin: v, scaleMax: Math.max(v, plant.scaleMax) })} />
-          <NumberField value={plant.scaleMax} min={0.1} max={16} step={0.1} unit="max" disabled={disabled} aria-label={`${name} biggest size`} onCommit={(v) => onEdit({ scaleMax: v, scaleMin: Math.min(v, plant.scaleMin) })} />
-        </div>
-      </Field>
-      <Field label="Still part" info="The part of its height, from the foot, that neither the wind nor a walker moves: a trunk.">
-        <Amount label={`${name} still part`} value={plant.still} min={0} max={0.95} step={0.05} percent disabled={disabled} onEdit={(v, done) => onEdit({ still: v }, done)} />
-      </Field>
-      <Field label="Blocks" info="A box on its foot nobody walks through, for trees.">
-        <FieldRow>
-          <Toggle aria-label={`${name} blocks`} checked={!!plant.solid} disabled={disabled} onChange={(on) => onEdit({ solid: on ? { width: 16, height: 8 } : undefined })} />
-          {plant.solid && (
-            <>
-              <NumberField size="sm" integer min={1} max={512} unit="w" disabled={disabled} aria-label={`${name} box width`} value={plant.solid.width} onCommit={(width) => onEdit({ solid: { ...plant.solid!, width } })} />
-              <NumberField size="sm" integer min={1} max={512} unit="h" disabled={disabled} aria-label={`${name} box height`} value={plant.solid.height} onCommit={(height) => onEdit({ solid: { ...plant.solid!, height } })} />
-            </>
-          )}
-        </FieldRow>
-      </Field>
-      <Field label="Shadow">
-        <Segmented aria-label={`${name} shadow`} value={plant.shadow} options={SHADOWS} onChange={(shadow) => !disabled && onEdit({ shadow })} />
-      </Field>
+    <>
+      <Card
+        collapsible
+        openKey={`props.vegetation.plant.${plant.id}`}
+        icon={<PlantThumb url={url} crop={plant.crop} />}
+        title={name}
+        summary={`${Math.round(share * 100)} %${missing ? ' · missing' : ''}`}
+        data-testid="vegetation-plant"
+        actions={
+          <>
+            <IconButton title="Crop: which part of the picture" aria-label={`Crop ${name}`} disabled={disabled || !img} onClick={() => setCropping(true)}>
+              <Crop />
+            </IconButton>
+            <IconButton tone="danger" title={`Remove ${name}`} aria-label={`Remove ${name}`} disabled={disabled} onClick={onRemove}>
+              <Trash2 />
+            </IconButton>
+          </>
+        }
+      >
+        <Field label="Weight" info="How often it is picked next to the others: 20 grows twice as often as 10.">
+          <Amount label={`${name} weight`} value={plant.weight} min={0} max={100} limit={1000} step={1} disabled={disabled} onEdit={(weight, done) => onEdit({ weight }, done)} />
+        </Field>
+        <Field label="Size" info="Each one gets a random size between the two (1 = the picture's own pixels).">
+          <div className="grid w-full grid-cols-2 gap-1">
+            <NumberField value={plant.scaleMin} min={0.1} max={16} step={0.1} unit="min" disabled={disabled} aria-label={`${name} smallest size`} onCommit={(v) => onEdit({ scaleMin: v, scaleMax: Math.max(v, plant.scaleMax) })} />
+            <NumberField value={plant.scaleMax} min={0.1} max={16} step={0.1} unit="max" disabled={disabled} aria-label={`${name} biggest size`} onCommit={(v) => onEdit({ scaleMax: v, scaleMin: Math.min(v, plant.scaleMin) })} />
+          </div>
+        </Field>
+        <Field label="Still part" info="The part of its height, from the foot, that neither the wind nor a walker moves: a trunk.">
+          <Amount label={`${name} still part`} value={plant.still} min={0} max={0.95} step={0.05} percent disabled={disabled} onEdit={(v, done) => onEdit({ still: v }, done)} />
+        </Field>
+        <Field label="Blocks" info="A box on its foot nobody walks through, for trees.">
+          <FieldRow>
+            <Toggle aria-label={`${name} blocks`} checked={!!plant.solid} disabled={disabled} onChange={(on) => onEdit({ solid: on ? { width: 16, height: 8 } : undefined })} />
+            {plant.solid && (
+              <>
+                <NumberField size="sm" integer min={1} max={512} unit="w" disabled={disabled} aria-label={`${name} box width`} value={plant.solid.width} onCommit={(width) => onEdit({ solid: { ...plant.solid!, width } })} />
+                <NumberField size="sm" integer min={1} max={512} unit="h" disabled={disabled} aria-label={`${name} box height`} value={plant.solid.height} onCommit={(height) => onEdit({ solid: { ...plant.solid!, height } })} />
+              </>
+            )}
+          </FieldRow>
+        </Field>
+        <Field label="Shadow">
+          <Segmented aria-label={`${name} shadow`} value={plant.shadow} options={SHADOWS} onChange={(shadow) => !disabled && onEdit({ shadow })} />
+        </Field>
+      </Card>
+      {/* beside the card, not in it: a closed card does not draw what it holds */}
       {img && (
         <CropImageDialog
           open={cropping}
@@ -350,7 +353,7 @@ function PlantCard({ plant, share, tileset, graphic, graphicUrl, disabled, onEdi
           onClose={() => setCropping(false)}
         />
       )}
-    </Card>
+    </>
   )
 }
 
