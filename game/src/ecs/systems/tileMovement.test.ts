@@ -24,19 +24,20 @@ import { gameState } from '@/core/GameState';
 import { Direction } from '@/utils/Direction';
 import type { CollisionSystem } from '@/world/CollisionSystem';
 import type { TileMovement } from '@shared/tileMovement.ts';
+import { pointInShape, shapeBlocksMove, type CollisionShape } from '@shared/collisionShapes.ts';
 
 const movements: { movement: MovementSystem; world: World }[] = [];
 
-/** A 12 x 12 map: `tiles` = the movement of cells by "col,row"; ledges and `walls` block. */
-function makeMap(tiles: Record<string, TileMovement>, walls: string[] = [], freeWalk = true) {
+/** A 12 x 12 map: `tiles` = the movement of cells by "col,row"; ledges, `walls` and `shapes` block. */
+function makeMap(tiles: Record<string, TileMovement>, walls: string[] = [], freeWalk = true, shapes: CollisionShape[] = []) {
   settingsStore.tileBasedMovement = !freeWalk;
   const width = 12;
   const kinds = Object.values(tiles);
   const cells = Object.fromEntries(Object.keys(tiles).map((k, i) => { const [c, r] = k.split(',').map(Number); return [r * width + c, i]; }));
   const blocked = new Set([...walls, ...Object.keys(tiles).filter((k) => tiles[k].kind === 'ledge')]);
   const collision = {
-    isWalkable: (x: number, y: number) => !blocked.has(`${Math.floor(x / 32)},${Math.floor((y - 1) / 32)}`),
-    shapesBlockMove: () => false,
+    isWalkable: (x: number, y: number) => !shapes.some((s) => pointInShape(s, x, y - 1)) && !blocked.has(`${Math.floor(x / 32)},${Math.floor((y - 1) / 32)}`),
+    shapesBlockMove: (fx: number, fy: number, tx: number, ty: number, halfW: number, feetH: number) => shapes.some((s) => shapeBlocksMove(s, fx, fy, tx, ty, halfW, feetH)),
     setMap: () => {},
   } as unknown as CollisionSystem;
   const spatial = new SpatialSystem(collision);
@@ -66,7 +67,7 @@ function makeMap(tiles: Record<string, TileMovement>, walls: string[] = [], free
       grid.holdDuration = 1000;
       for (let i = 0; i < frames; i++) world.update(16);
     };
-    return { e, t, grid, free, sprite, animator, go };
+    return { world, e, t, grid, free, sprite, animator, go };
   };
   return { world, walker };
 }
@@ -90,6 +91,52 @@ describe('sideways stairs', () => {
     p.go(Direction.LEFT, 100);
     expect(p.t.x).toBeLessThan(90);
     expect(p.t.y).toBeCloseTo(96, 2);
+  });
+
+  describe('with a wall along them that goes down in steps', () => {
+    const cells = Object.fromEntries([3, 4, 5, 6].flatMap((c) => [[`${c},${c}`, LEFT_HIGH], [`${c},${c - 1}`, LEFT_HIGH]]));
+    // 16 px steps whose corners stick out `into` px past the line from (96, 96)
+    const steps = (into: number): CollisionShape[] =>
+      Array.from({ length: 8 }, (_, i) => {
+        const [x, y] = [96 + i * 16, 118 + i * 16 - into];
+        return { id: `step ${i}`, points: [{ x, y }, { x: x + 16, y }, { x: x + 16, y: y + 60 }, { x, y: y + 60 }], closed: true };
+      });
+    const walk = (into: number, x: number, y: number, d: Direction) => {
+      const p = makeMap(cells, [], true, steps(into)).walker(1, 2);
+      p.world.getComponent(p.e, ColliderComponent)!.width = 16;
+      p.t.x = x;
+      p.t.y = y;
+      const dy: number[] = [];
+      for (let i = 0; i < 90; i++) {
+        const was = p.t.y;
+        p.go(d, 1);
+        dy.push(p.t.y - was);
+      }
+      return { ...p.t, dy };
+    };
+
+    it('a walker a few pixels too low is not caught at a corner', () => {
+      for (const into of [2, 5, 8, 12]) {
+        expect(walk(into, 70, 96, Direction.RIGHT).x, `down, ${into} px in`).toBeGreaterThan(224);
+      }
+    });
+
+    it('nor one that climbs to where a wall ends at the top', () => {
+      const end = { id: 'end', points: [{ x: 32, y: 60 }, { x: 96, y: 60 }, { x: 96, y: 97 }, { x: 32, y: 97 }], closed: true };
+      const p = makeMap(cells, [], true, [end]).walker(1, 2);
+      p.world.getComponent(p.e, ColliderComponent)!.width = 16;
+      p.t.x = 200;
+      p.t.y = 200;
+      p.go(Direction.LEFT, 120);
+      expect(p.t.x).toBeLessThan(90);
+    });
+
+    it('and goes along it in one line, without a zigzag', () => {
+      const { dy } = walk(12, 70, 96, Direction.RIGHT);
+      // at most a slide where it first meets the wall, never up and down by turns
+      const turns = dy.filter((d, i) => i > 0 && Math.sign(d) * Math.sign(dy[i - 1]) < 0).length;
+      expect(turns).toBeLessThanOrEqual(4);
+    });
   });
 
   it('are walked at the speed of flat ground, along the slope; the tile\'s speed slows it', () => {

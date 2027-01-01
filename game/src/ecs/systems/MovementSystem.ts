@@ -12,7 +12,7 @@ import { ColliderComponent } from "../components/ColliderComponent";
 import { SpriteComponent } from "../components/SpriteComponent";
 import { AnimatorComponent } from "../components/AnimatorComponent";
 import { HopComponent } from "../components/HopComponent";
-import { slopeAt, slopeY } from "@shared/tileMovement.ts";
+import { slopeAt, slopeY, type MovementAt } from "@shared/tileMovement.ts";
 import { climbWays, pastSide, traversalBox, type Side } from "@shared/engine/traversal.ts";
 import type { ClimbWallProps } from "@shared/engine/types.ts";
 import { BridgeComponent, ClimbWallComponent } from "../components/BridgeComponent";
@@ -35,6 +35,10 @@ const MOVE_OFFSETS = {
 
 /** How far (px) off a lane a straight mover may be and still be slid into it when blocked (`assistIntoLane`). */
 const LANE_ASSIST = 8;
+
+/** How far (px) a walker on a slope may shift to get past a wall's corner, and how much of each step it drifts (`slopeDrift`). */
+const SLOPE_REACH = 20;
+const SLOPE_DRIFT = 0.75;
 /** A hop over a ledge: how long it takes (a base and a part per pixel) and how high its arc is. */
 const HOP_MS = 140;
 const HOP_MS_PER_PX = 2.6;
@@ -493,22 +497,47 @@ export class MovementSystem extends System {
   }
 
   /**
-   * Walks along the slopes toward `targetX`, as far as nothing is in the way. The walls of a staircase run along it, so a body
-   * right against one may shift a pixel off it to go on. Whether it moved.
+   * Walks along the slopes toward `targetX`, as far as nothing is in the way. The walls of a staircase run along it in steps:
+   * when a corner of one comes up, a walker drifts off it on the way (`slopeDrift`), and one right against it slides past it, so
+   * nobody is caught at the steps or zigzags along them. Whether it moved.
    */
   private walkSlope(entity: Entity, transform: TransformComponent, targetX: number, world: World): boolean {
     const moves = this.spatialSystem.movesOf(world, entity);
     if (!moves) return false;
     const { x: fromX, y: fromY } = transform;
-    for (const off of [0, 1, -1]) {
-      const heightAt = (x: number) => slopeY(moves, fromX, fromY, x) + off;
-      const x = this.furthest(fromX, targetX, (to) => this.spatialSystem.canMoveBody(entity, fromX, fromY, to, heightAt(to), world));
-      if (x === fromX) continue;
+    const dist = Math.abs(targetX - fromX);
+    const off = this.slopeDrift(entity, moves, fromX, fromY, Math.sign(targetX - fromX), world);
+    const drift = Math.sign(off) * Math.min(Math.abs(off), dist * SLOPE_DRIFT);
+    const heightAt = (x: number) => slopeY(moves, fromX, fromY, x) + (drift * Math.abs(x - fromX)) / dist;
+    const x = this.furthest(fromX, targetX, (to) => this.spatialSystem.canMoveBody(entity, fromX, fromY, to, heightAt(to), world));
+    if (x !== fromX) {
       transform.x = x;
       transform.y = heightAt(x);
       return true;
     }
-    return false;
+    if (off === 0) return false;
+    const y = this.furthest(fromY, fromY + Math.sign(off) * Math.min(Math.abs(off), dist), (to) => this.spatialSystem.canMoveBody(entity, fromX, fromY, fromX, to, world));
+    if (y === fromY) return false;
+    transform.y = y;
+    return true;
+  }
+
+  /**
+   * How far (px, up or down) the way along the slope has to shift to be clear of the walls of the next tile; 0 = it is clear,
+   * or no shift up to `SLOPE_REACH` helps. Characters in the way do not count: those are bumped, not walked around.
+   */
+  private slopeDrift(entity: Entity, moves: MovementAt, x: number, y: number, sign: number, world: World): number {
+    const free = (fromY: number, toX: number, toY: number) =>
+      this.spatialSystem.canMoveBody(entity, x, fromY, toX, toY, world) || this.spatialSystem.characterBlocks(entity, toX, toY, world, x, fromY);
+    const clear = (off: number) => {
+      for (let to = 2; to <= GAME_CONSTANTS.TILE_SIZE; to += 2) if (!free(y + off, x + sign * to, slopeY(moves, x, y + off, x + sign * to))) return false;
+      return true;
+    };
+    if (clear(0)) return 0;
+    for (let off = 1; off <= SLOPE_REACH; off++) {
+      for (const side of [1, -1]) if (free(y, x, y + off * side) && clear(off * side)) return off * side;
+    }
+    return 0;
   }
 
   /**

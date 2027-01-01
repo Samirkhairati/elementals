@@ -94,6 +94,7 @@ walking sideways also goes up or down), **ledge** (`hop`: hopped off that way, s
 character faces up and plays its `climb` bindings). Set it in Select › **Movement** or, for many tiles, the **Paint** tab; **View ›
 Movement** shows it on the map. Flipped alternatives flip it. It counts only while the TileMap's Collision is on; a ledge needs no
 collision of its own. Exported as the tile layer's `moves`, read by `game/src/world/tileMoves.ts` and the `MovementSystem`.
+A wall along a staircase may go down in steps: who walks there drifts off a corner that comes up (up to 20 px) instead of catching on it.
 Stairs straight up the screen need nothing: tiles without collision. Demo: the south yard of Tile Valley.
 
 ## The TileSet editor (Database › Tilesets)
