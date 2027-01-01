@@ -28,7 +28,7 @@ describe('createComponentFromData: type coverage', () => {
     // A schema 9 Tag becomes the entity's groups (migrateEntity), never a component.
     const expected = [...COMPONENT_TYPES, ...LEGACY_COMPONENT_TYPES.filter((t) => t !== 'Tag')].sort();
     expect([...COMPONENT_TYPE_NAMES].sort()).toEqual(expected);
-    expect(expected).toHaveLength(20);
+    expect(expected).toHaveLength(22);
     for (const type of expected) {
       const c = createComponentFromData(type, MINIMAL_PROPS[type] ?? {});
       expect(c, type).not.toBeNull();
