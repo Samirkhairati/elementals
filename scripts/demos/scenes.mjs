@@ -27,7 +27,7 @@ import { CLOCK_PROFILE } from '../../shared/timeProfiles.ts'
 import { createDefaultComponent } from '../../shared/engine/components.ts'
 import { sceneOfMap } from '../../shared/mapScene.ts'
 import { walk } from '../../shared/sceneTree.ts'
-import { NEIGHBOURS, PROJECT, SOLID_BOX, T, anchor, demoKit, emote, groupOf, groupsOutput, hubOutput, json, levelOutput, minus, movement, outline, padArea, rect, say, sprite, writeOutputs } from './kit.mjs'
+import { NEIGHBOURS, PROJECT, SOLID_BOX, T, anchor, demoKit, emote, VALLEY_AUDIO, groupOf, groupsOutput, hubOutput, json, levelOutput, minus, movement, outline, padArea, rect, say, sprite, writeOutputs } from './kit.mjs'
 import { paintTerrain, seeded } from './terrain.mjs'
 
 const MAP_ID = 'demo-scenes'
@@ -399,7 +399,7 @@ function middle() {
       'Everyone and much of everything here is placed from a scene (project/scenes/demo): a saved branch of nodes. Change the scene and every copy changes.',
       'North: copies, an inherited scene, camps inside scenes, huts made of tiles. South: a garden that is a whole map, your reflection, and Play. The road leads west into Tile Valley.',
     ]),
-    wayOut(MAP_ID, 17, 20, [['setLookProfile', { profile: CLOCK_PROFILE, ms: 0, wait: false }]]),
+    wayOut(MAP_ID, 17, 20, [['stopMusic', { fadeMs: 500 }], ['setLookProfile', { profile: CLOCK_PROFILE, ms: 0, wait: false }]]),
   ]
 }
 
@@ -418,6 +418,7 @@ function villageMap(playerScene) {
     height: H,
     schemaVersion: 12,
     group: groupOf(MAP_ID),
+    settings: { audio: VALLEY_AUDIO },
     nodes: [
       {
         id: idOf('ground'),

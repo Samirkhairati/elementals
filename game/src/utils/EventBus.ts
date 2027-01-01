@@ -16,6 +16,10 @@ export const Events = {
     /** `game.ui.text`: `{ id, text, options }` (text null removes it). */
     UI_TEXT: 'ui-text',
     MENU_TOGGLED: 'menu-toggled',
+    /** The game menu opened (true) or closed (false). */
+    MENU_OPEN: 'menu-open',
+    /** Something in a menu or the dialogue box made its sound: `UiCue` (audio/GameAudio.ts). */
+    UI_CUE: 'ui-cue',
     
     // Game State Events
     MAP_SWITCH_REQUEST: 'map-switch-request',

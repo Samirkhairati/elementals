@@ -12,6 +12,7 @@ import { Card, EdButton, Field, InfoTip, NumberField } from '../ui/controls'
 import { useEditorSelector, type EditorContextValue } from '../layout/EditorContext'
 import { DEFAULT_PLAYER_Z } from '../dialogs/MapSettingsDialog'
 import { Select } from '../ui/fields'
+import { LevelSoundCard } from './LevelSoundCard'
 import { useMapGroups } from '@/lib/mapGroupsProject'
 
 const selectLevel = (c: EditorContextValue) => ({
@@ -23,6 +24,7 @@ const selectLevel = (c: EditorContextValue) => ({
   handleExportMapToGame: c.handleExportMapToGame,
   setSceneLevel: c.setSceneLevel,
   setLevelGroup: c.setLevelGroup,
+  setLevelAudio: c.setLevelAudio,
 })
 
 /** The level's map group: pick one (it joins right of the group's maps) or none, and open the group's layout. */
@@ -89,6 +91,7 @@ export function LevelCard() {
   }
 
   return (
+    <>
     <Card
       caps
       collapsible
@@ -153,5 +156,7 @@ export function LevelCard() {
         </InfoTip>
       </div>
     </Card>
+    <LevelSoundCard audio={map.settings?.audio} onChange={ctx.setLevelAudio} />
+    </>
   )
 }

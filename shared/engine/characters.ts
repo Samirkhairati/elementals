@@ -52,6 +52,17 @@ export interface ClipDef {
   mirror?: Partial<Record<Facing, Facing>>;
   /** effective fps = fps × clamp(speed / reference, 0.25, 4); null/absent = fixed fps. */
   followSpeed?: { reference: number } | null;
+  /** Sounds played when a frame is shown (a sword swing), from where the character stands. */
+  sounds?: ClipSound[];
+}
+
+export interface ClipSound {
+  /** Position in the clip as it plays: 0 = its first frame. */
+  frame: number;
+  /** The sound's id (Database › Audio). */
+  sound: string;
+  /** Times the sound's own volume; absent = 1. */
+  volume?: number;
 }
 
 export interface CharacterDef {
@@ -391,6 +402,9 @@ export function validateCharacter(input: unknown, ctx: CharacterValidationContex
     if (!isNum(raw.fps) || raw.fps <= 0) add('error', 'bad-fps', `${path}.fps`, `Animation "${name}": fps must be greater than 0 — it would never advance — set e.g. 8`);
     if (typeof raw.loop !== 'boolean') add('error', 'bad-loop', `${path}.loop`, `Animation "${name}": loop must be on or off — the game cannot tell if it repeats — choose one`);
     if (raw.mode !== undefined && !PLAYBACK_MODES.includes(raw.mode as PlaybackMode)) add('error', 'bad-mode', `${path}.mode`, `Animation "${name}": playback must be forward, reverse or pingpong — fix the value`);
+    if (raw.sounds !== undefined && (!Array.isArray(raw.sounds) || raw.sounds.some((s) => !isRecord(s) || !isNum(s.frame) || s.frame < 0 || typeof s.sound !== 'string'))) {
+      add('error', 'bad-clip-sounds', `${path}.sounds`, `Animation "${name}": each sound needs a frame and a sound`);
+    }
     if (raw.followSpeed !== undefined && raw.followSpeed !== null && (!isRecord(raw.followSpeed) || !isNum(raw.followSpeed.reference) || raw.followSpeed.reference <= 0)) {
       add('error', 'bad-follow-speed', `${path}.followSpeed`, `Animation "${name}": the reference speed must be greater than 0 — speed changes could not scale it — set a speed in px/s or turn follow speed off`);
     }

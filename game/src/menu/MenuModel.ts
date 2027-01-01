@@ -3,7 +3,7 @@
 
 import { moveCursor } from "@/components/dialogueText";
 import type { MenuRegistry } from "./registry";
-import type { MenuEntry, MenuItem, MenuPage } from "./types";
+import type { MenuEntry, MenuItem, MenuPage, MenuSlider } from "./types";
 
 /** Which column the keys move in. */
 export type MenuFocus = "pages" | "items";
@@ -144,7 +144,7 @@ export class MenuModel {
     if (!item || item.disabled) return undefined;
     if (item.kind === "action") return item;
     if (item.kind === "toggle") item.set(!item.get());
-    else this.adjust(item, 1);
+    else if (item.kind === "choice") this.adjust(item, 1);
     this.refresh();
     return undefined;
   }
@@ -163,17 +163,25 @@ export class MenuModel {
     return false;
   }
 
-  /** Steps a value: a toggle off (left) or on (right), a choice to its neighbour (round at the ends). */
+  /** Steps a value: a toggle off (left) or on (right), a slider by its step, a choice to its neighbour (round at the ends). */
   public adjust(item: MenuEntry, delta: -1 | 1): void {
     if (item.disabled || item.kind === "action") return;
     if (item.kind === "toggle") {
       item.set(delta > 0);
+    } else if (item.kind === "slider") {
+      this.slide(item, item.get() + delta * item.step);
     } else {
       const at = item.options.findIndex((o) => o.value === item.get());
       const next = item.options[at < 0 ? 0 : moveCursor(at, delta, item.options.length)];
       if (next) item.set(next.value);
     }
     this.refresh();
+  }
+
+  /** Sets a slider to its step nearest to `value`. */
+  public slide(item: MenuSlider, value: number): void {
+    const at = Math.round((value - item.min) / item.step) * item.step + item.min;
+    item.set(Math.max(item.min, Math.min(item.max, Number(at.toFixed(6)))));
   }
 
   private entries(): MenuEntry[] {

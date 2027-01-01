@@ -25,7 +25,7 @@ const DOC_CATALOG: Record<string, 'implemented' | 'planned'> = {
   setVar: 'implemented', setSwitch: 'implemented', setVariable: 'implemented', setStage: 'implemented', setSelfSwitch: 'implemented', saveGame: 'implemented', loadGame: 'implemented',
   setFacing: 'implemented', moveRoute: 'implemented', setVisible: 'implemented', changeSprite: 'implemented', playAnimation: 'implemented', stopAnimation: 'implemented', setAnimationSpeed: 'implemented', setMoveSpeed: 'implemented', setMovementMode: 'implemented', faceTowards: 'implemented', approach: 'implemented', emote: 'implemented',
   warp: 'implemented', fadeScreen: 'implemented', shakeScreen: 'implemented', cameraFollow: 'implemented', cameraMakeCurrent: 'implemented', cameraPan: 'implemented', cameraZoom: 'implemented', cameraReset: 'implemented', setLookProfile: 'implemented', spawnScene: 'implemented', destroyNode: 'implemented', tintScreen: 'planned', setWeather: 'planned',
-  playSound: 'planned', playMusic: 'planned', stopMusic: 'planned',
+  playSound: 'implemented', stopSound: 'implemented', nodeSound: 'implemented', playMusic: 'implemented', stopMusic: 'implemented', mapMusic: 'implemented', playJingle: 'implemented', playAmbience: 'implemented',
   giveItem: 'implemented', removeItem: 'implemented', openShop: 'planned', startQuest: 'planned', completeQuest: 'planned',
   emit: 'implemented', runScript: 'planned', callScript: 'implemented',
   // the event nodes ("When ...", shared/engine/eventNodes.ts): the entries of a state's graph
@@ -40,7 +40,7 @@ const DOC_CATEGORY: Record<string, string> = {
   setVar: 'state', setSwitch: 'state', setVariable: 'state', setStage: 'state', setSelfSwitch: 'state', saveGame: 'state', loadGame: 'state',
   setFacing: 'character', moveRoute: 'character', setVisible: 'character', changeSprite: 'character', playAnimation: 'character', stopAnimation: 'character', setAnimationSpeed: 'character', setMoveSpeed: 'character', setMovementMode: 'character', faceTowards: 'character', approach: 'character', emote: 'character',
   warp: 'map', fadeScreen: 'map', shakeScreen: 'map', cameraFollow: 'map', cameraMakeCurrent: 'map', cameraPan: 'map', cameraZoom: 'map', cameraReset: 'map', setLookProfile: 'map', spawnScene: 'map', destroyNode: 'map', tintScreen: 'map', setWeather: 'map',
-  playSound: 'audio', playMusic: 'audio', stopMusic: 'audio',
+  playSound: 'audio', stopSound: 'audio', nodeSound: 'audio', playMusic: 'audio', stopMusic: 'audio', mapMusic: 'audio', playJingle: 'audio', playAmbience: 'audio',
   giveItem: 'rpg', removeItem: 'rpg', openShop: 'rpg', startQuest: 'rpg', completeQuest: 'rpg',
   emit: 'advanced', runScript: 'advanced', callScript: 'script',
   'creatures.onWildEncounter': 'when', 'creatures.giveCreature': 'creatures', 'creatures.healParty': 'creatures', 'creatures.startBattle': 'creatures',

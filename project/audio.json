@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "sounds": {
+    "music/night": {
+      "loopStart": 3.3333
+    },
+    "music/village": {
+      "loopStart": 4.6154
+    },
+    "sfx/alarm": {
+      "loop": true
+    },
+    "sfx/bump": {
+      "pitchVary": 0.05,
+      "limit": 1
+    },
+    "sfx/pickup": {
+      "pitchVary": 0.02
+    },
+    "sfx/swing": {
+      "pitchVary": 0.06
+    },
+    "steps/grass-1": {
+      "pitchVary": 0.06
+    },
+    "steps/grass-2": {
+      "pitchVary": 0.06
+    },
+    "steps/grass-3": {
+      "pitchVary": 0.06
+    },
+    "steps/sand-1": {
+      "pitchVary": 0.06
+    },
+    "steps/sand-2": {
+      "pitchVary": 0.06
+    },
+    "steps/sand-3": {
+      "pitchVary": 0.06
+    },
+    "steps/stone-1": {
+      "pitchVary": 0.06
+    },
+    "steps/stone-2": {
+      "pitchVary": 0.06
+    },
+    "steps/stone-3": {
+      "pitchVary": 0.06
+    },
+    "steps/water-1": {
+      "pitchVary": 0.06
+    },
+    "steps/water-2": {
+      "pitchVary": 0.06
+    },
+    "steps/water-3": {
+      "pitchVary": 0.06
+    },
+    "steps/wood-1": {
+      "pitchVary": 0.06
+    },
+    "steps/wood-2": {
+      "pitchVary": 0.06
+    },
+    "steps/wood-3": {
+      "pitchVary": 0.06
+    },
+    "ui/move": {
+      "limit": 2
+    },
+    "ui/text": {
+      "pitchVary": 0.04,
+      "limit": 2
+    },
+    "voices/growl": {
+      "pitchVary": 0.05
+    },
+    "voices/squeak": {
+      "pitchVary": 0.05
+    },
+    "world/bird": {
+      "pitchVary": 0.08
+    },
+    "world/campfire": {
+      "loop": true
+    },
+    "world/machine": {
+      "volume": 0.7,
+      "loop": true
+    },
+    "world/river": {
+      "loop": true
+    }
+  },
+  "footsteps": {
+    "kinds": {
+      "grass": [
+        "steps/grass-1",
+        "steps/grass-2",
+        "steps/grass-3"
+      ],
+      "tall grass": [
+        "steps/grass-1",
+        "steps/grass-2",
+        "steps/grass-3"
+      ],
+      "path": [
+        "steps/stone-1",
+        "steps/stone-2",
+        "steps/stone-3"
+      ],
+      "stone": [
+        "steps/stone-1",
+        "steps/stone-2",
+        "steps/stone-3"
+      ],
+      "sand": [
+        "steps/sand-1",
+        "steps/sand-2",
+        "steps/sand-3"
+      ],
+      "water": [
+        "steps/water-1",
+        "steps/water-2",
+        "steps/water-3"
+      ],
+      "wood": [
+        "steps/wood-1",
+        "steps/wood-2",
+        "steps/wood-3"
+      ]
+    },
+    "other": [
+      "steps/stone-1",
+      "steps/stone-2",
+      "steps/stone-3"
+    ]
+  }
+}

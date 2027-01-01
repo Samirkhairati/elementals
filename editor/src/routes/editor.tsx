@@ -673,6 +673,16 @@ export function EditorPage() {
     mapManager.setActiveMap({ ...m, group: { id: groupId, ...freeSpot(others, groupId) } })
   })
 
+  /** The Level card's sound, one of the map's settings. */
+  const setLevelAudio = useStableCallback((audio: MapSettings['audio']) => {
+    const m = mapManager.getActiveMap()
+    if (!m) return
+    const { settings: old, ...rest } = m
+    const { audio: _old, ...others } = old ?? {}
+    const settings: MapSettings = audio ? { ...others, audio } : others
+    mapManager.setActiveMap({ ...rest, ...(Object.keys(settings).length > 0 ? { settings } : {}) })
+  })
+
   // ── Context Value for all panels ─────────────────────────────────────────
   // Kept the same object while every field is unchanged (useShallowStable), so the context only re-propagates to the
   // Dockview panels when something actually changed. There is no dependency list: a new field is just added below.
@@ -702,6 +712,7 @@ export function EditorPage() {
     handleConvertMaps,
     setSceneLevel,
     setLevelGroup,
+    setLevelAudio,
     setMapBounds,
     handleMapSettings,
     playActive,

@@ -213,6 +213,13 @@ describe('lights in the tree', () => {
     expect(exported(false)).not.toHaveProperty('Light')
   })
 
+  it('nor is a hidden sound', () => {
+    const fire = { Light: lamp, Sound: createDefaultComponent('Sound', { sound: 'world/campfire' }) as unknown as Record<string, unknown> }
+    const exported = (visible: boolean) => convertEditorMapToTiled({ name: 'm', width: 4, height: 4, schemaVersion: 12, nodes: [{ ...entity('fire', fire), visible }] } as never, []).entities![0].components
+    expect(exported(true)).toHaveProperty('Sound')
+    expect(Object.keys(exported(false)).filter((k) => k !== 'Transform')).toEqual([])
+  })
+
   it('the editor finds the sun, the lamps with what they hang on, and the pictures that stand', () => {
     const picture = { id: 'crown', type: 'picture', name: 'crown', graphicId: 'x.png', x: 100, y: 190, children: [] } as unknown as SceneNode
     const hero = entity('hero', { Sprite: { asset: 'characters/player' } })

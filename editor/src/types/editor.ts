@@ -1,5 +1,6 @@
 import type { SunOverride } from '../../../shared/script/types'
 import type { ComponentSchema, ComponentType as EngineComponentType, FieldKind } from '../../../shared/engine/types'
+import type { MapAudio } from '../../../shared/audio'
 import type { LookSet } from '../../../shared/look/types'
 import type { EditorImageCrop, EditorMap } from '../../../shared/mapTypes'
 import type { EntityNode, LayerNode, PictureNode, SceneNode } from '../../../shared/sceneTree'
@@ -62,7 +63,7 @@ export interface ComponentFieldDef {
   key: string
   label: string
   /** Shared `FieldKind`s are mapped onto the primitive editors: text -> string, facing -> select, ... */
-  type: 'number' | 'string' | 'boolean' | 'select' | 'textarea' | 'flags'
+  type: 'number' | 'string' | 'boolean' | 'select' | 'textarea' | 'flags' | 'sound'
   /** The original shared kind (sprite, color, facing ...) for editors that want to specialise. */
   kind: FieldKind
   options?: { label: string; value: string }[]
@@ -132,6 +133,8 @@ export interface MapSettings {
   playerZ?: number
   /** Older maps: a light of the map's own; the editor makes it a Sun node on load (shared/ownSun.ts). */
   sun?: SunOverride
+  /** Its music and ambience (per time profile) and its echo (Properties › Level). */
+  audio?: MapAudio
 }
 
 export interface TilesetData {

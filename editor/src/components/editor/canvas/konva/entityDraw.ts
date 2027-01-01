@@ -12,6 +12,8 @@ import { cameraLimits, cameraLook, cameraView, clampRect } from '../../../../../
 export const TRIGGER_RGB = '45,212,191'
 export const EVENT_RGB = '96,165,250'
 export const LIGHT_RGB = '252,211,77'
+/** The marks of a Sound and a Sound Zone, and how far a selected Sound is heard. */
+export const SOUND_RGB = '244,114,182'
 export const MOVE_RGB = '52,211,153'
 
 const pathCache = new Map<string, Path2D[]>()

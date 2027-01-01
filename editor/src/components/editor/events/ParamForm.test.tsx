@@ -1,3 +1,4 @@
+import { resetAudioProject } from '@/lib/audioProject'
 import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
@@ -467,13 +468,15 @@ describe('ParamForm: every FieldKind has a real control', () => {
     expect(free.onPatch).toHaveBeenCalledWith({ x: 3, y: 4, free: false })
   })
 
-  it('sound and item: text with sensible placeholders', () => {
-    const sound = setup(cmd('p', 'playSound', { sound: '' }))
-    const s = within(field('Sound')).getByRole('textbox')
-    expect(s).toHaveAttribute('placeholder', expect.stringContaining('door_open'))
-    fireEvent.change(s, { target: { value: 'ding' } })
-    fireEvent.blur(s)
-    expect(sound.onPatch).toHaveBeenCalledWith({ sound: 'ding' })
+  it('sound: picked from the project\'s sounds; one that is gone is marked', () => {
+    resetAudioProject({ loaded: true, sounds: ['sfx/ding', 'music/town'].map((id) => ({ id, files: [] })) })
+    const sound = setup(cmd('p', 'playSound', { sound: 'sfx/gone' }))
+    const button = within(field('Sound')).getByRole('button', { name: /gone/, expanded: false })
+    expect(button).toHaveTextContent('Missing: sfx/gone')
+    fireEvent.click(button)
+    fireEvent.click(screen.getByRole('option', { name: /ding/ }))
+    expect(sound.onPatch).toHaveBeenCalledWith({ sound: 'sfx/ding' })
+    resetAudioProject()
   })
 
   it('item: single value', () => {

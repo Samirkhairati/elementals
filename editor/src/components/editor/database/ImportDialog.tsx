@@ -1,8 +1,8 @@
-// "Import N pictures": every picked or dropped file with a small preview and the name it will be filed under
-// (the file name by default, editable), plus where it goes. Used by the Graphics and Tilesets libraries.
+// "Import N pictures" (or sounds): every picked or dropped file with a small preview and the name it will be filed under
+// (the file name by default, editable), plus where it goes. Used by the Graphics, Tilesets and Audio libraries.
 
 import { useMemo, useState } from 'react'
-import { X } from 'lucide-react'
+import { Volume2, X } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { joinDirs } from '@/lib/assetOps'
 import { checkRowNames } from '@/lib/importNames'
@@ -72,7 +72,7 @@ function ImportBody({ candidates, importer, folder: startFolder, onClose, onImpo
       <DialogHeader className="text-left">
         <DialogTitle>Import {rows.length} {plural}</DialogTitle>
         <DialogDescription id="import-dialog-desc" className="ed-hint">
-          Each one is filed under the name next to its preview. The file name is used by default; change it if you like.{nested > 0 && ' Pictures from a folder keep their folders under the destination.'}
+          Each one is filed under the name in its row. The file name is used by default; change it if you like.{nested > 0 && ` ${noun[0].toUpperCase()}${noun.slice(1)}s from a folder keep their folders under the destination.`}
         </DialogDescription>
       </DialogHeader>
 
@@ -86,7 +86,7 @@ function ImportBody({ candidates, importer, folder: startFolder, onClose, onImpo
           const error = failures[r.c.key] || problems[i]
           return (
             <li key={r.c.key} className="flex items-center gap-3 rounded-md border border-border bg-card/30 p-1.5">
-              <ImageThumb url={r.c.preview} size={48} />
+              {noun === 'sound' ? <Volume2 className="mx-2 h-4 w-4 shrink-0 text-muted-foreground" /> : <ImageThumb url={r.c.preview} size={48} />}
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <div className="flex items-center gap-1">
                   {r.c.dir && <span className="ed-hint max-w-[40%] shrink-0 truncate" title={r.c.dir}>{r.c.dir}/</span>}

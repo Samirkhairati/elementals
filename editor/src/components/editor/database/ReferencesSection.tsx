@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { CircleCheck, ExternalLink, PersonStanding } from 'lucide-react'
+import { CircleCheck, ExternalLink, PersonStanding, Settings, Zap } from 'lucide-react'
 import type { Reference } from '../../../../../shared/engine/references'
 import { requestOpenScene } from '@/lib/openSceneRequest'
 import { referenceRows, referenceSummary, searchReferenceRows, type ReferenceRow } from '@/lib/referenceRows'
@@ -29,7 +29,7 @@ const SEARCH_FROM = 12
 
 const ICON = 'h-3.5 w-3.5 shrink-0'
 const rowIcon = (kind: ReferenceRow['kind']) =>
-  kind === 'sprite' ? <PersonStanding className={`${ICON} text-muted-foreground`} /> : kind === 'builtin' ? <NamedIcon name="package" className={`${ICON} text-violet-400`} /> : <NodeTypeIcon type={kind === 'tiles' ? 'tile' : kind === 'pictures' ? 'picture' : 'entity'} className={ICON} />
+  kind === 'sprite' ? <PersonStanding className={`${ICON} text-muted-foreground`} /> : kind === 'settings' ? <Settings className={`${ICON} text-muted-foreground`} /> : kind === 'commonEvent' ? <Zap className={`${ICON} text-amber-400`} /> : kind === 'builtin' ? <NamedIcon name="package" className={`${ICON} text-violet-400`} /> : <NodeTypeIcon type={kind === 'tiles' ? 'tile' : kind === 'pictures' ? 'picture' : 'entity'} className={ICON} />
 
 export function ReferencesSection({ title = 'Used by', refs, empty, actions }: Props) {
   const navigate = useNavigate()
@@ -52,7 +52,12 @@ export function ReferencesSection({ title = 'Used by', refs, empty, actions }: P
     })
 
   const row = (r: ReferenceRow, depth: number, flat: boolean) => {
-    const open = r.id === undefined ? undefined : r.kind === 'sprite' ? () => openSprite(r.id!) : () => openMap(r.id!)
+    const [open, where] =
+      r.id === undefined ? [] :
+      r.kind === 'sprite' ? [() => openSprite(r.id!), 'the sprite'] :
+      r.kind === 'settings' ? [() => void navigate({ to: '/game-settings' }), 'the game settings'] :
+      r.kind === 'commonEvent' ? [() => void navigate({ to: '/database', search: { table: 'flags' } as never }), 'the common events'] :
+      [() => openMap(r.id!), 'in the Map Editor']
     return (
       <TreeItem
         key={r.key}
@@ -67,7 +72,7 @@ export function ReferencesSection({ title = 'Used by', refs, empty, actions }: P
           </>
         }
         trailing={r.detail ? <span className="max-w-64 truncate text-ed-label text-muted-foreground">{r.detail}</span> : undefined}
-        title={r.kind === 'builtin' ? `${r.name}: comes with the editor` : `${r.name}${r.detail ? ` › ${r.detail}` : ''}: open ${r.kind === 'sprite' ? 'the sprite' : 'in the Map Editor'}`}
+        title={r.kind === 'builtin' ? `${r.name}: comes with the editor` : `${r.name}${r.detail ? ` › ${r.detail}` : ''}: open ${where}`}
         onClick={() => open?.()}
       />
     )

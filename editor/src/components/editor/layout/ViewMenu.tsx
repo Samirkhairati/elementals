@@ -1,7 +1,7 @@
 // The top toolbar's View menu: what the canvas shows, by the kinds of nodes there are, then looks and light, then the marks of the
 // editor itself. Only for looking (hooks/editor/canvas/canvasView.ts): the map, its eyes and the game stay as they are.
 
-import { ChevronDown, Crosshair, Eye, Lightbulb, MoveUpRight, Palette, Puzzle, Sparkles, SunMoon, Type, Zap } from 'lucide-react'
+import { ChevronDown, Crosshair, Eye, Lightbulb, MoveUpRight, Palette, Puzzle, Sparkles, SunMoon, Type, Volume2, Zap } from 'lucide-react'
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { DEFAULT_CANVAS_VIEW, setCanvasView, toggleCanvasView, useCanvasView, type CanvasViewToggle } from '@/hooks/editor/canvas/canvasView'
 import { setLookView, useLookView } from '@/lib/look/lookView'
@@ -26,6 +26,7 @@ const SECTIONS: { label: string; entries: Entry[] }[] = [
       { key: 'collision', label: 'StaticBodies', title: 'Collision: painted tiles, shapes and what makes an entity solid', icon: <NodeTypeIcon type="collision" /> },
       { key: 'areas', label: 'Areas', title: 'Where events trigger: painted tiles and shapes', icon: <NodeTypeIcon type="area" /> },
       { key: 'lightNodes', label: 'Lights', title: 'A mark on every Node with a Light (the light itself is Light and shadows)', icon: <Lightbulb className="text-amber-300" /> },
+      { key: 'soundNodes', label: 'Sounds', title: 'A mark on every Node with a Sound or a Sound Zone (how far it is heard shows while it is selected)', icon: <Volume2 className="text-pink-400" /> },
       { key: 'plugins', label: 'Plugin layers and nodes', title: 'What plugins add to the map, such as Encounters', icon: <Puzzle /> },
     ],
   },

@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import type { Outcome } from './graphicActions'
+import type { Outcome } from './libraryActions'
 
 /** A line that says what the last library action did (or why it failed); nothing before the first one. */
 export function StatusLine({ outcome, className }: { outcome: Outcome | null; className?: string }) {

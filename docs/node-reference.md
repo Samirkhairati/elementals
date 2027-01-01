@@ -243,6 +243,33 @@ The sun of the map (shadows, god rays, how bright it is), or a lamp: a point or 
   - **Dust size** (`dustSize`): How big they are.
   - **Dust speed** (`dustSpeed`): How fast they float.
 
+### Sound (`Sound`)
+
+A sound that comes from this node: louder the closer the player is, from the left or the right, muffled by walls. A campfire, a river, birds in a tree.
+
+  - **Sound** (`sound`): A sound of Database › Audio. One recorded in mono is best: its direction is clear.
+  - **Plays by itself** (`playing`): Off: it is silent until an event (Node Sound) or a script starts it.
+  - **Plays** (`mode`): Endless: it loops (a campfire). Repeats: with a pause after each time (a bird). Once: when the map is entered, or each time it is started.
+  - **Pause** (`wait`): How long it is quiet before it plays again.
+  - **Up to more** (`waitVary`): At random up to this much longer, so it does not sound like a clock.
+  - **Volume** (`volume`): Times the sound's own volume (Database › Audio).
+  - **Comes from** (`from`): A point: one spot (a fire). The Areas: everywhere in them (a river, a crowd): full volume inside, then fading from their nearest edge. Paint them with Add Child Node › Area.
+  - **Full within** (`inner`): Up to this far away it is at full volume. With the node selected, drag the inner circle on the map.
+  - **Heard within** (`outer`): Further away than this it is silent. Drag the outer circle on the map.
+  - **Muffled by walls** (`walls`): The map's collision between it and the player takes away its high tones and some volume. Off: walls do not matter (thunder, a bell tower).
+  - **Point X** (`offsetX`): Where it comes from, in pixels from the node's anchor.
+  - **Point Y** (`offsetY`): Up is negative.
+
+### Sound Zone (`SoundZone`)
+
+How it sounds while the player is in this node's Areas: echo, muffled as under water, music or ambience of its own.
+
+  - **Echo** (`echo`): Sounds and voices ring after, as in a room, a hall or a cave. Music stays as it is.
+  - **Echo amount** (`echoAmount`): How loud the echo is.
+  - **Muffled** (`muffle`): Takes the high tones out of everything, music too: 1 is under water.
+  - **Music** (`music`): Plays instead of the map's music while the player is here. None: the map's goes on.
+  - **Ambience** (`ambience`): Plays instead of the map's ambience while the player is here. None: the map's goes on.
+
 ### Event (`Event`)
 
 What happens when the player talks to, touches or approaches the entity (states and commands).

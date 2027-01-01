@@ -1,6 +1,6 @@
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Bug, Flame, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Scroll, Sparkles, Swords, Table2, ToggleLeft, Zap, type LucideIcon } from 'lucide-react'
+import { Bug, Flame, Grid3x3, Image, Lock, Map as MapIcon, MessageSquareText, Package, PersonStanding, Puzzle, Scroll, Sparkles, Swords, Table2, ToggleLeft, Volume2, Zap, type LucideIcon } from 'lucide-react'
 import { GROUP_LABELS, characterCounts, databaseTables, getTable, unusedGraphics, type DatabaseTable, type TableGroup } from '@/lib/databaseModel'
 import { collectionView } from '@/plugins/CollectionTable'
 import { enabledManifests, usePluginProject } from '@/plugins/pluginProject'
@@ -14,13 +14,16 @@ import { ViewToggle, useViewMode } from './browse'
 import { FlagsTable } from './FlagsTable'
 import { GraphicDetail, GraphicsBrowser, GraphicsToolbar } from './GraphicsTable'
 import { ShadersPage } from './ShadersPage'
+import { AudioBrowser, AudioDetail, AudioToolbar } from './AudioTable'
+import { audioImporter } from './audioActions'
+import { useAudioProject } from '@/lib/audioProject'
 import { MapDetail, MapsBrowser } from './MapsTable'
 import { TilesetDetail, TilesetsBrowser, TilesetsToolbar } from './TilesetsTable'
 import { ImportDialog } from './ImportDialog'
 import { acceptable, dropCandidates, graphicImporter, looseFiles, pickCandidates, pickFolderCandidates, tilesetImporter, type Candidate, type ImportResult, type Importer } from './importFlow'
 import type { LibraryControls, TableProps } from './shared'
 
-const ICONS: Record<string, LucideIcon> = { Image, Grid3x3, PersonStanding, ToggleLeft, Map: MapIcon, MessageSquareText, Bug, Package, Sparkles, Zap, Flame, Swords, Puzzle, Scroll, Table2 }
+const ICONS: Record<string, LucideIcon> = { Image, Grid3x3, PersonStanding, ToggleLeft, Map: MapIcon, MessageSquareText, Bug, Package, Sparkles, Zap, Flame, Swords, Puzzle, Scroll, Table2, Volume2 }
 
 export interface DatabaseSearch {
   table?: string
@@ -56,16 +59,18 @@ const VIEWS: Record<string, TableView> = {
   tilesets: { Browser: TilesetsBrowser, Detail: TilesetDetail, Toolbar: TilesetsToolbar, tiles: true, importer: tilesetImporter },
   characters: { Browser: CharactersBrowser, Detail: CharacterDetail, Toolbar: CharactersToolbar, tiles: true },
   maps: { Browser: MapsBrowser, Detail: MapDetail },
+  audio: { Browser: AudioBrowser, Detail: AudioDetail, Toolbar: AudioToolbar, importer: audioImporter },
   shaders: { Browser: () => null, Detail: () => null, full: ShadersPage },
   flags: { Browser: () => null, Detail: () => null, full: FlagsTable },
 }
 
-function counterFor(table: DatabaseTable, data: DatabaseData, records: Record<string, readonly unknown[]>): { label: string; tone?: 'warn' } | null {
+function counterFor(table: DatabaseTable, data: DatabaseData, records: Record<string, readonly unknown[]>, sounds: number): { label: string; tone?: 'warn' } | null {
   const { characters, graphics } = data.sprites
   if (table.plugin) return { label: String(records[table.id]?.length ?? 0) }
   switch (table.id) {
     case 'graphics': return { label: String(graphics.length) }
     case 'tilesets': return { label: String(data.tilesets.length) }
+    case 'audio': return { label: String(sounds) }
     case 'maps': return { label: String(data.maps.length) }
     case 'characters': {
       const counts = Object.values(characterCounts(characters, graphics))
@@ -106,7 +111,10 @@ export function DatabasePage() {
   const pickTable = useCallback((id: string) => { setQuery(''); go({ table: id }) }, [go])
 
   // ── Importing: the folder last clicked is where imports and dropped files go ─────────────────────
-  const importer = useMemo(() => view.importer?.(data), [view, data])
+  const audio = useAudioProject()
+  // The sounds are a store of their own: the importer follows it too.
+  const importer = useMemo(() => view.importer?.(data), [view, data, audio]) // eslint-disable-line react-hooks/exhaustive-deps
+  const files = importer?.noun === 'sound' ? 'sounds' : 'images'
   const [folders, setFolders] = useState<Record<string, string>>({})
   // A folder that was renamed or deleted since is no longer "the one clicked last".
   const clicked = folders[table.id] ?? ''
@@ -122,7 +130,7 @@ export function DatabasePage() {
       setFolder: (f) => setFolders((cur) => ({ ...cur, [table.id]: f })),
       note: note?.tableId === table.id ? note : null,
       pick: async () => {
-        const r = await pickCandidates()
+        const r = await pickCandidates(files)
         if (r.ok) {
           const kept = acceptable(r.candidates, importer.accepts)
           if (kept.candidates.length > 0) open(kept.candidates, folder)
@@ -130,11 +138,11 @@ export function DatabasePage() {
         } else if (!r.canceled) setNote({ tableId: table.id, ok: false, text: r.error })
       },
       pickFolder: async () => {
-        const r = await pickFolderCandidates()
+        const r = await pickFolderCandidates(files)
         if (r.ok) {
           const kept = acceptable(r.candidates, importer.accepts)
           if (kept.candidates.length > 0) open(kept.candidates, folder)
-          const left = [r.skipped + kept.left > 0 ? `${r.skipped + kept.left} file${r.skipped + kept.left === 1 ? '' : 's'} that ${importer.accepts.includes('gif') ? 'are not PNG or GIF images' : 'are not PNGs'} were left out` : '', r.truncated ? 'the folder is too big to import in one go, so only the first part is listed' : ''].filter(Boolean)
+          const left = [r.skipped + kept.left > 0 ? `${r.skipped + kept.left} file${r.skipped + kept.left === 1 ? '' : 's'} that ${files === 'sounds' ? 'are not sounds' : importer.accepts.includes('gif') ? 'are not PNG or GIF images' : 'are not PNGs'} were left out` : '', r.truncated ? 'the folder is too big to import in one go, so only the first part is listed' : ''].filter(Boolean)
           if (left.length > 0) setNote({ tableId: table.id, ok: true, text: `${left.join('; ')}.` })
         } else if (!r.canceled) setNote({ tableId: table.id, ok: false, text: r.error })
       },
@@ -150,11 +158,11 @@ export function DatabasePage() {
         open(r.candidates, into)
       },
     }
-  }, [importer, folder, note, table.id])
+  }, [importer, files, folder, note, table.id])
 
   // Ctrl/Cmd+V with a picture on the clipboard imports it into the folder last clicked (text pastes are left alone).
   const pasteRef = useRef<{ library?: LibraryControls; busy: boolean }>({ busy: false })
-  pasteRef.current = { library, busy: pending !== null }
+  pasteRef.current = { library: files === 'sounds' ? undefined : library, busy: pending !== null }
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const { library: lib, busy } = pasteRef.current
@@ -184,7 +192,7 @@ export function DatabasePage() {
 
   return (
     <div className="flex h-full min-h-0 w-full bg-sidebar" data-testid="database-page">
-      <TableNav tables={tables} data={data} records={plugins.records} picked={pickedTable.id} onPick={pickTable} />
+      <TableNav tables={tables} data={data} records={plugins.records} sounds={audio.sounds.length} picked={pickedTable.id} onPick={pickTable} />
 
       <section className="flex min-h-0 min-w-0 flex-1 flex-col" aria-label={table.label}>
         <header className="flex h-toolbar shrink-0 items-center gap-2 border-b border-sidebar-border px-4">
@@ -223,7 +231,7 @@ export function DatabasePage() {
 }
 
 /** The list of tables on the left, with how many records each holds. */
-const TableNav = memo(function TableNav({ tables, data, records, picked, onPick }: { tables: DatabaseTable[]; data: DatabaseData; records: Record<string, readonly unknown[]>; picked: string; onPick: (id: string) => void }) {
+const TableNav = memo(function TableNav({ tables, data, records, sounds, picked, onPick }: { tables: DatabaseTable[]; data: DatabaseData; records: Record<string, readonly unknown[]>; sounds: number; picked: string; onPick: (id: string) => void }) {
   const groups = useMemo(() => {
     const map = new Map<TableGroup, DatabaseTable[]>()
     for (const t of tables) if (t.status !== 'planned') map.set(t.group, [...(map.get(t.group) ?? []), t])
@@ -231,7 +239,7 @@ const TableNav = memo(function TableNav({ tables, data, records, picked, onPick 
   }, [tables])
   const planned = tables.filter((t) => t.status === 'planned')
   // Counting checks every sprite for problems: only when the data changed, not on every pick.
-  const counters = useMemo(() => new Map(tables.map((t) => [t.id, counterFor(t, data, records)])), [tables, data, records])
+  const counters = useMemo(() => new Map(tables.map((t) => [t.id, counterFor(t, data, records, sounds)])), [tables, data, records, sounds])
 
   const row = (t: DatabaseTable) => {
     const Icon = ICONS[t.icon] ?? (t.plugin ? Puzzle : Image)

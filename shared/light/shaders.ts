@@ -182,6 +182,7 @@ vec2 px;
 vec2 foot;
 float z;
 float upright;
+float kind;
 // how much higher than the pixel something must be to shade it: next to nothing on the ground, so a shadow begins at the foot
 float bias;
 float heightOf (vec4 c) { return floor(c.r * 255.0 + 0.5) * 8.0 + floor(c.g * 255.0 + 0.5) / 32.0; }
@@ -192,7 +193,8 @@ float heightOf (vec4 c) { return floor(c.r * 255.0 + 0.5) * 8.0 + floor(c.g * 25
 void readFace () {
   vec4 face = texture2D(uFaces, HERE / uFacesSize);
   z = heightOf(face);
-  upright = step(0.25, face.b);
+  kind = face.b;
+  upright = step(0.25, kind);
   px = uShade.xy + HERE * uShade.z;
   // a point z above the ground is drawn z further up
   foot = px + vec2(0.0, z);
@@ -200,8 +202,9 @@ void readFace () {
 }
 float castAt (vec2 ground) {
   vec2 g = (ground - uCastRegion.xy) / uCastRegion.zw;
-  if (g.x < 0.0 || g.y < 0.0 || g.x >= 1.0 || g.y >= 1.0) return 0.0;
-  return texture2D(uCasts, g * uCastUsed).r * uTallest;
+  // (multiplied away beside the map: these are the innermost lines of every loop, where a branch costs more than the lookup)
+  vec2 inside = step(abs(g - 0.5), vec2(0.5));
+  return texture2D(uCasts, g * uCastUsed).r * uTallest * inside.x * inside.y;
 }
 // How far point i of a disc lies from its middle: a sunflower spiral, even everywhere.
 vec2 spiral (float i, float n) {
@@ -216,8 +219,21 @@ uniform vec2 uSun;
 float own (vec2 q) { return upright > 0.5 && abs(uSun.y) > 0.05 ? max(z, (q.y - foot.y) / uSun.y) : z; }
 `;
 
+/**
+ * What a texel belongs to, in one byte (0 = nothing): its kind, and the row it stands on (something upright) or its height (ground and
+ * roofs), in steps of 3 map pixels. They repeat after 252, much further than texels that are compared lie apart.
+ */
+const THING = `
+float thingOf (float kind, float at) { return (floor(kind * 2.0 + 0.5) * 84.0 + mod(floor(at / 3.0), 84.0) + 1.0) / 255.0; }
+// 1 when two texels are of one thing
+float sameThing (float a, float b) {
+  float ka = floor((a * 255.0 - 0.5) / 84.0);
+  float apart = abs(a - b) * 255.0;
+  return step(abs(ka - floor((b * 255.0 - 0.5) / 84.0)), 0.5) * step(min(apart, 84.0 - apart), 2.5);
+}
+`;
+
 const NOISE = `
-float hash1 (float n) { return fract(sin(n * 127.1 + 11.7) * 43758.5453); }
 float hash2 (vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise2 (vec2 p) {
   vec2 i = floor(p);
@@ -306,12 +322,13 @@ void main () {
 
 /**
  * God rays: for every pixel the air between what it shows and the viewer. Red = the rays in it, green = the light on the thing itself,
- * blue = the glow around the rays. The air is thickest near the ground, so the foot of a tree is veiled by the rays before it and its
+ * blue = the glow around the rays, alpha = what the pixel belongs to (THING). The air is thickest near the ground, so the foot of a tree is veiled by the rays before it and its
  * top stands dark out of them; what stands in their way leaves a gap behind it, along the ray.
  */
 export const BEAMS_FRAG = `${HEADER}
 #define HERE (floor(gl_FragCoord.xy) * vec2(${BEAM_SHRINK}.0, 1.0) + 0.5)
 ${FACE}
+${THING}
 ${NOISE}
 ${CLOUDS}
 uniform vec2 uSun;
@@ -322,10 +339,13 @@ uniform float uTime;
 uniform vec4 uRays;
 uniform float uBreaks;
 vec2 along;
-// of each ray: its length on the ground, where along it the pieces begin, how open the leaves are
-vec3 pieces[5];
-float edges[5];
-float glows[5];
+// Of the four rays around a pixel, each in a component (an array in the loops below costs several times as much on many cards): how
+// bright their shafts and the glow around them are, their length on the ground, where along it the pieces begin, how open the leaves are.
+vec4 edges;
+vec4 glows;
+vec4 lengths;
+vec4 starts;
+vec4 opens;
 // How much of the ray is held back at the height last asked for, how far that lasts, and that height.
 float held;
 float lasts;
@@ -337,35 +357,34 @@ void ask (vec2 rise, float up) {
   float hit = smoothstep(0.0, 6.0, h - max(up, 0.0) - uBias);
   if (hit > held) { held = hit; lasts = clamp(h * 1.3, ${HOLD_MIN}.0, ${HOLD_MAX}.0); }
 }
-// Along a ray: where a shaft is and where the leaves hold it back.
-float shaft (float t, vec3 piece) {
-  float at = abs(fract(t / piece.x + piece.y) * 2.0 - 1.0);
-  return 1.0 - smoothstep(piece.z - 0.3, piece.z + 0.1, at);
+// Along the rays: where a shaft is and where the leaves hold it back.
+vec4 shafts (float t) {
+  vec4 at = abs(fract(t / lengths + starts) * 2.0 - 1.0);
+  return 1.0 - smoothstep(opens - 0.3, opens + 0.1, at);
 }
+vec4 hash4 (vec4 n) { return fract(sin(n * 127.1 + 11.7) * 43758.5453); }
 void main () {
   readFace();
   // Seen from above a ray's way is a line, and it keeps its place across it all the way up.
   vec2 rise = vec2(0.0, 1.0) + uSun;
   along = normalize(rise + vec2(0.0, 0.001));
   float s = dot(px + uOrigin - uShift, vec2(along.y, -along.x));
-  float k = floor(s / uRays.x);
-  float near = 0.0;
-  for (int i = 0; i < 5; i++) {
-    float c = k + float(i) - 2.0;
-    float sway = 0.16 * sin(uTime * (0.13 + 0.2 * hash1(c + 2.2)) + 6.283 * hash1(c + 4.4));
-    float middle = (c + 0.5 + 0.5 * (hash1(c) - 0.5) + sway) * uRays.x;
-    float wide = 0.5 * uRays.x * uRays.y * (0.55 + 0.9 * hash1(c + 17.3));
-    float d = abs(s - middle) / wide;
-    float beat = 0.82 + 0.18 * sin(uTime * (0.3 + 0.5 * hash1(c + 5.1)) + 6.283 * hash1(c + 9.7));
-    float own = (0.45 + 0.55 * hash1(c + 31.9)) * beat;
-    float soft = max(uRays.z, 0.03);
-    edges[i] = own * (1.0 - smoothstep(1.0 - soft, 1.0 + 0.6 * soft, d));
-    // a haze that reaches a little past the ray, whatever its width
-    float g = max(0.0, 1.0 - abs(s - middle) / (wide * 1.6 + 18.0));
-    glows[i] = own * g * g;
-    pieces[i] = vec3(230.0 + 330.0 * hash1(c + 3.3), hash1(c + 8.8) * 13.0, mix(1.3, 0.12 + 0.3 * hash1(c + 1.7), uBreaks));
-    near += edges[i] + glows[i];
-  }
+  // the two to each side of it: no ray reaches further
+  vec4 c = floor(s / uRays.x + 0.5) + vec4(-2.0, -1.0, 0.0, 1.0);
+  vec4 sway = 0.16 * sin(uTime * (0.13 + 0.2 * hash4(c + 2.2)) + 6.283 * hash4(c + 4.4));
+  vec4 from = abs(s - (c + 0.5 + 0.5 * (hash4(c) - 0.5) + sway) * uRays.x);
+  vec4 wide = 0.5 * uRays.x * uRays.y * (0.55 + 0.9 * hash4(c + 17.3));
+  vec4 beat = 0.82 + 0.18 * sin(uTime * (0.3 + 0.5 * hash4(c + 5.1)) + 6.283 * hash4(c + 9.7));
+  vec4 own = (0.45 + 0.55 * hash4(c + 31.9)) * beat;
+  float soft = max(uRays.z, 0.03);
+  edges = own * (1.0 - smoothstep(1.0 - soft, 1.0 + 0.6 * soft, from / wide));
+  // a haze that reaches a little past the ray, whatever its width
+  glows = max(vec4(0.0), 1.0 - from / (wide * 1.6 + 18.0));
+  glows *= own * glows;
+  lengths = 230.0 + 330.0 * hash4(c + 3.3);
+  starts = hash4(c + 8.8) * 13.0;
+  opens = mix(vec4(1.3), 0.12 + 0.3 * hash4(c + 1.7), uBreaks);
+  float near = dot(edges + glows, vec4(1.0));
   float air = 0.0;
   float glow = 0.0;
   float pool = 0.0;
@@ -403,13 +422,9 @@ void main () {
       seen *= 1.0 - smoothstep(0.0, 0.7, held);
       if (seen <= 0.0) continue;
       free += seen;
-      float t = t0 + climb * up;
-      for (int j = 0; j < 5; j++) {
-        if (glows[j] + edges[j] <= 0.0) continue;
-        float open = seen * shaft(t, pieces[j]);
-        air += edges[j] * open;
-        glow += glows[j] * open;
-      }
+      vec4 open = seen * shafts(t0 + climb * up);
+      air += dot(edges, open);
+      glow += dot(glows, open);
     }
     // a gap is as dark as the eye expects it: darker than the part of the air that is cut off
     float cut = all > 0.0 ? mix(0.35, 1.0, free / all) : 1.0;
@@ -420,11 +435,9 @@ void main () {
   vec2 q = foot + uSun * z;
   float lit = 1.0 - smoothstep(0.0, 3.0, castAt(q) - z - uBias);
   if (lit > 0.0 && near > 0.0) {
-    float t = dot(q + uOrigin - uShift, along);
-    for (int j = 0; j < 5; j++) if (edges[j] > 0.0) pool += edges[j] * shaft(t, pieces[j]);
-    pool = min(pool, 1.0) * lit * (1.0 - cloudAt(q)) * (1.0 - (1.0 - upright) * 0.85 * smoothstep(0.0, 0.7, before));
+    pool = min(dot(edges, shafts(dot(q + uOrigin - uShift, along))), 1.0) * lit * (1.0 - cloudAt(q)) * (1.0 - (1.0 - upright) * 0.85 * smoothstep(0.0, 0.7, before));
   }
-  gl_FragColor = vec4(min(1.0, air), pool, min(1.0, glow), 1.0);
+  gl_FragColor = vec4(min(1.0, air), pool, min(1.0, glow), thingOf(kind, upright > 0.5 ? foot.y : z));
 }
 `;
 
@@ -434,35 +447,34 @@ uniform sampler2D uFrom;
 uniform sampler2D uFaces;
 uniform vec2 uFromSize;
 uniform vec2 uFacesSize;
-float heightOf (vec4 c) { return floor(c.r * 255.0 + 0.5) * 8.0 + floor(c.g * 255.0 + 0.5) / 32.0; }
+uniform vec3 uShade;
+${THING}
 void main () {
-  vec4 own = texture2D(uFaces, gl_FragCoord.xy / uFacesSize);
-  float z = heightOf(own);
-  vec4 sum = vec4(0.0);
-  vec4 any = vec4(0.0);
+  vec4 face = texture2D(uFaces, gl_FragCoord.xy / uFacesSize);
+  float z = floor(face.r * 255.0 + 0.5) * 8.0 + floor(face.g * 255.0 + 0.5) / 32.0;
+  float own = thingOf(face.b, face.b > 0.25 ? uShade.y + gl_FragCoord.y * uShade.z + z : z);
+  vec3 sum = vec3(0.0);
+  vec3 any = vec3(0.0);
   float all = 0.0;
+  float drawn = 0.0;
   // where this texel lies among those worked out
   vec2 at = (gl_FragCoord.xy - 0.5) / vec2(${BEAM_SHRINK}.0, 1.0);
   vec2 first = floor(at - 1.5);
-  for (int i = 0; i < 25; i++) {
-    float n = float(i);
-    vec2 cell = first + vec2(mod(n, 5.0), floor(n / 5.0));
-    // the outer ones fade in and out, so there are no steps between texels; each of the 4 x 4 starts still counts the same
-    vec2 near = clamp(2.5 - abs(cell - at), 0.0, 1.0);
-    // the texel of the faces it was worked out for
-    vec2 from = cell * vec2(${BEAM_SHRINK}.0, 1.0) + 0.5;
-    vec2 d = from - gl_FragCoord.xy;
-    vec4 face = texture2D(uFaces, from / uFacesSize);
-    // of one thing: heights that go with the rows, over the same ground
-    float w = near.x * near.y * step(abs(face.b - own.b), 0.1) * step(abs(heightOf(face) + d.y * step(0.25, own.b) - z), 6.0);
+  for (int y = 0; y < 5; y++) for (int x = 0; x < 5; x++) {
+    vec2 cell = first + vec2(float(x), float(y));
     // (nothing is drawn past the part in use: alpha 0)
     vec4 c = texture2D(uFrom, (cell + 0.5) / uFromSize);
-    any += c;
-    sum += c * w;
-    all += w * c.a;
+    float there = step(0.002, c.a);
+    // the outer ones fade in and out, so there are no steps between texels; each of the 4 x 4 starts still counts the same
+    vec2 near = clamp(2.5 - abs(cell - at), 0.0, 1.0);
+    float w = near.x * near.y * there * sameThing(c.a, own);
+    any += c.rgb;
+    drawn += there;
+    sum += c.rgb * w;
+    all += w;
   }
   // a thing too thin to have one of its own
-  gl_FragColor = all > 0.5 ? sum / all : any / max(any.a, 1.0);
+  gl_FragColor = vec4(all > 0.5 ? sum / all : any / max(drawn, 1.0), 1.0);
 }
 `;
 

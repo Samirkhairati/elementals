@@ -32,6 +32,15 @@ describe('referenceRows', () => {
     expect(referenceSummary(referenceRows(refs))).toBe('1 map, 1 scene, 1 sprite, 1 built-in scene')
   })
 
+  it('knows the common events and the game settings a sound is used in', () => {
+    const rows = referenceRows([
+      ref({ table: 'prefab', id: 'common:e1' }, 'node', 'Common event Heal'),
+      ref({ table: 'prefab', id: 'settings' }, 'node', 'Game Settings › Audio › Menu sound'),
+    ])
+    expect(rows.others.map((r) => [r.name, r.detail, r.kind])).toEqual([['Common event Heal', '', 'commonEvent'], ['Game Settings', 'Audio › Menu sound', 'settings']])
+    expect(referenceSummary(rows)).toBe('1 common event, the game settings')
+  })
+
   it('a search keeps the whole map it names, else the rows that match', () => {
     const rows = referenceRows(refs)
     expect(searchReferenceRows(rows, 'town').groups[0].rows).toHaveLength(3)

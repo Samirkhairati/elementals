@@ -210,6 +210,7 @@ export function PickerField({ id, display, placeholder, invalid, title, width = 
         aria-expanded={open}
         // Field label first, then what is chosen (a <label for> alone would hide the value from screen readers).
         aria-labelledby={id ? `${id}-label ${id}-value` : undefined}
+        aria-label={id ? undefined : typeof (display ?? placeholder) === 'string' ? `${label}: ${display ?? placeholder}` : label}
         title={title}
         onClick={() => setOpen((o) => !o)}
         className={cn(

@@ -26,7 +26,7 @@ export const CORE_SECTIONS: readonly { label: string; types: readonly string[] }
   { label: 'Map & nodes', types: ['warp', 'spawnScene', 'destroyNode'] },
   { label: 'Camera', types: ['cameraFollow', 'cameraMakeCurrent', 'cameraPan', 'cameraZoom', 'cameraReset'] },
   { label: 'Screen & look', types: ['setLookProfile', 'fadeScreen', 'shakeScreen'] },
-  { label: 'Audio', types: ['playSound', 'playMusic', 'stopMusic'] },
+  { label: 'Audio', types: ['playSound', 'stopSound', 'nodeSound', 'playMusic', 'stopMusic', 'mapMusic', 'playJingle', 'playAmbience'] },
   { label: 'Items', types: ['giveItem', 'removeItem'] },
   { label: 'Scripts', types: ['callScript'] },
 ]

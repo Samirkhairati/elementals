@@ -2,6 +2,7 @@
 // `this` is inside it (`ScriptThis`), and the two interfaces the game implements for it (`NodeRef`, `GameApi`).
 // Pure: only `import type`, no enums, namespaces or parameter properties (Node strips the types of these files).
 
+import type { SoundGroup } from '../audio.ts';
 import type { FieldDef, Facing } from '../engine/types.ts';
 import type { PluginHooks, PluginScriptApis, ScriptHookImpls } from '../plugins/scriptApis.ts';
 import type { CreatureInfo, CreaturesScriptApi } from '../plugins/creatures/scriptApi.ts';
@@ -32,7 +33,7 @@ export type VarsApi = Record<string, ScriptVarValue | undefined>;
 // ── exported properties ─────────────────────────────────────────────────────────────────────────
 
 /** The kinds of exported property; the editor shows a field of that kind, the script reads the value in `this.props`. */
-export type PropKind = 'number' | 'text' | 'bool' | 'select' | 'node' | 'tile' | 'group' | 'facing' | 'color';
+export type PropKind = 'number' | 'text' | 'bool' | 'select' | 'node' | 'tile' | 'group' | 'facing' | 'color' | 'sound';
 
 /** One exported property: its kind, default and the settings of its field. `T` is what `this.props.<name>` is. */
 export interface PropDef<T = unknown, K extends PropKind = PropKind> {
@@ -203,6 +204,54 @@ export interface CameraApi {
   fade(mode: 'in' | 'out', ms?: number): Promise<void>;
 }
 
+/** A sound that `game.audio.play` started. */
+export interface SoundHandle {
+  readonly playing: boolean;
+  /** Resolves when it ended (at once when there is no such sound, or the player has not pressed a key yet). */
+  readonly done: Promise<void>;
+  /** Fades it out over `ms` (default 100). */
+  stop(ms?: number): void;
+}
+
+export interface PlayOptions {
+  /** Times the sound's own volume (Database › Audio); default 1. */
+  volume?: number;
+  /** 2 = an octave higher and twice as fast; default 1. */
+  pitch?: number;
+  /** Where it comes from: a node (it moves with it), a tile or a map point. Without it, the same everywhere. */
+  from?: NodeRef | TileRef | Point;
+  /** How far away it is heard, in tiles (default 12), with `from`. */
+  radius?: number;
+}
+
+/**
+ * Sounds and music (`game.audio`; docs/audio.md). A sound's name is its path below `project/audio` without the extension:
+ * `this.game.audio.play('sfx/door', { from: this.node })`.
+ */
+export interface AudioApi {
+  play(sound: string, options?: PlayOptions): SoundHandle;
+  /** Fades out what `play` and Play Sound started: one sound, or all of them. */
+  stop(sound?: string, ms?: number): void;
+  /** Fades over to a track (null = silence) over `ms` (default 500), until the map is left or `mapMusic()`. */
+  music(track: string | null, ms?: number): void;
+  /** The same for the ambience (default 1000 ms). */
+  ambience(sound: string | null, ms?: number): void;
+  /** Back to the map's own music and ambience. */
+  mapMusic(ms?: number): void;
+  /** The music stops for a short tune and goes on where it was; resolves when the tune ended. */
+  jingle(sound: string): Promise<void>;
+  /** The track that plays (null = none). */
+  readonly currentMusic: string | null;
+  /** Starts or stops a node's Sound component (without `on`: switches it over); false when the node has none. */
+  node(node: NodeRef, on?: boolean): boolean;
+  /** Takes the high tones out of everything, over `ms`: 0 = clear, 1 = as under water. */
+  muffle(amount: number, ms?: number): void;
+  /** The player's volume of a group, 0 to 1 (`'master'` = everything). */
+  volume(group: SoundGroup | 'master'): number;
+  /** Sets it, as the slider in the menu does; it is kept in the browser. */
+  setVolume(group: SoundGroup | 'master', volume: number): void;
+}
+
 /** The time profile every look and light follows (`game.look`; project/looks.json, docs/looks.md): morning, night, rain... The clock picks it by the profiles' hours until `setProfile` does. */
 export interface LookApi {
   /** The profile shown, or being faded in (null = the default looks and lights). */
@@ -341,6 +390,7 @@ export interface GameApi {
     readonly locked: boolean;
   };
   readonly camera: CameraApi;
+  readonly audio: AudioApi;
   readonly look: LookApi;
   /** The sun: the hour of the day the shadows fall by. */
   readonly sun: SunApi;

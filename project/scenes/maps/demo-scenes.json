@@ -5312,11 +5312,9 @@
                         },
                         {
                           "id": "7e5711a9-ee46-4c55-ae33-f19bb11b720e",
-                          "type": "setLookProfile",
+                          "type": "stopMusic",
                           "params": {
-                            "profile": "@clock",
-                            "ms": 0,
-                            "wait": false
+                            "fadeMs": 500
                           },
                           "out": {
                             "next": "2950ce73-7e68-49a3-a05d-62a3d42027d3"
@@ -5326,6 +5324,20 @@
                         },
                         {
                           "id": "2950ce73-7e68-49a3-a05d-62a3d42027d3",
+                          "type": "setLookProfile",
+                          "params": {
+                            "profile": "@clock",
+                            "ms": 0,
+                            "wait": false
+                          },
+                          "out": {
+                            "next": "753a21e9-d69d-4308-9506-7b2e54576626"
+                          },
+                          "x": 560,
+                          "y": 0
+                        },
+                        {
+                          "id": "753a21e9-d69d-4308-9506-7b2e54576626",
                           "type": "warp",
                           "params": {
                             "map": "pokecentre",
@@ -5336,7 +5348,7 @@
                             "fade": true
                           },
                           "out": {},
-                          "x": 560,
+                          "x": 840,
                           "y": 0
                         }
                       ],
@@ -7932,6 +7944,17 @@
   "level": {
     "width": 36,
     "height": 22,
+    "settings": {
+      "audio": {
+        "music": "music/village",
+        "profiles": {
+          "night": {
+            "music": "music/night",
+            "ambience": "ambience/night"
+          }
+        }
+      }
+    },
     "group": {
       "id": "demo-valley",
       "x": 60,

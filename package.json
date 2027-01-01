@@ -28,6 +28,7 @@
     "demo:scenes": "node scripts/demos/scenes.mjs",
     "demo:plugins": "node scripts/demos/plugins.mjs",
     "demo:tiles": "node scripts/demos/tiles.mjs",
+    "demo:audio": "node scripts/demos/audio.mjs",
     "demo:forest": "node scripts/demos/forest.mjs",
     "scripts:check": "node scripts/scripts-check.mjs",
     "scripts:docs": "node scripts/script-docs.mjs",

@@ -124,6 +124,7 @@ export class DialogueHUD {
     this.pageIndex = Math.max(0, Math.min(index, this.pages.length - 1));
     this.textObject.setText(this.pages[this.pageIndex]);
     this.drawIndicator();
+    EventBus.emit(Events.UI_CUE, "text");
   }
 
   /** Recomputes the box from the screen size and re-paginates the current text. */

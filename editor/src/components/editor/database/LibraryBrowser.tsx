@@ -155,7 +155,7 @@ const LibraryFolder = memo(function LibraryFolder({ node, depth }: { node: Folde
       actions={<FolderActionButtons path={path} actions={folderActions} />}
       rowProps={{ draggable: true, onDragStart: (e) => on.dragStart({ kind: 'folder', key: path }, e), onDragEnd: on.dragEnd }}
       itemProps={{ 'data-drop': dropping ? 'true' : undefined, className: 'rounded-md data-[drop=true]:bg-primary/10 data-[drop=true]:ring-1 data-[drop=true]:ring-primary/60', onDragOver: (e) => on.dragOver(path, e), onDrop: (e) => on.drop(path, e) }}
-      empty="Empty. Drop pictures here."
+      empty="Empty. Drop files here."
     >
       {node.folders.length + node.items.length > 0 && <FolderRows node={node} depth={depth + 1} />}
     </TreeFolder>

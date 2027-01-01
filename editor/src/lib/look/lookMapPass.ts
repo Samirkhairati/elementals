@@ -97,7 +97,7 @@ export function gradeMapLayer(layer: Konva.Layer, look: LookSet | undefined, map
   if (!frame) gl.light = null
   if (!compiled && !frame) return true
   if (!still && !gl.keepScene(canvas, w, h, layer)) return true
-  const from = frame && gl.renderLight(uvToWorld, frame, read) ? 'lit' : 'scene'
+  const from = frame && gl.renderLight(uvToWorld, frame, read, { x: 0, y: 0, width: mapSize.w, height: mapSize.h }) ? 'lit' : 'scene'
   const ungraded = () => {
     if (from === 'scene' && !still) return
     gl.show(from)

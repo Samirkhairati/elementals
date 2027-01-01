@@ -9,6 +9,7 @@ import { sheetGrid } from '../../../../../../shared/engine/sprites'
 import { Select } from '../../ui/fields'
 import { EdButton, Field, FieldRow, IconButton, InfoTip, NumberField, Section, Segmented, SliderNumber, TextField, Toggle } from '../../ui/controls'
 import { AnimationPreview } from './AnimationPreview'
+import { ClipSounds } from './ClipSounds'
 import { FramePicker } from './FramePicker'
 import { fitZoom } from './SheetGridPreview'
 
@@ -165,6 +166,9 @@ export function AnimationsTab({ def, onChange, images, sizes, graphics = [], cli
                     <Segmented<PlaybackMode> aria-label="Playback" value={clip.mode ?? 'forward'} options={[{ value: 'forward', label: 'Forward' }, { value: 'reverse', label: 'Reverse' }, { value: 'pingpong', label: 'Ping-pong' }]} onChange={(v) => run(() => updateClip(def, current, { mode: v === 'forward' ? undefined : v }))} />
                   </Field>
                 </Section>
+              </Card>
+              <Card title="Sounds" actions={<InfoTip>Heard when the animation shows that frame (1 = its first), from where the character stands: a sword that swings, a chest that opens. Footsteps come by themselves, from the ground (Database › Audio › Footsteps).</InfoTip>}>
+                <ClipSounds key={current} clip={clip} onChange={(sounds) => run(() => updateClip(def, current, { sounds }))} />
               </Card>
             </div>
           </div>

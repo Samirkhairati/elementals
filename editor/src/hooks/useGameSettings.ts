@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { defaultGameSettings, normalizeGameSettings, withSetting, type GameSettings, type GameSettingValue, type SettingCategoryId } from '../../../shared/gameSettings'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS, type SaveQueue } from '@/lib/saveQueue'
 import { runIpc } from '@/lib/opResult'
+import { registerFileHolder } from '@/lib/fileHolders'
 import { noteGameSettings } from '@/lib/gameView'
 
 export interface UseGameSettingsOptions {
@@ -65,7 +66,7 @@ export function useGameSettings(options: UseGameSettingsOptions = {}): UseGameSe
 
   useEffect(() => {
     let cancelled = false
-    void (async () => {
+    const load = async () => {
       const result = await runIpc(
         () => window.electronAPI?.getGameSettings(),
         (r) => ({ stored: r.settings })
@@ -79,11 +80,14 @@ export function useGameSettings(options: UseGameSettingsOptions = {}): UseGameSe
       ref.current = normalizeGameSettings(result.stored)
       noteGameSettings(ref.current)
       setSettings(ref.current)
-    })()
+    }
+    void load()
+    const release = registerFileHolder('game-settings', { flush: () => queue.flushAll(), reload: load })
     const flushAll = () => void queue.flushAll()
     window.addEventListener('beforeunload', flushAll)
     return () => {
       cancelled = true
+      release()
       window.removeEventListener('beforeunload', flushAll)
       void queue.flushAll() // do not lose the last edit when the page closes
     }

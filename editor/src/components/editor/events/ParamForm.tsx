@@ -20,6 +20,7 @@ import { WarpTilePicker } from './WarpTilePicker'
 import { AreaPicker, ClipPicker, CommonEventPicker, FacingPicker, GroupPicker, ScenePicker,
   TerrainPicker, characterOfTarget, MapPicker, SpritePicker, SignalPicker, SignalSenderPicker, StagePicker, StageValuePicker, SwitchPicker, TargetPicker, VariablePicker } from './pickers'
 import { CheckRow, DraftNumber, DraftText, DraftTextarea, FieldRow, IconButton, SmallButton, inputClass } from './primitives'
+import { SoundPicker } from '../audio/SoundPicker'
 import { useEventEnv } from './eventEnv'
 import { ScriptMethodPicker, useCalledMethod } from './ScriptMethodPicker'
 import { SourceControl, SourceMenu, sourceModeOf } from './ParamSource'
@@ -45,6 +46,8 @@ export function InputActionPicker({ id, value, onChange }: { id?: string; value:
   if (!options.some((o) => o.value === value)) options.unshift({ value, label: `(missing) ${value}` })
   return <Select id={id} value={value} options={options} onChange={onChange} />
 }
+
+const MUSIC_FIRST = ['music']
 
 export type ParamPatch = (patch: Record<string, unknown>, pruneBranches?: string[]) => void
 
@@ -96,7 +99,6 @@ function StringListEditor({ items, onChange, placeholder, label }: { items: stri
 }
 
 const PLACEHOLDERS: Partial<Record<FieldDef['kind'], string>> = {
-  sound: 'e.g. door_open (audio file name)',
   item: 'e.g. potion (item id)',
 }
 
@@ -169,8 +171,9 @@ function FieldControl({ field, fields, defaults, commandType, params, onPatch, i
   switch (field.kind) {
     case 'number':
       return <DraftNumber id={id} value={asNumber(raw)} min={field.min} max={field.max} step={field.step} onCommit={set} />
-    case 'text':
     case 'sound':
+      return <SoundPicker id={id} value={asString(raw)} onChange={set} {...(field.required ? {} : { clearLabel: field.placeholder ?? 'None' })} {...(field.key === 'track' ? { first: MUSIC_FIRST } : {})} />
+    case 'text':
     case 'item':
       return <DraftText id={id} value={asString(raw)} placeholder={field.placeholder ?? PLACEHOLDERS[field.kind]} onCommit={set} />
     case 'textarea':

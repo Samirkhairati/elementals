@@ -8,6 +8,7 @@ import {
   scriptVarDecls,
   scriptNodeType,
   type AutoloadHandle,
+  type AudioApi,
   type CameraApi,
   type Facing,
   type TweenOptions,
@@ -793,6 +794,7 @@ export class ScriptHost {
         },
       },
       camera: this.cameraApi(ref, run),
+      audio: this.audioApi(),
       look: {
         get profile() {
           return lookState.profile;
@@ -909,6 +911,50 @@ export class ScriptHost {
       },
       shake: (power = 3, ms = 500) => run("shakeScreen", { power, ms }).then(() => undefined),
       fade: (mode, ms = 400) => run("fadeScreen", { mode, ms }).then(() => undefined),
+    };
+  }
+
+  /** `game.audio`: the runtime's sound (audio/GameAudio). */
+  private audioApi(): AudioApi {
+    const runtime = this.runtime;
+    const audio = () => {
+      if (!runtime.audio) this.warnOnce("audio", "[Script] game.audio: the game has no sound");
+      return runtime.audio;
+    };
+    const ms = (value: unknown, fallback: number) => Math.max(0, Number(value ?? fallback) || 0);
+    const placeOf = (from: NodeRef | TileRef | Point): Entity | Point | undefined => {
+      if (from instanceof NodeRefImpl) return from.entity ?? undefined;
+      if ("col" in from && "row" in from) return { x: (from.col + 0.5) * TILE_SIZE, y: (from.row + 0.5) * TILE_SIZE };
+      const p = from as Point;
+      return { x: Number(p.x) || 0, y: Number(p.y) || 0 };
+    };
+    return {
+      play: (sound, { from, ...options } = {}) => {
+        const place = from ? placeOf(from) : undefined;
+        const playing = audio()?.play(String(sound), { ...options, ...(place === undefined ? {} : { from: place }) });
+        return {
+          get playing() {
+            return playing?.playing ?? false;
+          },
+          done: playing?.done ?? Promise.resolve(),
+          stop: (fade = 100) => playing?.stop(ms(fade, 100)),
+        };
+      },
+      stop: (sound = "", fade) => audio()?.stop(String(sound), ms(fade, 100)),
+      music: (track, fade) => audio()?.music(track ?? "", ms(fade, 500)),
+      ambience: (sound, fade) => audio()?.ambience(sound ?? "", ms(fade, 1000)),
+      mapMusic: (fade) => audio()?.mapMusic(ms(fade, 500)),
+      jingle: (sound) => audio()?.jingle(String(sound)) ?? Promise.resolve(),
+      get currentMusic() {
+        return runtime.audio?.currentMusic || null;
+      },
+      node: (node, on) => {
+        const { entity } = node as NodeRefImpl;
+        return entity !== undefined && entity !== null && (audio()?.node(entity, on) ?? false);
+      },
+      muffle: (amount, over) => audio()?.muffle(Number(amount) || 0, ms(over, 0)),
+      volume: (group) => runtime.audio?.volume(group) ?? 0,
+      setVolume: (group, volume) => audio()?.setVolume(group, Number(volume)),
     };
   }
 

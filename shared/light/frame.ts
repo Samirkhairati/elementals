@@ -7,6 +7,7 @@ import { RAY_HEIGHT_MIN } from '../engine/light.ts';
 import type { LightProps } from '../engine/types.ts';
 import type { ShadowBox, ShadowOval, ShadowPicture } from '../engine/shadowBody.ts';
 import type { DeckShadow } from './bridgeShadow.ts';
+import { deepEqual } from '../engine/util.ts';
 import type { SunLight } from '../sun.ts';
 import type { Rect } from './mesh.ts';
 
@@ -286,6 +287,29 @@ export function crossLamp(a: Lamp | null, b: Lamp | null, t: number): Lamp | nul
 /** Whether a lamp's light (or its halo) reaches into an area; what is upright is lit up to `tallest` above its foot. */
 export const lampReaches = (l: Lamp, area: Rect, tallest: number): boolean =>
   l.x + l.radius > area.x && l.x - l.radius < area.x + area.width && l.y + l.radius > area.y && l.y - l.radius - Math.max(tallest, l.height) < area.y + area.height;
+
+/**
+ * Whether what is worked out for a frame holds for another one too, wherever in the map both look: all but the area and what is only laid
+ * over the picture at the end (the light level, ovals, and the time of mist and dust). What moves every frame is asked first.
+ */
+export function sameLight(a: LightFrame, b: LightFrame): boolean {
+  const worked = (sky: Sky | null) => sky && { ...sky, mist: sky.mist !== null, dust: sky.dust !== null };
+  return (
+    deepEqual(a.rays, b.rays) &&
+    deepEqual(a.sun, b.sun) &&
+    deepEqual(worked(a.sky), worked(b.sky)) &&
+    a.softness === b.softness &&
+    deepEqual(a.origin, b.origin) &&
+    a.ovals.length > 0 === b.ovals.length > 0 &&
+    a.level.some((v) => v < 0.998) === b.level.some((v) => v < 0.998) &&
+    deepEqual(a.lamps, b.lamps) &&
+    deepEqual(a.boxes, b.boxes) &&
+    deepEqual(a.decks ?? [], b.decks ?? []) &&
+    a.pictures.length === b.pictures.length &&
+    // (two textures look alike to deepEqual)
+    a.pictures.every((p, i) => p.texture === b.pictures[i].texture && deepEqual(p, b.pictures[i]))
+  );
+}
 
 /** Whether a frame draws anything at all. */
 export function lightsAnything(f: Pick<LightFrame, 'boxes' | 'pictures' | 'ovals' | 'decks' | 'sun' | 'sky' | 'rays' | 'lamps' | 'level'>, read = false): boolean {

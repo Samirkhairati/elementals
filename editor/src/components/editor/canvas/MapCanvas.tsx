@@ -32,6 +32,7 @@ import { KonvaEntityResize } from './konva/KonvaEntityResize'
 import { KonvaLights } from './konva/KonvaLights'
 import { KonvaTileMovement } from './konva/KonvaTileMovement'
 import { KonvaTraversal } from './konva/KonvaTraversal'
+import { KonvaSounds } from './konva/KonvaSounds'
 import { KonvaShadowBodies } from './konva/KonvaShadowBodies'
 import { useMapLight } from '@/lib/look/useMapLight'
 import { KonvaSightHandles } from './konva/KonvaSightHandles'
@@ -55,7 +56,7 @@ import { isBranch, nodeAnchor, ownLook, walk, type BranchNode, type SceneNode } 
 import { ARROW_DELTAS } from '@/lib/imageNudge'
 import { nudgePicked, pickHandle } from '@/lib/nudgeTarget'
 import { entityView, lockedNode, type SceneIndex } from '@/lib/sceneIndex'
-import type { BridgeProps, CameraProps, LightProps, ShadowBodyProps, SightProps } from '../../../../../shared/engine/types'
+import type { BridgeProps, CameraProps, LightProps, ShadowBodyProps, SightProps, SoundProps } from '../../../../../shared/engine/types'
 import { mapPixelSize } from '../../../../../shared/mapSize'
 import { contentRect } from '@/lib/canvasExtent'
 import { KonvaBoundsHandles } from './konva/KonvaBoundsHandles'
@@ -458,6 +459,14 @@ export function MapCanvas({
     [updateComponentProps, entities]
   )
 
+  // And its Sound: where it comes from and how far it is heard (KonvaSounds).
+  const soundEntity = useMemo(() => {
+    if (placingAnything || (activeTool !== 'move' && activeTool !== 'anchor') || !selectedEntityId || lockedNode(index, selectedEntityId)) return null
+    const entity = entities.find((e) => e.id === selectedEntityId)
+    return entity?.components.Sound ? entity : null
+  }, [placingAnything, activeTool, entities, selectedEntityId, index])
+  const handleSoundChange = useCallback((entityId: string, patch: Partial<SoundProps>) => updateComponentProps?.(entityId, 'Sound', patch as PropBag), [updateComponentProps])
+
   // The map's real size: pixels when it is not a whole number of tiles (the tile grid covers it).
   const mapPx = activeMap ? mapPixelSize(activeMap) : { width: 0, height: 0 }
   const mapWidthPx = mapPx.width
@@ -655,6 +664,9 @@ export function MapCanvas({
               {/* The selected Shadow Body and the selected Light with their handles (their shadows and light are drawn with the map) */}
               <KonvaShadowBodies editing={shadowBodyEntity} snapToGrid={snapToGrid} visuals={entityVisuals} onChange={handleShadowBodyChange} />
               <KonvaLights editing={lightEntity} snapToGrid={snapToGrid} visuals={entityVisuals} onChange={handleLightChange} />
+
+              {/* How far the selected Sound is heard, with its handles */}
+              <KonvaSounds editing={soundEntity} snapToGrid={snapToGrid} visuals={entityVisuals} onChange={handleSoundChange} />
 
               {/* The selected Sight's handles: range, spread, width and the eye (above everything else that can be grabbed) */}
               <KonvaSightHandles entity={sightEntity} snapToGrid={snapToGrid} onChange={handleSightChange} />

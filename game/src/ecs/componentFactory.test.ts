@@ -38,7 +38,7 @@ describe('createComponentFromData: type coverage', () => {
   it('pins the expected names', () => {
     expect([...COMPONENT_TYPE_NAMES].sort()).toEqual(
       [
-        'Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody', 'Light', 'ClimbWall', 'Bridge',
+        'Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody', 'Light', 'ClimbWall', 'Bridge', 'Sound', 'SoundZone',
         'SpriteView', 'GridMovement', 'FreeMovement', 'PlayerControl', 'CharacterAnimation', 'Interactable', 'AIWander',
       ].sort(),
     );

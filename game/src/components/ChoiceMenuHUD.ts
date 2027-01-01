@@ -2,6 +2,7 @@ import { Scene, type GameObjects, type Geom } from "phaser";
 import { dialogueBoxMetrics, moveCursor } from "./dialogueText";
 import { drawDialoguePanel, drawSelection } from "./dialoguePanel";
 import { UI_FONT } from "@/ui/font";
+import { EventBus, Events } from "@/utils/EventBus";
 
 /**
  * Choice menu shown above the dialogue box: the picked row is highlighted, keyboard (up/down + action /
@@ -62,6 +63,7 @@ export class ChoiceMenuHUD {
   public moveSelection(delta: number) {
     if (!this.isVisible) return;
     this.selected = moveCursor(this.selected, delta, this.labels.length);
+    EventBus.emit(Events.UI_CUE, "move");
     this.layout();
   }
 
@@ -88,6 +90,7 @@ export class ChoiceMenuHUD {
 
   private finish(index: number) {
     this.hide();
+    EventBus.emit(Events.UI_CUE, index < 0 ? "close" : "pick");
     this.onResult(index);
   }
 

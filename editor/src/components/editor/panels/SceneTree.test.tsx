@@ -324,6 +324,21 @@ describe('SceneTree: menus', () => {
     expect(made).toMatchObject({ type: 'entity', name: 'Sun', components: { Light: { type: 'sun' } } })
   })
 
+  it('Add Child Node › Sound makes a Node with a sound, or a zone with the Area it works in', () => {
+    const { node } = setup()
+    const add = (id: string) => {
+      menu('town')
+      fireEvent.click(item(/Add Child Node/))
+      fireEvent.click(screen.getByTestId('add-sound'))
+      fireEvent.click(screen.getByTestId(id))
+      return node('town').children.at(-1) as SceneNode
+    }
+    expect(add('add-sound-repeat')).toMatchObject({ type: 'entity', name: 'Now and then', components: { Sound: { mode: 'repeat', from: 'point' } } })
+    const zone = add('add-sound-zone')
+    expect(zone).toMatchObject({ type: 'entity', name: 'Sound Zone', components: { SoundZone: { echo: 'cave' } } })
+    expect(zone.type === 'entity' && zone.children?.map((c) => c.type)).toEqual(['area'])
+  })
+
   it('a row menu holds only what acts on nodes: no old Entity submenu, Add Sprite, Hide / Lock or y-sort entries', () => {
     setup()
     menu('trees')

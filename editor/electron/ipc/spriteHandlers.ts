@@ -2,7 +2,8 @@ import { app, ipcMain, dialog, BrowserWindow } from 'electron';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { scanImageFolder } from './imageFolder.js';
+import { AUDIO_EXTENSIONS } from './audioStore.js';
+import { scanFolder, scanImageFolder } from './imageFolder.js';
 
 /** Sprite channels that need a native dialog. The pure ones live in projectApi.ts. */
 export function registerSpriteHandlers(): void {
@@ -62,6 +63,28 @@ export function registerSpriteHandlers(): void {
       return { ...f, previewUrl };
     });
     return { success: true, files, skipped: scan.skipped, truncated: scan.truncated };
+  });
+
+  // Sounds: the same two pickers (nothing to preview by; the import dialog plays them after they are in).
+  ipcMain.handle('pick-audio-files', async (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    if (!window) return { success: false, error: 'No window found' };
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+      title: 'Select Sounds',
+      filters: [{ name: 'Sounds', extensions: [...AUDIO_EXTENSIONS] }],
+      properties: ['openFile', 'multiSelections'],
+    });
+    if (canceled || filePaths.length === 0) return { success: false, canceled: true };
+    return { success: true, files: filePaths.map((sourcePath) => ({ sourcePath, defaultName: path.parse(sourcePath).name, ext: path.extname(sourcePath).slice(1).toLowerCase(), previewUrl: '' })) };
+  });
+  ipcMain.handle('pick-audio-folder', async (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    if (!window) return { success: false, error: 'No window found' };
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, { title: 'Select a Folder of Sounds', properties: ['openDirectory'] });
+    if (canceled || filePaths.length === 0) return { success: false, canceled: true };
+    const scan = scanFolder(filePaths[0], AUDIO_EXTENSIONS);
+    if (scan.files.length === 0) return { success: false, error: `That folder has no sounds in it (${AUDIO_EXTENSIONS.join(', ')}).` };
+    return { success: true, files: scan.files.map((f) => ({ ...f, previewUrl: '' })), skipped: scan.skipped, truncated: scan.truncated };
   });
 
   // A picture that only exists in memory (pasted from the clipboard): written to a temp file so the importers can copy it.

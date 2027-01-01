@@ -832,11 +832,6 @@
                 "x": 10,
                 "y": 8
               },
-              "10,6": {
-                "tilesetId": "interior.png",
-                "x": 11,
-                "y": 8
-              },
               "8,7": {
                 "tilesetId": "interior.png",
                 "x": 9,
@@ -888,6 +883,11 @@
                 "y": 9
               },
               "11,8": {
+                "tilesetId": "interior.png",
+                "x": 3,
+                "y": 9
+              },
+              "10,6": {
                 "tilesetId": "interior.png",
                 "x": 3,
                 "y": 9
@@ -1483,6 +1483,90 @@
                 "children": [
                   {
                     "id": "45c3f49f-cc1d-408b-a326-3dc0d15c08c0:area-shape",
+                    "type": "collisionShape",
+                    "name": "",
+                    "points": [],
+                    "closed": true,
+                    "box": {
+                      "width": 32,
+                      "height": 32,
+                      "offsetX": 0,
+                      "offsetY": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "a82c85b8-372a-44da-b397-395a58a1b6fd",
+            "type": "entity",
+            "name": "To the Sound Garden",
+            "x": 320,
+            "y": 192,
+            "components": {
+              "Transform": {
+                "x": 320,
+                "y": 192,
+                "depth": 20
+              },
+              "Event": {
+                "states": [
+                  {
+                    "id": "719ecbff-0c2e-4924-9d8b-79bf54c0929a",
+                    "name": "Teleport",
+                    "conditions": [],
+                    "graph": {
+                      "nodes": [
+                        {
+                          "id": "aa95cda6-290b-43a4-a7bc-828587776ce0",
+                          "type": "onEnter",
+                          "params": {
+                            "area": "",
+                            "who": "player",
+                            "group": "",
+                            "sides": [],
+                            "blocks": true,
+                            "priority": 0
+                          },
+                          "out": {
+                            "next": "a42f920b-f0cf-4536-a230-58fe495cec65"
+                          },
+                          "x": 0,
+                          "y": 0
+                        },
+                        {
+                          "id": "a42f920b-f0cf-4536-a230-58fe495cec65",
+                          "type": "warp",
+                          "params": {
+                            "map": "demo-audio",
+                            "x": 19,
+                            "y": 12,
+                            "free": false,
+                            "facing": "down",
+                            "fade": true
+                          },
+                          "out": {},
+                          "x": 280,
+                          "y": 0
+                        }
+                      ],
+                      "frames": []
+                    },
+                    "solid": null,
+                    "appearance": {}
+                  }
+                ]
+              }
+            },
+            "children": [
+              {
+                "id": "a82c85b8-372a-44da-b397-395a58a1b6fd:area",
+                "type": "area",
+                "name": "Area",
+                "children": [
+                  {
+                    "id": "a82c85b8-372a-44da-b397-395a58a1b6fd:area-shape",
                     "type": "collisionShape",
                     "name": "",
                     "points": [],

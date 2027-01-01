@@ -5,8 +5,8 @@
 import { deckShadowArea, type DeckShadow } from './bridgeShadow.ts';
 import { CUT_MAX, shadowBoxTop, type CutBox, type ShadowBox, type ShadowCut } from '../engine/shadowBody.ts';
 import { LIGHT_HEIGHT_MAX } from '../look/schema.ts';
-import { lampReaches, lowLight, sameNode, type Lamp, type LightFrame, type LightPicture } from './frame.ts';
-import { castPlan, faceMesh, pictureTurn, solidMesh, VERTEX_FLOATS, type CastPlan, type Rect } from './mesh.ts';
+import { lampReaches, lowLight, sameLight, sameNode, type Lamp, type LightFrame, type LightPicture } from './frame.ts';
+import { castPlan, castTop, faceMesh, onGrid, pictureTurn, solidMesh, VERTEX_FLOATS, type CastPlan, type Rect } from './mesh.ts';
 import {
   BEAMS_FRAG,
   BEAM_SHRINK,
@@ -109,6 +109,9 @@ interface Prepared {
   shade: Rect;
   scale: number;
   lamps: Lamp[];
+  /** The part of the map worked out, and whether all of it was asked for. */
+  area: Rect;
+  whole: boolean;
   /** Which of the maps this frame has. */
   beams: Target | null;
   lit: Target | null;
@@ -149,13 +152,24 @@ export class LightRenderer {
     this.map = null;
   }
 
-  /** Works out the maps of a frame, into textures of its own. False when nothing in sight is lit or shaded. `whole`: the light map is wanted for all of the area, also where nothing shines (a look reads it). */
-  prepare(frame: LightFrame, whole = false): boolean {
-    const { gl } = this;
+  /**
+   * Works out the maps of a frame, into textures of its own. False when nothing in sight is lit or shaded. `whole`: the light map is wanted
+   * for all of the area, also where nothing shines (a look reads it). The maps of the last frame stay when its light was the same and they
+   * hold the area. `room`: where the view may go on to under the same light; then more than the area is worked out, so the next steps of
+   * the way find it there.
+   */
+  prepare(frame: LightFrame, whole = false, room?: Rect): boolean {
+    const { gl, prepared: last } = this;
+    const again = last !== null && last.whole === whole && sameLight(last.frame, frame);
+    if (again && stillServes(last, frame.area, this.size)) {
+      this.prepared = { ...last, frame };
+      return true;
+    }
     this.prepared = null;
     this.map = null;
-    const { area, sun, rays, sky } = frame;
-    if (area.width <= 0 || area.height <= 0) return false;
+    const { sun, rays, sky } = frame;
+    if (frame.area.width <= 0 || frame.area.height <= 0) return false;
+    const area = steadyArea(again && room ? roomier(frame.area, room, this.size) : frame.area, this.size);
     const tallest = Math.max(0, ...frame.boxes.map(shadowBoxTop), ...frame.pictures.map((p) => p.foot - p.top));
     const lamps = frame.lamps
       .filter((l) => lampReaches(l, area, tallest))
@@ -245,6 +259,7 @@ export class LightRenderer {
       bind(gl, 1, faces.texture, p.uniform('uFaces'));
       gl.uniform2f(p.uniform('uFromSize'), raw.width, raw.height);
       gl.uniform2f(p.uniform('uFacesSize'), faces.width, faces.height);
+      gl.uniform3f(p.uniform('uShade'), shade.x, shade.y, scale);
       this.draw(FULL_QUAD);
     }
 
@@ -341,7 +356,7 @@ export class LightRenderer {
       gl.disable(gl.BLEND);
     }
 
-    this.prepared = { frame, shade, scale, lamps, beams, lit, rims };
+    this.prepared = { frame, area, whole, shade, scale, lamps, beams, lit, rims };
     this.map = { texture: map.texture, rect: [shade.x, shade.y, map.width * scale, map.height * scale] };
     return true;
   }
@@ -362,7 +377,7 @@ export class LightRenderer {
     const corner = (x: number, y: number) => [...toClip(shade.x + x * width, shade.y + y * height), x * uv[0], y * uv[1]];
     const clamp = (v: number) => Math.max(0, Math.min(1, v));
     const quad = new Float32Array(
-      (frame.grounds ?? [{ x: shade.x, y: shade.y, width, height }]).flatMap((g) => {
+      (frame.grounds ?? [frame.area]).flatMap((g) => {
         const [x0, x1] = [clamp((g.x - shade.x) / width), clamp((g.x + g.width - shade.x) / width)];
         const [y0, y1] = [clamp((g.y - shade.y) / height), clamp((g.y + g.height - shade.y) / height)];
         return x1 > x0 && y1 > y0 ? [...corner(x0, y0), ...corner(x1, y0), ...corner(x0, y1), ...corner(x0, y1), ...corner(x1, y0), ...corner(x1, y1)] : [];
@@ -506,7 +521,7 @@ export class LightRenderer {
     const pictures = frame.pictures.filter((o) => o.casts && !sameNode(o.node, l.node) && near(o.left, o.right, o.foot, o.foot));
     const boxes = frame.boxes.filter((b) => b.casts && !sameNode(b.node, l.node) && near(b.left, b.right, b.back, b.front));
     if (pictures.length === 0 && boxes.length === 0) return null;
-    const top = Math.max(1, ...pictures.map((o) => o.foot - o.top), ...boxes.map(shadowBoxTop));
+    const top = castTop([...pictures.map((o) => o.foot - o.top), ...boxes.map(shadowBoxTop)]);
     const scale = Math.max(1, (2 * r) / LAMP_TEXTURE_MAX);
     const target = this.target('lampCasts', (2 * r) / scale, (2 * r) / scale);
     const region: Rect = { x: l.x - r, y: l.y - r, width: target.usedW * scale, height: target.usedH * scale };
@@ -685,6 +700,30 @@ const smoothstep = (from: number, to: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 const bright = (l: Lamp) => l.color[0] + l.color[1] + l.color[2];
+/** The places the rays are worked out for repeat after this many texels (BEAMS_FRAG: a square of 4 x 4, every second one across). */
+const RAY_GRID = { x: 4 * BEAM_SHRINK, y: 4 } as const;
+/** An area on the grid of the rays at the scale it is drawn with. */
+export function steadyArea(area: Rect, max: number): Rect {
+  for (let scale = scaleOf(area, max); ; scale++) {
+    const on = onGrid(area, RAY_GRID.x * scale, RAY_GRID.y * scale);
+    if (scaleOf(on, max) <= scale) return on;
+  }
+}
+/** Whether maps worked out for an area hold a view too, as finely as its own would be (zoomed in on a big map they would be finer). */
+export function stillServes({ area: a, scale }: { area: Rect; scale: number }, view: Rect, max: number): boolean {
+  return view.x >= a.x && view.y >= a.y && view.x + view.width <= a.x + a.width && view.y + view.height <= a.y + a.height && scale <= scaleOf(view, max);
+}
+/** An area with half its size more on every side, as far as `room` goes and a map of `max` texels holds it without getting coarser. */
+export function roomier(area: Rect, room: Rect, max: number): Rect {
+  const along = (from: number, size: number, low: number, high: number) => {
+    const more = Math.max(0, Math.min(size / 2, (max - size) / 2 - RAY_GRID.x));
+    const start = Math.min(from, Math.max(low, from - more));
+    return [start, Math.max(from + size, Math.min(high, from + size + more)) - start] as const;
+  };
+  const [x, width] = along(area.x, area.width, room.x, room.x + room.width);
+  const [y, height] = along(area.y, area.height, room.y, room.y + room.height);
+  return { x, y, width, height };
+}
 const scaleOf = (r: Rect, max: number) => Math.max(1, Math.ceil(Math.max(r.width, r.height) / max));
 
 function region(gl: WebGLRenderingContext, p: Program, r: Rect): void {

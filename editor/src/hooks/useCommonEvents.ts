@@ -4,6 +4,7 @@ import type { EventGraph, PinType } from '../../../shared/engine/types'
 import { createGraph } from '../../../shared/engine/graph'
 import { createSaveQueue, DEFAULT_SAVE_DELAY_MS, type SaveQueue } from '@/lib/saveQueue'
 import { runIpc } from '@/lib/opResult'
+import { registerFileHolder } from '@/lib/fileHolders'
 import { idFromName } from '@/hooks/useDatabase'
 
 export interface UseCommonEventsOptions {
@@ -55,7 +56,7 @@ export function useCommonEvents(options: UseCommonEventsOptions = {}): UseCommon
 
   useEffect(() => {
     let alive = true
-    void (async () => {
+    const load = async (fresh = false) => {
       const result = await runIpc(
         () => window.electronAPI?.getCommonEvents(),
         (r) => ({ events: Array.isArray(r.events) ? r.events : [] })
@@ -67,15 +68,19 @@ export function useCommonEvents(options: UseCommonEventsOptions = {}): UseCommon
         return
       }
       // Edits made before the load finished win over what was on disk.
-      const known = new Set(ref.current.map((e) => e.id))
-      ref.current = [...ref.current, ...result.events.filter((e) => !known.has(e.id))].sort((a, b) => (a.id < b.id ? -1 : 1))
+      const kept = fresh ? [] : ref.current
+      const known = new Set(kept.map((e) => e.id))
+      ref.current = [...kept, ...result.events.filter((e) => !known.has(e.id))].sort((a, b) => (a.id < b.id ? -1 : 1))
       setEvents(ref.current)
       setError(null)
-    })()
+    }
+    void load()
+    const release = registerFileHolder('common-events', { flush: () => queue.flushAll(), reload: () => load(true) })
     const flushAll = () => void queue.flushAll()
     window.addEventListener('beforeunload', flushAll)
     return () => {
       alive = false
+      release()
       window.removeEventListener('beforeunload', flushAll)
       void queue.flushAll()
     }

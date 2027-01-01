@@ -27,10 +27,12 @@ import { DEFAULT_SHADOW_BODY, SHADOW_BODY_HEIGHT_MAX, SHADOW_BODY_OFFSET_MAX, SH
 import { CLOUD_SIZE_MAX, DEFAULT_LIGHT, LIGHT_HEIGHT_PX_MAX, LIGHT_OFFSET_MAX, LIGHT_RADIUS_MAX, lightWithProfiles, RAY_COUNT_MAX, RAY_HEIGHT_MAX, RAY_HEIGHT_MIN, RAY_OFFSET_MAX, RAY_THICKNESS_MAX } from './light.ts';
 import { BRIDGE_LEVEL_MAX, CLIMB_SPEED_MAX, CLIMB_SPEED_MIN, DEFAULT_BRIDGE, DEFAULT_CLIMB_WALL, TRAVERSAL_BOX_MAX } from './traversal.ts';
 import { DEFAULT_SIGHT, SIGHT_OFFSET_MAX, SIGHT_RANGE_MAX, SIGHT_RANGE_MIN, SIGHT_SPREAD_MAX, SIGHT_WIDTH_MAX, normalizeSight } from './sight.ts';
+import { DEFAULT_SOUND, DEFAULT_SOUND_ZONE, SOUND_OFFSET_MAX, SOUND_RADIUS_MAX } from './sound.ts';
+import { ECHO_KINDS, ECHO_LABELS, SOUND_VOLUME_MAX } from '../audio.ts';
 import { coerceVarValue, isVarScope, isVarType, normalizeVarRef, opsOfType } from './variables.ts';
 import { isPluginController } from '../plugins/controllers.ts';
 
-export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody', 'Light', 'ClimbWall', 'Bridge'] as const satisfies readonly ComponentType[];
+export const COMPONENT_TYPES = ['Transform', 'Sprite', 'Collider', 'Area', 'Movement', 'Sight', 'Event', 'Script', 'Camera', 'ShadowBody', 'Light', 'ClimbWall', 'Bridge', 'Sound', 'SoundZone'] as const satisfies readonly ComponentType[];
 
 export function isComponentType(value: unknown): value is ComponentType {
   return typeof value === 'string' && (COMPONENT_TYPES as readonly string[]).includes(value);
@@ -476,6 +478,66 @@ export const COMPONENT_SCHEMAS: Record<ComponentType, ComponentSchema> = {
       { key: 'dustSpeed', label: 'Dust speed', kind: 'number', min: 0, max: 5, step: 0.1, help: 'How fast they float.' },
     ],
   },
+  Sound: {
+    type: 'Sound',
+    label: 'Sound',
+    description: 'A sound that comes from this node: louder the closer the player is, from the left or the right, muffled by walls. A campfire, a river, birds in a tree.',
+    icon: 'volume-2',
+    accent: 'pink',
+    category: 'behavior',
+    singleton: true,
+    defaultProps: { ...DEFAULT_SOUND },
+    fields: [
+      { key: 'sound', label: 'Sound', kind: 'sound', help: 'A sound of Database › Audio. One recorded in mono is best: its direction is clear.' },
+      { key: 'playing', label: 'Plays by itself', kind: 'boolean', help: 'Off: it is silent until an event (Node Sound) or a script starts it.' },
+      {
+        key: 'mode',
+        label: 'Plays',
+        kind: 'select',
+        options: [
+          { label: 'Endless', value: 'loop' },
+          { label: 'Repeats', value: 'repeat' },
+          { label: 'Once', value: 'once' },
+        ],
+        help: 'Endless: it loops (a campfire). Repeats: with a pause after each time (a bird). Once: when the map is entered, or each time it is started.',
+      },
+      { key: 'wait', label: 'Pause', kind: 'number', unit: 's', min: 0, max: 600, step: 0.5, help: 'How long it is quiet before it plays again.', visibleWhen: { key: 'mode', in: ['repeat'] } },
+      { key: 'waitVary', label: 'Up to more', kind: 'number', unit: 's', min: 0, max: 600, step: 0.5, help: 'At random up to this much longer, so it does not sound like a clock.', visibleWhen: { key: 'mode', in: ['repeat'] } },
+      { key: 'volume', label: 'Volume', kind: 'number', min: 0, max: SOUND_VOLUME_MAX, step: 0.05, help: "Times the sound's own volume (Database › Audio)." },
+      {
+        key: 'from',
+        label: 'Comes from',
+        kind: 'select',
+        options: [
+          { label: 'A point', value: 'point' },
+          { label: 'Its Areas', value: 'area' },
+        ],
+        help: 'A point: one spot (a fire). The Areas: everywhere in them (a river, a crowd): full volume inside, then fading from their nearest edge. Paint them with Add Child Node › Area.',
+      },
+      { key: 'inner', label: 'Full within', kind: 'number', unit: 'tiles', min: 0, max: SOUND_RADIUS_MAX, step: 0.25, help: 'Up to this far away it is at full volume. With the node selected, drag the inner circle on the map.' },
+      { key: 'outer', label: 'Heard within', kind: 'number', unit: 'tiles', min: 0.5, max: SOUND_RADIUS_MAX, step: 0.25, help: 'Further away than this it is silent. Drag the outer circle on the map.' },
+      { key: 'walls', label: 'Muffled by walls', kind: 'boolean', help: "The map's collision between it and the player takes away its high tones and some volume. Off: walls do not matter (thunder, a bell tower)." },
+      { key: 'offsetX', label: 'Point X', kind: 'number', unit: 'px', min: -SOUND_OFFSET_MAX, max: SOUND_OFFSET_MAX, step: 1, help: "Where it comes from, in pixels from the node's anchor.", visibleWhen: { key: 'from', in: ['point'] } },
+      { key: 'offsetY', label: 'Point Y', kind: 'number', unit: 'px', min: -SOUND_OFFSET_MAX, max: SOUND_OFFSET_MAX, step: 1, help: 'Up is negative.', visibleWhen: { key: 'from', in: ['point'] } },
+    ],
+  },
+  SoundZone: {
+    type: 'SoundZone',
+    label: 'Sound Zone',
+    description: "How it sounds while the player is in this node's Areas: echo, muffled as under water, music or ambience of its own.",
+    icon: 'audio-lines',
+    accent: 'pink',
+    category: 'behavior',
+    singleton: true,
+    defaultProps: { ...DEFAULT_SOUND_ZONE },
+    fields: [
+      { key: 'echo', label: 'Echo', kind: 'select', options: ECHO_KINDS.map((value) => ({ value, label: ECHO_LABELS[value] })), help: 'Sounds and voices ring after, as in a room, a hall or a cave. Music stays as it is.' },
+      { key: 'echoAmount', label: 'Echo amount', kind: 'number', min: 0, max: 1, step: 0.05, help: 'How loud the echo is.', visibleWhen: { key: 'echo', in: ['room', 'hall', 'cave'] } },
+      { key: 'muffle', label: 'Muffled', kind: 'number', min: 0, max: 1, step: 0.05, help: 'Takes the high tones out of everything, music too: 1 is under water.' },
+      { key: 'music', label: 'Music', kind: 'sound', placeholder: "The map's", help: "Plays instead of the map's music while the player is here. None: the map's goes on." },
+      { key: 'ambience', label: 'Ambience', kind: 'sound', placeholder: "The map's", help: "Plays instead of the map's ambience while the player is here. None: the map's goes on." },
+    ],
+  },
   Event: {
     type: 'Event',
     label: 'Event',
@@ -694,6 +756,8 @@ export function normalizeProps(type: ComponentType, props: unknown): ComponentPr
     out.profiles = profiles;
   }
   if (type === 'Collider' || type === 'Area') Object.assign(out, colliderShape(input));
+  // A sound is never silent closer than where it is at full volume.
+  if (type === 'Sound') out.outer = Math.max(out.outer as number, out.inner as number);
   // A Patrol path is a list of tile points (no schema field: the Movement card edits it).
   if (type === 'Movement') {
     out.path = cleanPath(input.path);

@@ -1,3 +1,4 @@
+import { SoundPicker } from '@/components/editor/audio/SoundPicker'
 import { useGameSettings } from '@/hooks/useGameSettings'
 import { EdButton, Field, NumberField, Section, Toggle } from '@/components/editor/ui/controls'
 import { Select } from '@/components/editor/ui/fields'
@@ -95,11 +96,12 @@ export function SettingRow({ field, value, onChange }: { field: SettingField; va
   )
 }
 
-/** A scene, a script (with the field's hook only) or a time profile of the project, or None. */
+/** A scene, a script (with the field's hook only), a time profile or a sound of the project, or None. */
 function PickSettingSelect({ id, field, value, onChange }: { id: string; field: PickSetting; value: string; onChange: (value: string) => void }) {
   const scenes = useSceneLibrary()
   const scripts = useScriptProject()
   const looks = useLookLibrary()
+  if (field.pick === 'sound') return <SoundPicker id={id} label={field.label} value={value} onChange={onChange} clearLabel={field.none ?? 'None'} />
   const options = pickSettingOptions(field, value, { scenes: scenes.entries, scripts: scripts.info, lookProfiles: looks.file.profiles })
   return <Select id={id} aria-label={field.label} value={value} options={options} onChange={onChange} />
 }

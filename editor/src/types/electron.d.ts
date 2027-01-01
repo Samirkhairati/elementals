@@ -4,6 +4,14 @@ import type { CharacterInfo, GraphicInfo } from '../../../shared/engine/graphics
 import type { GameDatabase } from '../../../shared/engine/types';
 import type { MapData } from './editor';
 
+/** One file of project/audio; a sound may have several, one per format. */
+export interface AudioFileInfo {
+  id: string;
+  ext: string;
+  bytes: number;
+  mtimeMs: number;
+}
+
 /** Result of every project-data call: `success: false` carries a readable `error`. */
 type IpcFailure = { success: false; error: string; canceled?: boolean };
 
@@ -61,6 +69,21 @@ interface ElectronAPI {
   pickImageFiles: () => Promise<({ success: true; files: { sourcePath: string; defaultName: string; ext?: 'png' | 'gif'; previewUrl: string }[] }) | IpcFailure>;
   /** Native folder picker: every PNG below the chosen folder (nested folders included), each with its folder (`Trees/oak`, starting at the chosen one). */
   pickImageFolder: () => Promise<({ success: true; files: { sourcePath: string; dir: string; defaultName: string; ext: 'png' | 'gif'; previewUrl: string }[]; skipped: number; truncated: boolean }) | IpcFailure>;
+  /** project/audio: its files and folders, and project/audio.json as stored (null = none yet). */
+  getAudio: () => Promise<({ success: true; files: AudioFileInfo[]; folders: string[]; settings: unknown | null; warnings: { file: string; error: string }[] }) | IpcFailure>;
+  readAudio: (id: string, ext?: string) => Promise<({ success: true; base64: string; mime: string }) | IpcFailure>;
+  importAudio: (sourcePath: string, id: string) => Promise<({ success: true; id: string }) | IpcFailure>;
+  /** Another file in a sound's place; its name stays. */
+  replaceAudio: (sourcePath: string, id: string) => Promise<({ success: true; id: string }) | IpcFailure>;
+  renameAudio: (id: string, newId: string) => Promise<({ success: true; id: string }) | IpcFailure>;
+  deleteAudio: (id: string) => Promise<({ success: true }) | IpcFailure>;
+  createAudioFolder: (parentId: string | null, name: string) => Promise<({ success: true; folderId: string }) | IpcFailure>;
+  renameAudioFolder: (folderId: string, newName: string) => Promise<({ success: true; folderId: string }) | IpcFailure>;
+  moveAudioFolder: (folderId: string, newParentId: string | null) => Promise<({ success: true; folderId: string }) | IpcFailure>;
+  deleteAudioFolder: (folderId: string) => Promise<({ success: true }) | IpcFailure>;
+  saveAudioSettings: (settings: unknown) => Promise<({ success: true; settings: unknown }) | IpcFailure>;
+  pickAudioFiles: () => Promise<({ success: true; files: { sourcePath: string; defaultName: string; ext: string; previewUrl: string }[] }) | IpcFailure>;
+  pickAudioFolder: () => Promise<({ success: true; files: { sourcePath: string; dir: string; defaultName: string; ext: string; previewUrl: string }[]; skipped: number; truncated: boolean }) | IpcFailure>;
   /** Writes a picture that only exists in memory (pasted) to a temp file and returns its path, so it can be imported. */
   stageImage: (name: string, bytes: Uint8Array) => Promise<({ success: true; sourcePath: string }) | IpcFailure>;
   pickSpriteFile: () => Promise<({ success: true; sourcePath: string; defaultName: string }) | IpcFailure>;

@@ -40,6 +40,7 @@ import {
 import { sceneIndex } from '@/lib/sceneIndex'
 import { pruneSelection, type SelectMode } from '@/lib/sceneSelection'
 import { collisionLayerLike, entityFromGroup, insertNode, isBranch, isLayerNode, locate, nodeAnchor, updateNode, type CollisionShapeNode, type SceneNode } from '../../../../shared/sceneTree'
+import { entityWithComponents } from '../../../../shared/sceneEntity'
 import { getCanvasViewRect } from '@/lib/look/lookView'
 import type { CellSize } from '../../../../shared/cellKeys'
 import { layerForCellSize, withCellSize } from '@/lib/cellSizeLayers'
@@ -224,7 +225,11 @@ export function useLayerManager(tree: SceneTreeApi) {
           if (made0.type === 'tile') made0 = withCellSize(made0, cellSize)
           // A new Node gets an anchor: its parent's, else the middle of the map view (on a tile anchor), so it is on screen.
           if (made0.type === 'group' || made0.type === 'pluginNode') made0 = { ...made0, ...newNodeAnchor(parent) }
-          if (made0.type === 'group' && components) made0 = entityFromGroup(made0, components)
+          if (made0.type === 'group' && components) {
+            // An Area it starts with becomes its child node.
+            const entity = entityFromGroup(made0)
+            made0 = entityWithComponents(entity, { ...entity.components, ...components })
+          }
           const result = addNode(prev, made0, anchor)
           if (!result.node) return prev
           made = result.node.id

@@ -43,6 +43,7 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   Lightbulb,
+  Volume2,
   Lock,
   Pentagon,
   Pencil,
@@ -92,6 +93,7 @@ import type { PropBag } from '@/types/editor'
 import { createDefaultComponent } from '../../../../../shared/engine/components'
 import { LIGHT_NODES } from '../../../../../shared/engine/light'
 import { TRAVERSAL_NODES } from '../../../../../shared/engine/traversal'
+import { SOUND_NODES, type SoundNode } from '../../../../../shared/engine/sound'
 import { CellSizeBadge } from '../ui/cellSize'
 import { nodeInfoOf } from '../../../../../shared/nodeTypes'
 import { pluginLayerTypes } from '../../../../../shared/plugins/layers'
@@ -565,6 +567,15 @@ const NOT_OFFERED: readonly SceneNodeType[] = ['objects', 'entity', 'terrain']
  * parent already has one of it (one Look, one sprite per Node, one terrain per map...). A pick
  * makes it; where a Node may go, the project's prefabs are offered next to it.
  */
+/** What a ready-made sound node carries: its sound or zone, and the Area it works in. */
+function soundNodeComponents({ type, props, area }: SoundNode): Record<string, PropBag> {
+  const size = (area ?? 0) * 32
+  return {
+    [type]: createDefaultComponent(type, props) as unknown as PropBag,
+    ...(area ? { Area: { ...createDefaultComponent('Area'), width: size, height: size } as unknown as PropBag } : {}),
+  }
+}
+
 function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { parentPath: readonly SceneNode[]; nodes: readonly SceneNode[]; onPick: (type: SceneNodeType, options?: NewNodeOptions) => void; onPrefab: (prefab: NodePrefab) => void; onManage: () => void }) {
   const bindings = useBindings()
   const prefabs = useSceneLibrary().prefabs
@@ -659,6 +670,22 @@ function AddNodeItems({ parentPath, nodes, onPick, onPrefab, onManage }: { paren
                 {label}
               </ContextMenuItem>
             ))}
+          {category === 'scene' && types.includes('group') && (
+            <ContextMenuSub>
+              <ContextMenuSubTrigger data-testid="add-sound">
+                <Volume2 className="text-pink-400" />
+                Sound
+              </ContextMenuSubTrigger>
+              <ContextMenuSubContent>
+                {SOUND_NODES.map((made) => (
+                  <ContextMenuItem key={made.id} title={made.help} onClick={() => onPick('group', { label: made.label, components: soundNodeComponents(made) })} data-testid={`add-sound-${made.id}`}>
+                    <NamedIcon name={made.icon} className="text-muted-foreground" />
+                    {made.label}
+                  </ContextMenuItem>
+                ))}
+              </ContextMenuSubContent>
+            </ContextMenuSub>
+          )}
           {category === 'scene' && types.includes('group') && (
             <ContextMenuSub>
               <ContextMenuSubTrigger data-testid="add-prefab">

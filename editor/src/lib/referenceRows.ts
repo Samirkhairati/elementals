@@ -9,7 +9,7 @@ export interface ReferenceRow {
   name: string
   /** Where exactly: "State 2 › Change Sprite node", "sheet walk". */
   detail: string
-  kind: 'tiles' | 'pictures' | 'entity' | 'sprite' | 'builtin'
+  kind: 'tiles' | 'pictures' | 'entity' | 'sprite' | 'builtin' | 'settings' | 'commonEvent'
   /** How many times (several sprites of one Node, things with the same name). */
   count: number
   /** What a click opens: the map's (or scene's) file, the sprite's id. */
@@ -26,7 +26,7 @@ export interface ReferenceGroup {
 
 export interface ReferenceRows {
   groups: ReferenceGroup[]
-  /** Sprites and built-in scenes: in no map. */
+  /** Sprites, common events, the game settings and built-in scenes: in no map. */
   others: ReferenceRow[]
 }
 
@@ -69,7 +69,11 @@ export function referenceRows(refs: readonly Reference[]): ReferenceRows {
         id: s.mapFile,
       })
     } else {
-      add(others, s.table === 'character' ? { name: parts[0], detail: parts.slice(1).join(' › '), kind: 'sprite', id: s.id } : { name: s.id, detail: parts.slice(1).join(' › '), kind: 'builtin' })
+      const detail = parts.slice(1).join(' › ')
+      if (s.table === 'character') add(others, { name: parts[0], detail, kind: 'sprite', id: s.id })
+      else if (s.id === 'settings') add(others, { name: parts[0], detail, kind: 'settings', id: s.id })
+      else if (s.id.startsWith('common:')) add(others, { name: parts[0], detail, kind: 'commonEvent', id: s.id })
+      else add(others, { name: s.id, detail, kind: 'builtin' })
     }
   }
   // maps first, then scenes; a map's rows stay in the order of its Scene panel
@@ -99,6 +103,8 @@ export function referenceSummary({ groups, others }: ReferenceRows): string {
     ...count(groups.filter((g) => g.kind === 'map').length, 'map'),
     ...count(groups.filter((g) => g.kind === 'scene').length, 'scene'),
     ...count(ids('sprite'), 'sprite'),
+    ...count(ids('commonEvent'), 'common event'),
+    ...(ids('settings') > 0 ? ['the game settings'] : []),
     ...count(ids('builtin'), 'built-in scene'),
   ].join(', ')
 }

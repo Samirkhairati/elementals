@@ -14,6 +14,7 @@ import { ScriptComponent } from "./components/ScriptComponent";
 import { CameraComponent } from "./components/CameraComponent";
 import { LightComponent } from "./components/LightComponent";
 import { BridgeComponent, ClimbWallComponent } from "./components/BridgeComponent";
+import { SoundComponent, SoundZoneComponent } from "./components/SoundComponent";
 import { ShadowBodyComponent } from "./components/ShadowBodyComponent";
 import { expandMovement } from "./expand";
 import { spriteRegistry } from "@/data/spriteRegistry";
@@ -45,6 +46,8 @@ export interface ComponentTypeMap {
   Light: LightComponent;
   ClimbWall: ClimbWallComponent;
   Bridge: BridgeComponent;
+  Sound: SoundComponent;
+  SoundZone: SoundZoneComponent;
   // Legacy names (schemaVersion 1); maps are migrated before they get here.
   SpriteView: SpriteComponent;
   GridMovement: GridMovementComponent;
@@ -147,6 +150,8 @@ const FACTORIES: { [K in ComponentTypeName]: Factory<ComponentTypeMap[K]> } = {
   Light: (d) => new LightComponent(normalizeProps("Light", d)),
   ClimbWall: (d) => new ClimbWallComponent(normalizeProps("ClimbWall", d)),
   Bridge: (d) => new BridgeComponent(normalizeProps("Bridge", d)),
+  Sound: (d) => new SoundComponent(normalizeProps("Sound", d)),
+  SoundZone: (d) => new SoundZoneComponent(normalizeProps("SoundZone", d)),
 
   SpriteView: (d) => {
     const texture = str(d, "texture");

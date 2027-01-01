@@ -15,23 +15,14 @@ import { groupsInTree } from '@/lib/sceneOps'
 import { terrainKindNames } from '../../../../../shared/terrain'
 import { usePluginProject } from '@/plugins/pluginProject'
 import { scriptIds as allScriptIds, useScriptProject } from '@/scripts/scriptProject'
+import { knownSoundIds, useAudioProject } from '@/lib/audioProject'
+import { groundValues } from '@/lib/groundKinds'
 import type { VarDecl } from '../../../../../shared/engine/variables'
 import { walk } from '../../../../../shared/sceneTree'
 import { mapSceneMapId } from '../../../../../shared/mapScene'
 import { sceneAsMap } from '@/lib/sceneDocument'
 import { useGameInputMap, useGamePlayerScene } from '@/lib/gameView'
 import { playerComponentsOf } from '../../../../../shared/playerScene'
-
-/** The values the tilesets' tiles (and their alternatives) give the `ground` custom data layer. */
-function groundValues(tilesets: readonly TilesetData[] | undefined): string[] {
-  const out = new Set<string>()
-  for (const ts of tilesets ?? []) {
-    for (const t of Object.values(ts.tiles ?? {})) {
-      for (const d of [t.data, ...(t.alternatives ?? []).map((a) => a.data)]) if (typeof d?.ground === 'string' && d.ground) out.add(d.ground)
-    }
-  }
-  return [...out]
-}
 
 export interface EventEnv {
   /** Editor id of the entity that owns the event ("this event"). */
@@ -104,6 +95,8 @@ export interface EventEnv {
   plugins?: { enabled: readonly string[]; records: Record<string, readonly { id: string; name: string }[]> }
   /** Ids of the project's scripts: a script graph node or condition of a script that is gone is reported (`missing-script`). Without it nothing about scripts is checked. */
   scriptIds?: readonly string[]
+  /** The project's sounds (Database › Audio); undefined = not read yet, nothing is flagged missing. */
+  soundIds?: readonly string[]
   /** The script of each entity's Script component by editor id (Call Script offers that script's methods). */
   entityScripts?: Record<string, string>
   /** The methods of each script whose details are known, and the autoloads: Call Script's method and values are checked against them. */
@@ -182,6 +175,7 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
   const { project, records } = usePluginProject()
   const scripts = useScriptProject()
   const sceneLibrary = useSceneLibrary()
+  const soundIds = knownSoundIds(useAudioProject())
   const playerSceneId = useGamePlayerScene()
   const inputMap = useGameInputMap()
   const inputActions = useMemo(() => inputMap?.map((a) => a.name), [inputMap])
@@ -272,8 +266,9 @@ function ContextBackedEnv({ entityId, children }: { entityId: string; children: 
       plugins: { enabled: project.enabled, records },
       scriptIds,
       scriptCalls,
+      ...(soundIds ? { soundIds } : {}),
       entityScripts: Object.fromEntries(c.entities.flatMap((e) => (typeof e.components.Script?.script === 'string' && e.components.Script.script ? [[e.id, e.components.Script.script as string]] : []))),
     }
-  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info, sceneList, mapScenes, playerComponents, inputActions])
+  }, [entityId, c, project.enabled, records, scriptIds, scriptCalls, scriptSignalNames, scripts.info, sceneList, mapScenes, playerComponents, inputActions, soundIds])
   return <EventEnvContext.Provider value={env}>{children}</EventEnvContext.Provider>
 }

@@ -250,7 +250,7 @@ export function buildSummaryContext(env: Pick<EventEnv, 'switches' | 'variables'
 }
 
 type ValidationEnv = Pick<EventEnv, 'switches' | 'variables' | 'maps' | 'sprites' | 'entities'> &
-  Partial<Pick<EventEnv, 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId' | 'plugins' | 'areas' | 'hasArea' | 'hasSight' | 'scriptIds' | 'scriptCalls' | 'entityScripts' | 'playerComponents' | 'inputActions'>>
+  Partial<Pick<EventEnv, 'stages' | 'commonEvents' | 'characterClips' | 'entityCharacters' | 'entityId' | 'plugins' | 'areas' | 'hasArea' | 'hasSight' | 'scriptIds' | 'scriptCalls' | 'entityScripts' | 'playerComponents' | 'inputActions' | 'soundIds'>>
 
 /** `states`: the states of the event being checked; their appearances are sprites `self` can show. */
 export function buildValidationContext(env: ValidationEnv, states: readonly EventState[] = []): ValidationContext {
@@ -278,6 +278,8 @@ export function buildValidationContext(env: ValidationEnv, states: readonly Even
     mapIds: env.maps.map((m) => m.id),
     mapSizes: Object.fromEntries(env.maps.filter((m) => m.width && m.height).map((m) => [m.id, { width: m.width as number, height: m.height as number }])),
     spriteIds: env.sprites.map((s) => s.id),
+    // Without a list (tests, before they were read) sounds are not checked.
+    ...(env.soundIds ? { soundIds: env.soundIds } : {}),
     entityIds: env.entities.map((e) => e.id),
     ...(env.entities.some((e) => e.components)
       ? { entityComponents: Object.fromEntries(env.entities.map((e) => [e.id, e.components ?? []])), ...(env.entityId ? { ownerId: env.entityId } : {}) }

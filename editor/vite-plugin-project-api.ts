@@ -10,7 +10,7 @@
  *  - Requests must be POST + `Content-Type: application/json` (cross-origin pages cannot send that without a
  *    CORS preflight, which is never answered), carry a loopback `Host`, and any `Origin` must equal the Host.
  *  - All paths go through the stores (`resolveInside`): traversal, absolute paths and symlink escapes are refused.
- *  - Imports (`import-tileset`, `import-graphic`) may only read files this harness staged itself
+ *  - Imports (`import-tileset`, `import-graphic`, `import-audio`, ...) may only read files this harness staged itself
  *    (`stage-upload`), never arbitrary paths on disk.
  */
 import crypto from 'node:crypto';
@@ -19,6 +19,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import type { Plugin } from 'vite';
+import { AUDIO_EXTENSIONS } from './electron/ipc/audioStore';
 import { createProjectChannels, type ChannelFn } from './electron/ipc/projectApi';
 import { isWithin } from './electron/ipc/pathSafety';
 import { errorMessage } from './electron/ipc/result';
@@ -83,6 +84,7 @@ function safeUploadName(name: unknown): string {
   const base = typeof name === 'string' ? path.basename(name.replace(/\\/g, '/')) : '';
   const clean = base.replace(/[^A-Za-z0-9._ -]/g, '_').replace(/^\.+/, '');
   const lower = clean.toLowerCase();
+  if (AUDIO_EXTENSIONS.some((ext) => lower.endsWith(`.${ext}`) && clean.length > ext.length + 1)) return clean.slice(-120);
   if (lower.endsWith('.gif') && clean.length > 4) return clean.slice(0, 120);
   return lower.endsWith('.png') && clean.length > 4 ? clean.slice(0, 120) : 'upload.png';
 }
@@ -124,6 +126,8 @@ export function createApiHandler(options: ApiHandlerOptions): ApiHandler {
     'import-tileset': guarded(projectChannels['import-tileset']),
     'import-graphic': guarded(projectChannels['import-graphic']),
     'replace-graphic': guarded(projectChannels['replace-graphic']),
+    'import-audio': guarded(projectChannels['import-audio']),
+    'replace-audio': guarded(projectChannels['replace-audio']),
     // The browser has no save dialog: hand the JSON back and let the page download it.
     'export-map': (jsonData: unknown, defaultName: unknown) =>
       typeof jsonData === 'string'

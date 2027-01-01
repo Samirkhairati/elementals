@@ -44,6 +44,18 @@ export interface MenuChoice extends MenuItemBase {
   set(value: string): void;
 }
 
+/** A number on a bar, stepped with left / right or dragged. */
+export interface MenuSlider extends MenuItemBase {
+  kind: "slider";
+  min: number;
+  max: number;
+  step: number;
+  get(): number;
+  set(value: number): void;
+  /** What the row says for a value ("80 %"). */
+  text(value: number): string;
+}
+
 /** A title over the items that follow it; never selected. */
 export interface MenuHeading {
   kind: "heading";
@@ -51,7 +63,7 @@ export interface MenuHeading {
   label: string;
 }
 
-export type MenuEntry = MenuAction | MenuToggle | MenuChoice;
+export type MenuEntry = MenuAction | MenuToggle | MenuChoice | MenuSlider;
 export type MenuItem = MenuEntry | MenuHeading;
 
 export interface MenuPage {

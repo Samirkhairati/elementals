@@ -31,6 +31,7 @@ import { BODY_RGB } from '@/hooks/editor/canvas/canvasView'
 import {
   EVENT_RGB,
   LIGHT_RGB,
+  SOUND_RGB,
   MOVE_RGB,
   drawAnchorCross,
   drawBadge,
@@ -141,6 +142,8 @@ interface EntityInfo {
   spriteHidden: boolean
   /** The mark of a Node with a Light. */
   lightIcon: 'sun' | 'lightbulb' | null
+  /** The mark of a Node with a Sound or a Sound Zone. */
+  soundIcon: 'volume-2' | 'audio-lines' | null
   /** `r,g,b` of the area outline (the entity's Tag colour). */
   rgb: string
 }
@@ -172,6 +175,7 @@ function buildInfo(entity: EntityData, assets: Record<string, SpriteAssetInfo>):
     facing: sum.facing,
     spriteHidden: sum.spriteHidden,
     lightIcon: entity.components.Light ? (entity.components.Light.type === 'sun' ? 'sun' : 'lightbulb') : null,
+    soundIcon: entity.components.Sound ? 'volume-2' : entity.components.SoundZone ? 'audio-lines' : null,
     rgb: BODY_RGB,
   }
 }
@@ -500,15 +504,16 @@ export const KonvaEntities = React.memo(function KonvaEntities({
             drawAnchorCross(ctx, ax, ay, s, true)
           }
 
-          // 4) badges (light and event for everyone, movement for the selected entity)
-          if ((view.badges || view.lightNodes) && s >= 0.5) {
+          // 4) badges (light, sound and event for everyone, movement for the selected entity)
+          if ((view.badges || view.lightNodes || view.soundNodes) && s >= 0.5) {
             for (let i = 0; i < infos.length; i++) {
               const info = infos[i]
               const isSel = info.id === selectedEntityId
               const showEvent = view.badges && info.hasEvent
               const lightIcon = view.lightNodes ? info.lightIcon : null
+              const soundIcon = view.soundNodes ? info.soundIcon : null
               const showMove = view.badges && isSel && info.controller !== null && info.controller !== 'none'
-              if (!showEvent && !lightIcon && !showMove) continue
+              if (!showEvent && !lightIcon && !soundIcon && !showMove) continue
               const { x: ax, y: ay } = drawnAnchor(v, info.id, info.entity.x, info.entity.y)
               const b = info.bounds
               if (ax + b.x + b.w < left || ax + b.x > right || ay + b.y + b.h < top || ay + b.y > bottom) continue
@@ -520,6 +525,10 @@ export const KonvaEntities = React.memo(function KonvaEntities({
               }
               if (lightIcon) {
                 drawBadge(ctx, lightIcon, bx, by, s, LIGHT_RGB)
+                bx -= 19 / s
+              }
+              if (soundIcon) {
+                drawBadge(ctx, soundIcon, bx, by, s, SOUND_RGB)
                 bx -= 19 / s
               }
               if (showMove) drawBadge(ctx, 'footprints', bx, by, s, MOVE_RGB)

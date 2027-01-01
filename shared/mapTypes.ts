@@ -2,6 +2,7 @@
 // No runtime code lives here so it can be imported with `import type` everywhere.
 
 import type { SunOverride } from './script/types.ts'
+import type { MapAudio } from './audio.ts'
 import type { EngineEntity } from './engine/types.ts'
 import type { VarDecl } from './engine/variables.ts'
 import type { CollisionShape, ShapePoint } from './collisionShapes.ts'
@@ -121,7 +122,7 @@ export interface EditorMap {
   pixelWidth?: number
   pixelHeight?: number
   /** Per-map settings for the game. */
-  settings?: { playerZ?: number; sun?: SunOverride }
+  settings?: { playerZ?: number; sun?: SunOverride; audio?: MapAudio }
   /** Schema 12 and older: the look of the whole map, now a Look at the top of `nodes` (sceneTree.ts `withMapLook`). */
   look?: LookSet
   /** The map's variables (Map scope, docs/scenes-and-scripting-plan.md "Variables"): name, type, initial value. */
@@ -218,7 +219,7 @@ export interface TiledLayer {
 }
 
 export interface TiledMap {
-  /** Map properties: `pixelWidth` / `pixelHeight` (a map that is not whole tiles) and `playerZ`, `sun` (map settings; the map's own light as JSON). */
+  /** Map properties: `pixelWidth` / `pixelHeight` (a map that is not whole tiles) and `playerZ`, `sun`, `audio` (map settings; the map's own light, music and ambience as JSON). */
   properties?: TiledProperty[]
   compressionlevel: number
   height: number

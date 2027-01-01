@@ -9,7 +9,7 @@ import { useStableCallback } from '@/hooks/useStableCallback'
 import { EdButton, InfoTip } from '../ui/controls'
 import { ConfirmFooter } from '../dialogs/ConfirmParts'
 import { ImageThumb } from './browse'
-import { acceptable, dropCandidates, looseFiles, pickCandidates, type Candidate, type ImageKind } from './importFlow'
+import { acceptable, dropCandidates, looseFiles, pickCandidates, type Candidate } from './importFlow'
 
 interface Props {
   id: string
@@ -42,7 +42,7 @@ function ReplaceBody({ id, current, onReplace, onClose }: Props) {
   const [busy, setBusy] = useState(false)
   const [over, setOver] = useState(false)
   // A GIF is replaced by a GIF, a PNG by a PNG (the id keeps its extension).
-  const kind: ImageKind = /\.gif$/i.test(id) ? 'gif' : 'png'
+  const kind = /\.gif$/i.test(id) ? 'gif' : 'png'
   const pickedRef = useRef(picked)
   pickedRef.current = picked
 
