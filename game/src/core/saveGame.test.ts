@@ -77,6 +77,16 @@ describe("GameSaves", () => {
     expect(f.entered).toEqual([["town", { x: 80, y: 96, facing: "left" }]]);
   });
 
+  it("a saved game without plugin parts is handed on too, so the last game's are forgotten", async () => {
+    const f = fakeParts();
+    const saves = new GameSaves(f.parts, memorySaveStore());
+    f.plugins.state = undefined;
+    f.plugins.loaded = "untouched";
+    await saves.save("main");
+    expect(await saves.load("main")).toBe(true);
+    expect(f.plugins.loaded).toBeNull();
+  });
+
   it("an empty slot, a map the game no longer has, or no map yet: nothing happens", async () => {
     const f = fakeParts();
     const store = memorySaveStore();
@@ -145,6 +155,14 @@ describe("scripts in saved games", () => {
     rig.add({ id: "ghost", sprite: false, collider: false, script: { script: "t/kept", props: {} } });
     await rig.frames(1);
     expect(entered[1]).toEqual({ n: 0, added: true });
+  });
+
+  it("the state of a plugin's autoload that is not running is kept for the next save; a deleted project autoload's is not", () => {
+    rig = makeScriptRig({ scripts: { "t/kept": defineScript({ persist: true, state: () => ({ n: 0 }) }) }, autoloads: [{ name: "keeper", script: "t/kept" }] });
+    rig.host.loadState({ autoloads: { keeper: { n: 9 }, "weather.clock": { hour: 7 }, deleted: { n: 1 } }, nodes: {} });
+    expect(rig.host.saveState().autoloads).toEqual({ keeper: { n: 9 }, "weather.clock": { hour: 7 } });
+    rig.host.loadState({ autoloads: {}, nodes: {} });
+    expect(rig.host.saveState().autoloads).toEqual({ keeper: { n: 9 } });
   });
 
   it("Save Game / Load Game commands and game.save / game.load go through the save service", async () => {

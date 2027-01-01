@@ -186,6 +186,27 @@ describe('PluginHost', () => {
     expect(value).toBe(1);
   });
 
+  it('keeps the saved state of plugins that are not running and writes it back, until another game is loaded', () => {
+    let value = 1;
+    const base: GamePlugin = { id: 'base', activate: () => ({ save: () => ({ value }), load: (s) => void (value = (s as { value: number }).value) }) };
+    const extra = { version: '1.9.0', state: { party: ['a'] } };
+    start(['base'], [base]);
+    host!.load({ base: { version: '1.0.0', state: { value: 2 } }, extra });
+    value = 3;
+    expect(host!.save()).toEqual({ base: { version: '1.0.0', state: { value: 3 } }, extra });
+    const saved = JSON.parse(JSON.stringify(host!.save()));
+    host!.load(null); // a saved game without plugin parts: nothing of the last one goes into it
+    expect(host!.save()).toEqual({ base: { version: '1.0.0', state: { value: 3 } } });
+    host!.destroy();
+
+    // switched on again: the plugin gets its state back
+    let party: unknown = null;
+    start(['base', 'extra'], [base, { id: 'extra', activate: () => ({ save: () => ({ party }), load: (s) => void (party = (s as { party: unknown }).party) }) }]);
+    host!.load(saved);
+    expect(party).toEqual(['a']);
+    expect(host!.save().extra).toEqual({ version: '2.0.0', state: { party: ['a'] } });
+  });
+
   it('reaches the scripts only through its own declared hooks, once they are connected; gives scripts its scriptApi', async () => {
     let ctx: GamePluginContext | null = null;
     const api = { hello: () => 'hi' };

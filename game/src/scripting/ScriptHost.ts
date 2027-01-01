@@ -59,6 +59,7 @@ import { jsonClone, slotName, type ScriptsSave } from "@/core/saveGame";
 import type { AutoloadEntry } from "./data";
 import { scriptErrors, scriptLogs, type ScriptErrors, type ScriptLogs } from "./errors";
 import { scriptTimings, type ScriptTimings } from "./timings";
+import { pluginOfName } from "@shared/plugins/registry.ts";
 import type { GamePack } from "@shared/script/packs.ts";
 import { inlineText, playDialogue } from "@/text/say";
 import { DIALOGUE_CANCEL } from "@shared/text/dialogues.ts";
@@ -197,6 +198,8 @@ export class ScriptHost {
   private readonly plugins?: PluginsPort;
   /** Saved node-script data of a game being loaded, by node id: handed to the instances its map creates, then dropped. */
   private pendingNodes = new Map<string, unknown>();
+  /** The loaded saved game's state of plugin autoloads (`<pluginId>.<name>`) that are not running: written back as it is. */
+  private keptAutoloads: Record<string, unknown> = {};
 
   constructor(options: ScriptHostOptions) {
     this.world = options.world;
@@ -333,9 +336,9 @@ export class ScriptHost {
 
   // ── saved games ───────────────────────────────────────────────────────────────────────────────
 
-  /** The scripts' part of a saved game: every autoload and node script that keeps state (`persist`, or its own `save`). */
+  /** The scripts' part of a saved game: every autoload and node script that keeps state (`persist`, or its own `save`), and what `loadState` kept. */
   public saveState(): ScriptsSave {
-    const out: ScriptsSave = { autoloads: {}, nodes: {} };
+    const out: ScriptsSave = { autoloads: { ...this.keptAutoloads }, nodes: {} };
     for (const inst of this.instances) {
       if (inst.phase === "gone") continue;
       const data = this.saveOf(inst);
@@ -351,12 +354,15 @@ export class ScriptHost {
 
   /**
    * Puts back a saved game's script part: the autoloads at once, the node scripts when the saved map's nodes appear (call
-   * it before that map is loaded; what no new instance takes is dropped after the next frame).
+   * it before that map is loaded; what no new instance takes is dropped after the next frame). The state of a plugin's autoload
+   * that is not running (its plugin is off) is kept for the next save.
    */
   public loadState(saved: ScriptsSave): void {
+    this.keptAutoloads = {};
     for (const [name, data] of Object.entries(saved.autoloads)) {
       const inst = this.autoloads.get(name);
       if (inst) this.loadInto(inst, data);
+      else if (pluginOfName(name)) this.keptAutoloads[name] = data;
     }
     this.pendingNodes = new Map(Object.entries(saved.nodes));
   }

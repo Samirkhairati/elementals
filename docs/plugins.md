@@ -166,7 +166,9 @@ an event that walks up, talks and starts the battle when it spots the player or 
 4. calls `onMapLoaded` after each map is placed and `update` every frame (a throwing hook is reported once and the others run);
 5. adds the plugin's `menu` pages to the game menu (a bag, a party, a quest log; ids `<pluginId>.<name>`, docs/game-runtime.md "The
    game menu");
-6. `save()` / `load()` give each plugin its own slot `{ <id>: { version, state } }`;
+6. `save()` / `load()` give each plugin its own slot `{ <id>: { version, state } }`; the slot of a plugin that is not running (off,
+   not installed, failed to start) is kept from the loaded game and written back as it is, and so is its autoloads' state
+   (`ScriptHost.loadState`), so a player who saves while it is off loses nothing;
 7. `destroy()` takes all of it down again (handlers, systems, bus listeners, menu pages, scenes).
 
 `ctx` (see `GamePluginContext`) gives the settings, the plugin's records, the world, flags, inventory, `refreshStates()` (call it

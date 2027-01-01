@@ -210,7 +210,7 @@ export class GameSaves {
     if (snap.flags) this.parts.flags.load(snap.flags as never);
     this.parts.inventory.load(snap.inventory);
     if (snap.appearance) this.parts.appearance.restore(snap.appearance);
-    if (snap.plugins) this.parts.plugins.load(snap.plugins);
+    this.parts.plugins.load(snap.plugins);
     this.parts.scripts.loadState(snap.scripts);
     await this.parts.enterMap(mapKey, snap.player);
     return true;

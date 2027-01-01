@@ -96,6 +96,8 @@ export class PluginHost {
   private readonly disposers: Array<() => void> = [];
   private readonly services = new Map<string, unknown>();
   private ports: PluginHostPorts | null = null;
+  /** The parts of the loaded saved game whose plugins are not running: written back as they are, so switching a plugin off loses nothing. */
+  private keptSaves: Record<string, unknown> = {};
   /** The plugin nodes of the loaded map (made by the plugins' `nodes` hooks). */
   private nodeInstances: Array<{ kind: string; instance: PluginNodeInstance; graphics: PluginGraphics[] }> = [];
   private scriptsPort: ScriptHooksPort | null = null;
@@ -264,18 +266,22 @@ export class PluginHost {
     }
   }
 
-  /** Every running plugin's saved state by id (plugins without `save` are left out). */
-  public save(): Record<string, PluginSaveEntry> {
-    const out: Record<string, PluginSaveEntry> = {};
+  /** Every running plugin's saved state by id (plugins without `save` are left out), and what `load` kept of the others. */
+  public save(): Record<string, unknown> {
+    const out: Record<string, unknown> = { ...this.keptSaves };
     this.each("save", (a) => {
-      if (a.instance.save) out[a.id] = { version: a.entry.version, state: a.instance.save() };
+      if (a.instance.save) out[a.id] = { version: a.entry.version, state: a.instance.save() } satisfies PluginSaveEntry;
     });
     return out;
   }
 
-  /** Hands each running plugin its part of `saved` (what `save` returned); plugins with nothing saved are left as they are. */
+  /**
+   * Hands each running plugin its part of `saved` (what `save` returned); plugins with nothing saved are left as they are. The
+   * parts of plugins that are not running (switched off, not installed, failed to start) are kept for the next `save`.
+   */
   public load(saved: unknown): void {
     const bag = typeof saved === "object" && saved !== null ? (saved as Record<string, unknown>) : {};
+    this.keptSaves = Object.fromEntries(Object.entries(bag).filter(([id]) => !this.isActive(id)));
     this.each("load", (a) => {
       const entry = bag[a.id] as Partial<PluginSaveEntry> | undefined;
       if (entry && "state" in entry) a.instance.load?.(entry.state);
@@ -305,6 +311,7 @@ export class PluginHost {
     this.conditions.clear();
     this.services.clear();
     this.active = [];
+    this.keptSaves = {};
     this.ports = null;
     this.scriptsPort = null;
   }
