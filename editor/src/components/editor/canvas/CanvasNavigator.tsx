@@ -193,7 +193,8 @@ function Minimap({ view, dimensions, mapWidth, mapHeight, content, nodes, images
       ctx.fillStyle = MINIMAP_GROUND
       ctx.fillRect(0, 0, mapWidth * TILE_SIZE, mapHeight * TILE_SIZE)
       ctx.imageSmoothingEnabled = true
-      const unresolved = drawMapScenery(ctx, { width: mapWidth, height: mapHeight, nodes: nodes as SceneNode[] }, { tileImages: { get: (id) => images[id] }, assets, bleed: 1 / k, smooth: true })
+      let plantsLoading = false
+      const unresolved = drawMapScenery(ctx, { width: mapWidth, height: mapHeight, nodes: nodes as SceneNode[] }, { tileImages: { get: (id) => images[id] }, assets, bleed: 1 / k, smooth: true, onPlantsLoading: () => (plantsLoading = true) })
       ctx.fillStyle = MINIMAP_ENTITY
       const r = Math.max(1.5 * dpr, TILE_SIZE * k * 0.3) / k
       for (const e of drawPlan(sceneIndex(nodes)).entities) {
@@ -207,7 +208,7 @@ function Minimap({ view, dimensions, mapWidth, mapHeight, content, nodes, images
         ctx.lineWidth = 1.5 / k
         ctx.strokeRect(0, 0, mapWidth * TILE_SIZE, mapHeight * TILE_SIZE)
       }
-      if (unresolved.length > 0 && retry < 10) setRetry((n) => n + 1)
+      if ((unresolved.length > 0 || plantsLoading) && retry < 10) setRetry((n) => n + 1)
     }, retry === 0 ? 80 : 500)
     return () => clearTimeout(timer)
   }, [mapWidth, mapHeight, content, nodes, images, assets, loaded, layout, retry])

@@ -14,7 +14,7 @@ import { runDrawOrder, sceneLayers } from '../../../shared/sceneLayers'
 import { resolveImageItem } from './imageItems'
 import { drawResolvedSprite } from './spriteImages'
 import { drawTile } from './tileDraw'
-import { drawVegetation } from './vegetation'
+import { drawVegetation, plantsLoading } from './vegetation'
 
 /** What a layer type contributes to how the map looks: painted tiles, plants, or nothing a preview should draw. */
 export const LAYER_SCENERY: Record<LayerType, 'tiles' | 'plants' | 'none'> = {
@@ -39,6 +39,8 @@ export interface SceneryOptions {
   bleed?: number
   /** Smooth pictures when they are drawn smaller than they are (default: crisp). */
   smooth?: boolean
+  /** Called when a Vegetation has plants whose picture is not loaded yet: draw again later. */
+  onPlantsLoading?: () => void
 }
 
 export interface ItemPoint {
@@ -79,7 +81,11 @@ export function drawMapScenery(ctx: CanvasRenderingContext2D, map: SceneryMap, o
       continue
     }
     const layer = entry.node
-    if (layer.type === 'scatter') drawVegetation(ctx, layer, map.width, { tilesets: opts.tileImages, assets: opts.assets ?? {} })
+    if (layer.type === 'scatter') {
+      const sources = { tilesets: opts.tileImages, assets: opts.assets ?? {} }
+      drawVegetation(ctx, layer, map.width, sources)
+      if (plantsLoading(layer, sources)) opts.onPlantsLoading?.()
+    }
     if (LAYER_SCENERY[layer.type] === 'tiles' && isDataLayer(layer)) {
       // Offset cells (an instance's, or any of an open map's) are drawn wherever they are: the canvas has no edge.
       const grid = layerTileGrid(layer, map.width, map.height ?? Number.MAX_SAFE_INTEGER)

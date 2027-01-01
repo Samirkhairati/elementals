@@ -60,6 +60,16 @@ describe('drawMapScenery', () => {
     expect(unresolved).toEqual([])
   })
 
+  it('says when the picture of a plant is still loading, so the minimap draws again', () => {
+    const { ctx } = fakeCtx()
+    const nodes = [{ id: 'v', name: 'v', type: 'scatter', data: {}, recipe: { plants: [{ id: 'a', tilesetId: 'ts' }] }, children: [] }] as unknown as SceneNode[]
+    const onPlantsLoading = vi.fn()
+    drawMapScenery(ctx, { ...base, nodes }, { tileImages: { get: () => loaded }, onPlantsLoading })
+    expect(onPlantsLoading).not.toHaveBeenCalled()
+    drawMapScenery(ctx, { ...base, nodes }, { tileImages: { get: () => undefined }, onPlantsLoading })
+    expect(onPlantsLoading).toHaveBeenCalledTimes(1)
+  })
+
   it('paints the layer list from the bottom up, tiles and pictures as listed, and skips hidden layers', () => {
     order.length = 0
     const { ctx } = fakeCtx()

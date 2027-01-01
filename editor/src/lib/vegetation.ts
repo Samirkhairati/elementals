@@ -52,6 +52,9 @@ export function plantPicture(plant: Pick<ScatterPlant, 'graphicId' | 'tilesetId'
   return loaded(img) ? { image: img, width: img.naturalWidth, height: img.naturalHeight } : null
 }
 
+/** Whether a plant's picture is not there yet: who draws only once draws again. */
+export const plantsLoading = (node: ScatterNode, sources: PlantSources): boolean => recipeOf(node.recipe).plants.some((p) => !plantPicture(p, sources))
+
 const makeCanvas = (width: number, height: number): HTMLCanvasElement => {
   const canvas = document.createElement('canvas')
   canvas.width = width
