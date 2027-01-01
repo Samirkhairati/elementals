@@ -46,7 +46,7 @@ Ports are `base + offset * 100` (game base `5175`, editor Vite base `5174`). The
 offset `1..99` hashed from its real path and moves to the next free one if busy (the banner says so). `npm run dev:wt` / `dev:wt2` force offset 1 / 2.
 Vite uses `strictPort`, so a clash fails loudly. Useful: `node scripts/dev.mjs --list` (show ports, `--json` for machines), `--dry-run`, `--offset N`.
 Overrides, highest first: `--offset`, `PORT_OFFSET`, detected; `GAME_PORT` / `PORT` set one port; `WORKTREE_NAME` sets the shown name.
-Tab/window titles show `[<worktree>] (Port: n)`. `Ctrl+C` stops the whole process tree. `npm run wt` lists, creates, installs, runs and removes worktrees.
+Tab/window titles show `[<worktree>] (Port: n)`. `Ctrl+C` stops the whole process tree. `npm run wt` is the launcher's screen (`scripts/wt.mjs`; what it shows `lib/wtScreen.mjs`, pure; the servers `lib/wtServers.mjs`): start / stop several worktrees, their editor and game links with the real ports, maps listed; it always runs a worktree on its own `project/`. `npm run wt -- list | run | new | install | rm` do the same as commands.
 Worktree detection uses git plumbing only (`scripts/lib/worktree.mjs`); `npm run test:scripts` covers the runners.
 
 ## How data flows

@@ -155,15 +155,14 @@ function makeRepo(t) {
   fs.mkdirSync(path.join(repo, 'scripts', 'lib'), { recursive: true });
   git(repo, 'init', '-q', '-b', 'main');
 
-  for (const f of ['wt.mjs', 'lib/wt.mjs', 'lib/installs.mjs', 'lib/worktree.mjs']) {
-    fs.copyFileSync(path.join(HERE, f), path.join(repo, 'scripts', f));
-  }
+  fs.copyFileSync(path.join(HERE, 'wt.mjs'), path.join(repo, 'scripts', 'wt.mjs'));
+  fs.cpSync(path.join(HERE, 'lib'), path.join(repo, 'scripts', 'lib'), { recursive: true });
   fs.writeFileSync(path.join(repo, 'package.json'), '{"type":"module"}\n');
   fs.writeFileSync(path.join(repo, '.gitignore'), 'node_modules\n');
   // Fake runner: report where/how it was started, then exit.
   fs.writeFileSync(
     path.join(repo, 'scripts', 'dev.mjs'),
-    `console.log('FAKE-DEV ' + JSON.stringify({ cwd: process.cwd(), args: process.argv.slice(2), port: process.env.PORT ?? null, name: process.env.WORKTREE_NAME ?? null }));\n`,
+    `console.log('FAKE-DEV ' + JSON.stringify({ cwd: process.cwd(), args: process.argv.slice(2), port: process.env.PORT ?? null, name: process.env.WORKTREE_NAME ?? null, project: process.env.ELEMENTALS_PROJECT_DIR ?? null }));\n`,
   );
   git(repo, 'add', '-A');
   git(repo, 'commit', '-q', '-m', 'init');
@@ -172,7 +171,7 @@ function makeRepo(t) {
     const r = spawnSync(process.execPath, [path.join(repo, 'scripts', 'wt.mjs'), ...args], {
       cwd: repo,
       encoding: 'utf8',
-      env: { ...process.env, ELEMENTALS_WORKTREES_DIR: wtDir, NO_COLOR: '1', PORT: '4242', WORKTREE_NAME: 'leaked' },
+      env: { ...process.env, ELEMENTALS_WORKTREES_DIR: wtDir, NO_COLOR: '1', PORT: '4242', WORKTREE_NAME: 'leaked', ELEMENTALS_PROJECT_DIR: '/tmp/gone' },
     });
     return { code: r.status, out: r.stdout, err: r.stderr };
   };
@@ -251,6 +250,8 @@ test('cli: run starts that worktree\'s own dev.mjs in its directory without leak
   assert.deepEqual(info.args, ['--dry-run']);
   assert.equal(info.port, null, 'PORT from the parent shell must not leak');
   assert.equal(info.name, null, 'WORKTREE_NAME from the parent shell must not leak');
+
+  assert.equal(info.project, null, 'a project folder from the parent shell must not leak');
 
   // shorthand and prefix matching
   assert.equal(wt('feat-r', '--yes').code, 0);

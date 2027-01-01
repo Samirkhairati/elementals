@@ -50,12 +50,20 @@ Useful flags: `node scripts/dev.mjs --list` (show worktree, offset and ports), `
 
 ### Worktree launcher (no Claude needed)
 ```bash
-npm run wt                      # interactive menu: pick a worktree to run, or create / install / remove one
+npm run wt                      # the launcher: every worktree with its editor and game links
 npm run wt -- list              # worktrees with ports and status (running, deps missing, dirty)
 npm run wt -- run feature-x     # start game + editor for that worktree (number, branch, dir name or prefix)
 npm run wt -- new feature-x     # create a worktree + branch and npm install it
 npm run wt -- rm feature-x      # remove a worktree (branch is kept)
 ```
+The launcher is one screen that keeps itself up to date: pick a worktree with the arrow keys, **Enter** starts its game and its editor
+(in the browser; **d** with the desktop editor instead), **e** / **g** open them, **s** stops, **l** shows the log, **n** makes a worktree,
+**x** removes one, **q** quits and stops what was started there. Several can run at once, each on free ports. What a worktree is missing is
+installed first, and Node 24 is found in nvm when the terminal has another version. Servers started in another terminal are listed too, with the ports they really use.
+
+Each worktree runs on its own `project/`, whatever `ELEMENTALS_PROJECT_DIR` says in your terminal. The screen shows how many maps each
+editor lists and warns when that is not what the worktree has (an editor started by hand on another or an empty project folder).
+
 On macOS you can also double-click `wt.command`. For a short command from any terminal add
 `alias wt='node /path/to/elementals/scripts/wt.mjs'` to `~/.zshrc`. New worktrees are created in
 `../elementals-worktrees/` (override with `ELEMENTALS_WORKTREES_DIR`).
