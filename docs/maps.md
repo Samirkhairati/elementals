@@ -244,7 +244,7 @@ Selecting an Area or an entity's StaticBody (or one of its items) makes it the a
 ### Scatter
 
 A `scatter` node (docs/scatter.md) keeps its area the same way: painted cells in `data` and `collisionShape` children, edited with
-the same tools (green). It exports as an empty object group with `kind=scatter`: the recipe and the area, not the plants.
+the same tools (lime), the brush with cells of 32, 16 or 8 px. It exports as an empty object group with `kind=scatter`: the recipe and the area, not the plants.
 
 ## Entities: one kind
 

@@ -181,6 +181,14 @@ being fine, the fix idea), and remove it once it is done. Last reviewed against 
 - **The editor does not sort plants among characters**: a Scatter is drawn where its row is, the game sorts it by the feet.
 - **No sound of its own**: rustling is a step sound for its ground kind, once steps play sounds.
 
+## Undo (docs/editor-undo.md)
+
+- **Steps are kept in memory**: closing the editor forgets them, and a library of hundreds of MB would fill the 256 MB quickly (the oldest
+  steps go first).
+- **A rename that rewrites the open map starts its steps afresh**: what was done on that map before it cannot be taken back step by step,
+  only the rename itself.
+- **Tileset channels read the whole `tilesets` folder** before and after an import, rename, move or delete (`TOUCHES`): fine for some MB.
+
 ## Code health
 
 - **`PropBag` is `Record<string, any>`** (`editor/src/types/editor.ts`): inspector component props are untyped. `Record<string, unknown>`

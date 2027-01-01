@@ -202,12 +202,12 @@ function MapToolbar() {
   return (
     <div className="flex h-full w-full items-center justify-between gap-3 px-3">
       {/* Left: active map */}
-      <div className="flex min-w-[160px] flex-1 items-center">
+      <div className="flex min-w-0 flex-1 items-center overflow-hidden">
         {hasActiveMap ? (
-          <div className="flex h-control items-center gap-2 rounded-md border border-sidebar-border bg-muted/40 px-2 text-ed-body">
+          <div className="flex h-control min-w-0 items-center gap-2 rounded-md border border-sidebar-border bg-muted/40 px-2 text-ed-body">
             <MapIcon className="ed-icon shrink-0 text-primary" />
-            <span className="max-w-[140px] truncate font-medium text-foreground">{ctx.mapLabel}</span>
-            <span className="shrink-0 text-ed-label text-muted-foreground">
+            <span className="min-w-0 max-w-[140px] truncate font-medium text-foreground">{ctx.mapLabel}</span>
+            <span className="hidden shrink-0 text-ed-label text-muted-foreground 2xl:inline">
               {ctx.mapWidth}×{ctx.mapHeight}
             </span>
           </div>
@@ -369,7 +369,7 @@ function MapToolbar() {
       </div>
 
       {/* Right: play, shortcuts */}
-      <div className="flex min-w-[160px] flex-1 items-center justify-end gap-1">
+      <div className="flex flex-1 shrink-0 items-center justify-end gap-1">
         <IconButton
           title={
             ctx.playsScene

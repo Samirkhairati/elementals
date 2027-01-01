@@ -363,8 +363,8 @@ const rowStyle = (depth: number): React.CSSProperties => ({ paddingLeft: PAD + d
 const STICKY_DEPTH = 5
 /** Where the row of a depth stays: under the search field and the rows above it in the tree. */
 const stickyTop = (depth: number) => `calc(var(--control-h) + 6px + ${depth} * var(--row-h))`
-/** A row that is scrolled to ends up below the rows that stay above it. */
-const scrollMargin = (depth: number) => stickyTop(Math.min(depth, STICKY_DEPTH + 1))
+/** A row that is scrolled to ends up below the rows that stay above it (here the panel's padding, 8 px, counts; `top` starts inside it). */
+const scrollMargin = (depth: number) => `calc(8px + ${stickyTop(Math.min(depth, STICKY_DEPTH + 1))})`
 
 /**
  * A row that stays in view while its children are scrolled through, and leaves with the last of them: it is `sticky` inside a box

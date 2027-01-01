@@ -47,6 +47,12 @@ they are.
 
 The tools are those of a TileMap: **Brush**, **Line**, **Eraser**, **Rectangle**, **Bucket**. Take the Eraser to cut a path through.
 
+**Finer edges:** **Cell 32 | 16 | 8** in the toolbar sets how finely you paint. 32 is a whole tile, 8 a quarter of one. The plants stay the
+same size; you only decide more exactly where they may stand. Mix them in one node: fill the field with 32, then round off its edge, or
+erase a narrow path, with 8.
+
+![A 32 px field with an edge painted in 8 px cells](images/scatter/fine-edge.webp)
+
 > To see them sway, press **Animation** in the top toolbar. It is off at first, which is easiest on the computer. To see the ground without
 > the plants for a moment: **View** › Scatter. Both change only what the editor shows; in the game the wind always blows.
 
@@ -64,24 +70,29 @@ To only update the game's copy of the map, select the map's top row and click **
 
 Make a second Scatter node and paint a patch. This time leave the presets alone.
 
-1. Card **Plants** › **Add picture**. Click a picture: it is added at once. Take `plants/grass-short`.
+1. Card **Plants** › **Add plant**. Click a picture: it is added at once. Take `plants/grass-short`. The **New** tab takes a picture from
+   your computer.
 2. Add `plants/flower-red` the same way. Now half of the plants are flowers: each plant shows its share in %.
 3. Click the flower's row to open it and set **Weight** to 1. Its share drops, and there is a flower here and there.
+
+Open a plant to see its picture: zoom with the slider or Ctrl/Cmd + scroll, drag to move around.
 
 **Weight** is how often a plant comes next to the others: 20 grows twice as often as 10. The numbers do not have to add up to 100.
 
 | Setting of a plant | What it does |
 |---|---|
+| **Crop…** | which part of the picture grows |
+| **Scale** | how big it grows; 1 is the picture's own size. Type a number or pick 1× to 4× |
+| **Vary** | makes some of them smaller, by up to this much. 20 % makes a field less even |
 | **Weight** | how often it comes, next to the others |
-| **Size** | each one gets a random size between min and max; 1 is the picture's own size. 0.8 to 1.2 makes a field less even |
 | **Still part** | the part of its height, from the foot up, that does not move (a trunk) |
 | **Blocks** | a box on its foot that nobody walks through |
 | **Shadow** | None, Spot (a soft oval) or Outline (its own shape) |
 
 Grass needs none of the last three. They are for trees (Lesson 8).
 
-**A plant from a tileset:** **Add from tileset** and click a tileset. The plant starts as the tileset's first tile. Click the **Crop**
-button on its row, drag a box around the part you want, and **Apply crop**.
+**A plant from a tileset:** **Add plant** › **Tilesets** and click a tileset. Click the tile you want, or drag over several, then **Add
+plant**. The box keeps to whole tiles; switch **Whole tiles** off to take any part. **Crop…** changes it later.
 
 ![Cropping the mushroom out of a tileset](images/scatter/crop.webp)
 
@@ -97,12 +108,12 @@ Card **Layout**:
 * **Pattern**: **Aligned** (straight rows and columns), **Shifted** (every second row moved by half a step, like bricks) or **Random**.
 * **Across** and **Down**: the distance between plants and between rows, in pixels. A tile is 32. Aligned with 32 and 32 is one plant
   per tile.
-* **Scatter** (Random only): how far a plant may stand from its spot. At 0 % it is the aligned grid again.
+* **Spread** (Random only): how far a plant may stand from its spot. At 0 % it is the aligned grid again.
 * **Density**: how many of the spots have a plant. 60 % leaves holes all over.
 * **Turn half**: mirrors about every second plant, so the same picture repeats less.
 * **Seed**: the dice button gives another arrangement of the same recipe.
 
-For thick grass, bring **Down** to about half of Across or less, so that each row covers the feet of the one behind it. The Meadow uses 18 and 10; 14 and 6 is a
+For thick grass, bring **Down** to about half of Across or less, so that each row covers the feet of the one behind it. The Meadow uses 20 and 11; 14 and 6 is a
 closed carpet.
 
 ## Lesson 5: Wind
@@ -156,7 +167,7 @@ A node can have painted tiles and several shapes at once. An open line grows not
 
 It is the same node with other numbers. To set up trees of your own, take these from it:
 
-* **Across** and **Down** far apart (74 and 50), **Scatter** 60 %, so that trees do not stand on top of each other.
+* **Across** and **Down** far apart (74 and 50), **Spread** 60 %, so that trees do not stand on top of each other.
 * **Still part** 30 %, so that the trunk stands still and the top sways. Strength 3 %, speed 0.25.
 * **Blocks** on, with a small box (18 x 10): people bump into the trunk but walk behind the branches.
 * **Shadow** Outline.
@@ -203,7 +214,7 @@ To keep two meadows apart, give them different grounds, for example `tall grass`
 Card **Presets** › **Save as preset**, then type a name. It is now in the list on every map.
 
 * The **save** button on a preset's row writes this node's recipe over it.
-* **Double-click** renames it. The bin deletes it.
+* **Double-click** renames it. The bin deletes it, after asking; Ctrl/Cmd+Z brings it back.
 
 A node keeps **its own copy** of the recipe. Changing a preset does not change the meadows already made from it: click the preset on those
 nodes to bring them up to date.
@@ -213,9 +224,10 @@ nodes to bring them up to date.
 1. Draw the plant as a PNG with a transparent background.
    * It stands on the **lower edge** of the picture, so leave no empty rows at the bottom.
    * Do not draw a shadow: the plant's Shadow setting makes it.
-   * For grass, draw bands of blades about a tile wide rather than single blades. Two or three different ones are enough.
+   * For grass, draw bands of strands about a tile wide rather than single ones. Make every strand as wide as one pixel of your
+     characters (two map pixels for the player here), and bend some tips over. Two or three different bands are enough.
 2. Import it in **Database › Graphics**.
-3. Use it with **Add picture**.
+3. Use it with **Add plant**. (Or skip step 2: the **New** tab there imports it.)
 
 The Meadow's pictures are in `project/graphics/plants`. They are drawn by `scripts/tools/draw-plants.mjs`, in case you would rather change the
 colours there.
@@ -229,7 +241,7 @@ colours there.
 | The area is lime but nothing grows | The recipe has no plants yet (Lesson 1, step 4), or every weight or the Density is 0 |
 | I drew a shape and nothing grows | The line is still open. Click its first corner with the Pen |
 | The ground shows between the tufts | Lower **Across** and **Down**, or raise Density |
-| The plants stand in visible rows | Pattern Random, Scatter 100 %, Turn half on, and a second or third picture |
+| The plants stand in visible rows | Pattern Random, Spread 100 %, Turn half on, and a second or third picture |
 | Plants float above the ground | Empty rows at the bottom of the picture. Crop them off |
 | The plants do not move in the editor | **Animation** in the top toolbar is off, or Sway is None |
 | The editor is slow | Turn **Animation** off; use outline shadows for trees only |
@@ -238,7 +250,7 @@ colours there.
 | The game still shows the old meadow | The game has its own copy of the map: Play, or Export to Game |
 | Only my head shows in the grass | Lower **Hide legs**, or use lower pictures |
 | No wild creatures | No creature able to fight in your party; or the table's Ground is not spelled exactly like the node's; or the plugin is off |
-| A Look does not colour the plants | A Look inside a Node does not reach that Node's scatter. The map's Look does |
+| A Look does not colour the plants | A Look inside a Node does not reach the Scatter nodes in it. The map's Look does |
 | Some trees have no shadow | One node gives at most 400 outline shadows in view. Use Spot or None for small plants |
 | The wrong tools are in the toolbar | They belong to the selected node. Select the Scatter row |
 

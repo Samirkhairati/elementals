@@ -4,7 +4,7 @@
 // one group: its group and place are its own `level.group`, written through the scene library (lib/mapGroupsProject.ts).
 // Ctrl/Cmd+Z undoes a move, add or remove.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { useViewSearch } from '@/hooks/useViewSearch'
 import { ExternalLink, FolderPlus, Grid2x2, Pencil, Plus, Redo2, Search, Trash2, Undo2, X } from 'lucide-react'

@@ -247,7 +247,7 @@ export function useLayerManager(tree: SceneTreeApi) {
       if (now.nodes === getNodes()) select(target)
       else commit(() => now.nodes, () => select(target))
     },
-    [commit, getNodes, getSelection, select]
+    [commit, getIndex, getNodes, getSelection, select]
   )
 
   /**

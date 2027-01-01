@@ -15,14 +15,16 @@ Demo: the **Fields** of Tile Valley (`demo-tiles`, the bottom row) and the glade
 ## In the editor
 
 1. Add Child Node › **Scatter**, on the map or in a Node. The brush is picked: paint the area (lime). Line, eraser, rectangle
-   and bucket work as on a TileMap; the Pen and the Rectangle shape draw an area that does not follow the tiles.
+   and bucket work as on a TileMap, with cells of **32, 16 or 8 px** (**Cell** in the toolbar, or the Area card); the Pen and the
+   Rectangle shape draw an area that follows no grid at all.
 2. In the Properties panel pick a **preset**, or add plants of your own.
 
 | Card | Sets |
 |---|---|
 | **Presets** | saved recipes of the project. A click copies one into the node; the node keeps its own copy |
-| **Plants** | the pictures (graphics library, or a cropped part of a tileset): weight, size range, the still part (a trunk), a box that blocks, the shadow |
-| **Layout** | aligned, shifted (like bricks) or random; the spacing across and down, density, mirroring, the seed |
+| **Plants** | the pictures. **Add plant** opens the picture browser: the graphics library, the tilesets (then pick the part that grows, whole tiles at a time), or a new picture (file, drop, paste). Each plant shows its picture to zoom and pan, and has **Crop**, scale, how much smaller some may be, weight, the still part (a trunk), a box that blocks, the shadow |
+| **Area** | the cells the brush paints with |
+| **Layout** | aligned, shifted (like bricks) or random; the spacing across and down, the spread, density, mirroring, the seed |
 | **Wind** | none, all in sync, row by row, a wave, each on its own; strength, speed, delay, whole pixels |
 | **Walking through** | standing among the plants, hidden legs, bending and its reach, the bits that fly up, the ground kind |
 
@@ -31,20 +33,27 @@ toolbar moves it, with everything else that moves by itself (off at first: a map
 hidden legs are only seen in the game (Play).
 
 Code: `panels/ScatterCard.tsx`, `lib/scatter.ts` (drawing), `lib/areaView.ts` (the area as a collision layer, so the collision
-tools edit it), tool context `scatter` in `lib/canvasTools.ts`.
+tools edit it), `lib/scatterPaint.ts` (painting it), tool context `scatter` in `lib/canvasTools.ts`.
 
 ## Presets
 
 `scatter` in `project/tileset-settings.json`, beside the saved patterns: `[{ id, name, recipe }]`. Renaming a picture or a tileset
-rewrites them. The project comes with **Meadow** and **Pine forest**. The pictures of
-the Meadow (`plants/`) are drawn by `scripts/tools/draw-plants.mjs`: bands of thin upright blades with pale tips and nothing under them,
-so the map's own ground shows between the tufts.
+rewrites them. Deleting one asks first and can be undone; nodes that used it keep their own copy. (The list was called `vegetation`
+before the node had its name; that is still read.) The project comes with **Meadow** and **Pine forest**. The pictures of
+the Meadow (`plants/`) are drawn by `scripts/tools/draw-plants.mjs`: bands of upright strands with nothing under them, so the map's
+own ground shows between the tufts. Every strand is two map pixels wide, one pixel of a character 14 pixels across (`STRAND` in
+`forest/plants.mjs`), and about a third of them bend over at the tip.
 
 ## The area
 
 Stored like a StaticBody's: painted cells in `data` (the `__collision__` marker) and `collisionShape` children, so moving, resizing
-and offset cells work without code of their own. An open line grows nothing. `shared/scatter/node.ts` turns it into the runs of tiles
+and offset cells work without code of their own. An open line grows nothing. `shared/scatter/node.ts` turns it into the runs of cells
 and polygons that are planted.
+
+**Cell sizes.** The brush size is a choice of the moment; the node keeps its cells as fine as the finest brush that touched it
+(`cellSize`, absent = 32, like a TileMap's). Painting finer splits the cells there are (`withFinerCells`), a coarser brush then covers or
+clears several at once, so one node holds a 32 px field with an 8 px edge. The plants do not change: only where a foot may stand does. A
+map tile has the node's ground from half of it on (`tileInArea`), since walkers and encounters go by tiles.
 
 ## Where the plants stand
 
@@ -118,5 +127,6 @@ costs". Without WebGL they are drawn standing still.
 ## In the exported map
 
 An empty object group with `kind=scatter` and the property `scatter`: `{ recipe, cells: [[row, first column, how many]...], shapes }`
+and `cell`, the size of its cells, when it is not 32
 (`shared/scatter/exported.ts`). A long meadow is a few numbers, not thousands of objects. `assets:sync` copies the pictures and
 tilesets a recipe names.
