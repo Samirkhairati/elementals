@@ -1,9 +1,10 @@
 import { StrictMode, type ReactNode } from 'react'
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { sceneOpenKey, setNodesOpen } from '@/lib/sceneOpen'
 import { act, renderHook } from '@testing-library/react'
+import { setCanvasViewRect } from '@/lib/look/lookView'
 import type { BranchNode, PictureNode, SceneNode } from '../../../../shared/sceneTree'
-import { drawOrderPictures, picturesOf, sortsBelow } from '../../../../shared/sceneTree'
+import { drawOrderPictures, nodeAnchor, picturesOf, sortsBelow } from '../../../../shared/sceneTree'
 import { makeGroup, makeImageLayer, makeLayer, makeMap, makePicture } from '@/test/helpers'
 import { useSceneHarness } from '@/test/sceneHarness'
 
@@ -104,6 +105,24 @@ describe('useLayerManager: sprites in Nodes', () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     })
     expect(result.current.layers.pendingImage).toBeNull()
+  })
+})
+
+describe('useLayerManager: where a new Node starts', () => {
+  const made = (parent: SceneNode) => {
+    setCanvasViewRect({ x: 640, y: 320, w: 640, h: 320 })
+    const { result } = setup([parent])
+    act(() => result.current.layers.createNode('group', parent.id, { label: 'Bridge' }))
+    return nodeAnchor(imageLayer(result, parent.id).children[0])
+  }
+  const group = (x: number, y: number) => ({ id: 'P', type: 'group', name: 'P', x, y, children: [] }) as SceneNode
+  afterEach(() => setCanvasViewRect(null))
+
+  it('on the anchor of a parent that is on screen', () => {
+    expect(made(group(656, 352))).toEqual({ x: 656, y: 352 })
+  })
+  it('in the middle of the view when the parent is off screen', () => {
+    expect(made(group(0, 0))).toEqual({ x: 976, y: 512 })
   })
 })
 

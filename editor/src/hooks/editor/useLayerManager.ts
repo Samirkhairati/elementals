@@ -56,10 +56,17 @@ import type { AutotileBrush, AutotileJoin, PaintSource } from '@/lib/autotiles'
 
 const newId = () => crypto.randomUUID()
 
-/** Where a new Node's anchor goes: its parent's anchor when the parent has one set, else the tile anchor in the middle of the view. */
+/**
+ * Where a new Node's anchor goes: on its parent's (an entity's always; a plain Node's when it is on screen, as one that only
+ * groups things has its anchor anywhere), else the tile anchor in the middle of the view.
+ */
 function newNodeAnchor(parent: SceneNode | undefined): { x: number; y: number } {
-  if (parent && (parent.type === 'entity' || (parent.type === 'group' && parent.x !== undefined))) return nodeAnchor(parent)!
   const view = getCanvasViewRect()
+  if (parent && (parent.type === 'entity' || (parent.type === 'group' && parent.x !== undefined))) {
+    const at = nodeAnchor(parent)!
+    const shown = !view || (at.x >= view.x && at.x <= view.x + view.w && at.y >= view.y && at.y <= view.y + view.h)
+    if (parent.type === 'entity' || shown) return at
+  }
   if (!view) return { x: 16, y: 32 }
   const col = Math.max(0, Math.floor((view.x + view.w / 2) / 32))
   const row = Math.max(0, Math.floor((view.y + view.h / 2) / 32))
